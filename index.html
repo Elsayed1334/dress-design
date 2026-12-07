@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header id="topbar">
@@ -163,7 +163,12 @@
   <div id="orderForm" class="csec" style="display:none;margin-top:12px">
     <div class="form">
       <label>اسم الزبونة<input id="oCust" list="custNames" placeholder="اختار أو اكتب اسمًا"><datalist id="custNames"></datalist></label>
+      <label>رقم الجوال<input id="oPhone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx"></label>
       <label>كود الموديل<input id="oCode" list="designCodes" placeholder="M-1001"><datalist id="designCodes"></datalist></label>
+      <label>ربط بتصميم محفوظ
+        <select id="oDesign"><option value="">— اختار تصميمًا (اختياري) —</option></select>
+      </label>
+      <label>نوع القماش<input id="oFabric" list="fabricNames" placeholder="مثال: ساتان"><datalist id="fabricNames"></datalist></label>
       <label>نظام المقاس
         <select id="oSizeType">
           <option value="">بدون مقاس</option>
@@ -227,6 +232,7 @@
           <label>رقم فاتورة التعديل<input id="oAlterInv" placeholder="INV-001"></label>
         </div>
       </div>
+      <label>ملاحظات<textarea id="oNotes" rows="2" placeholder="أي تفاصيل إضافية عن الطلب..."></textarea></label>
       <button class="btn save" id="saveOrderBtn">💾 حفظ الطلب</button>
     </div>
   </div>
@@ -274,7 +280,7 @@
 
 <div id="toast"></div>
 
-<script src="parts.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="parts.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

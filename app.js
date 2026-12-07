@@ -741,9 +741,14 @@ $('oPaid').oninput = renderRemain;
 function fillOrderDatalists(){
   $('custNames').innerHTML = getCustomers().map(c=>`<option value="${c.name}">`).join('');
   $('designCodes').innerHTML = getSaved().map(s=>s.code?`<option value="${s.code}">`:'').join('');
+  $('fabricNames').innerHTML = Object.values(FABRIC_NAMES).concat(['أورجانزا','كريب','حرير','ساتان دوقس','مخمل مجروح']).map(f=>`<option value="${f}">`).join('');
+  const ds = $('oDesign');
+  ds.innerHTML = '<option value="">— اختار تصميمًا (اختياري) —</option>' + getSaved().map(x=>`<option value="${x.code||''}">${x.code||''} — ${(x.cust&&x.cust.name)||'تصميم'}</option>`).join('');
 }
+$('oDesign').onchange = ()=>{ if($('oDesign').value) $('oCode').value = $('oDesign').value; };
 function clearOrderForm(){
-  ['oCust','oCode','oTotal','oPaid','oDue','oCheckedDate','oFittingDate','oAlterInv'].forEach(id=>$(id).value='');
+  ['oCust','oPhone','oCode','oTotal','oPaid','oDue','oCheckedDate','oFittingDate','oAlterInv','oFabric','oNotes'].forEach(id=>$(id).value='');
+  $('oDesign').selectedIndex = 0;
   $('oStage').selectedIndex = 0;
   $('oChecked').checked = false; $('oFitting').checked = false; $('oAlter').checked = false;
   $('alterFields').style.display = 'none';
@@ -810,6 +815,7 @@ $('saveOrderBtn').onclick = ()=>{
   const o = {
     id: editingOrderId || Date.now(),
     cust: $('oCust').value.trim(), code: $('oCode').value.trim(),
+    phone: $('oPhone').value.trim(), fabric: $('oFabric').value.trim(), notes: $('oNotes').value.trim(),
     total: parseFloat($('oTotal').value)||0, paid: parseFloat($('oPaid').value)||0,
     due: $('oDue').value, stage: $('oStage').value,
     size: collectSize(),
@@ -841,6 +847,8 @@ function renderOrders(){
     if(o.alter && o.alter.done) chips.push(`<span class="badge warn">✂️ تعديل بعد البروفة — ${o.alter.fault==='shop'?'غلطة المحل':'غلطة الزبونة'}${o.alter.inv?(' — فاتورة '+o.alter.inv):''}</span>`);
     d.innerHTML = `<div class="si"><div class="sn">📋 ${o.cust||'بدون اسم'} ${o.code?('— 🧷 '+o.code):''}</div>
       <div class="sd">الإجمالي ${fmt(o.total)} — المدفوع ${fmt(o.paid)} — <b>المتبقي ${fmt(rem)}</b>${o.due?(' — الاستلام: '+o.due):''}</div>
+      ${(o.phone||o.fabric)?('<div class="sd">'+[o.phone&&('📱 '+o.phone), o.fabric&&('🧵 '+o.fabric)].filter(Boolean).join(' — ')+'</div>'):''}
+      ${o.notes?('<div class="sd">📝 '+o.notes+'</div>'):''}
       ${o.size?('<div class="sd">'+sizeLine(o.size)+'</div>'):''}
       <div class="obadges">${chips.join(' ')}</div></div>`;
     const bs = document.createElement('div');
@@ -850,6 +858,8 @@ function renderOrders(){
     eb.onclick = ()=>{
       editingOrderId = o.id;
       $('oCust').value = o.cust||''; $('oCode').value = o.code||'';
+      $('oPhone').value = o.phone||''; $('oFabric').value = o.fabric||''; $('oNotes').value = o.notes||'';
+      if(o.code && [...$('oDesign').options].some(op=>op.value===o.code)) $('oDesign').value = o.code;
       $('oTotal').value = o.total||''; $('oPaid').value = o.paid||'';
       $('oDue').value = o.due||''; $('oStage').value = o.stage;
       $('oChecked').checked = !!(o.checked&&o.checked.done);
