@@ -1,0 +1,388 @@
+/* محرك رسم الفستان — يبني SVG من اجزاء مختارة */
+/* نظام احداثيات: viewBox 0 0 400 800 — محور الفستان x=200 */
+
+const GEO = {
+  cx: 200,
+  neckY: 132,
+  shoulderY: 152,
+  shoulderHalf: 56,
+  bustY: 218,
+  bustHalf: 63,
+  waistY: 336,
+  waistHalf: 44,
+  hipY: 432,
+  hipHalf: 68,
+  hemY: 716
+};
+
+/* ---------- خامات القماش ---------- */
+function shade(hex, f){ // f>0 افتح, f<0 اغمق
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n>>16)&255, g=(n>>8)&255, b=n&255;
+  const t = f>0 ? 255 : 0, a = Math.abs(f);
+  r = Math.round(r+(t-r)*a); g = Math.round(g+(t-g)*a); b = Math.round(b+(t-b)*a);
+  return `rgb(${r},${g},${b})`;
+}
+
+function fabricDefs(fabric, color){
+  const base = color, light = shade(color,.32), dark = shade(color,-.28), darkest = shade(color,-.45);
+  let defs = `<linearGradient id="gSatin" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="${dark}"/><stop offset=".28" stop-color="${base}"/>
+    <stop offset=".5" stop-color="${light}"/><stop offset=".72" stop-color="${base}"/>
+    <stop offset="1" stop-color="${dark}"/></linearGradient>`;
+  defs += `<linearGradient id="gVelvet" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="${darkest}"/><stop offset=".5" stop-color="${dark}"/>
+    <stop offset="1" stop-color="${darkest}"/></linearGradient>`;
+  defs += `<linearGradient id="gChiffon" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="${dark}"/><stop offset=".5" stop-color="${light}"/>
+    <stop offset="1" stop-color="${dark}"/></linearGradient>`;
+  defs += `<pattern id="pLace" width="26" height="26" patternUnits="userSpaceOnUse">
+    <rect width="26" height="26" fill="${base}"/>
+    <circle cx="13" cy="13" r="5.5" fill="none" stroke="${shade(color,.55)}" stroke-width="1.4"/>
+    <circle cx="13" cy="13" r="1.8" fill="${shade(color,.55)}"/>
+    <circle cx="0" cy="0" r="3.2" fill="none" stroke="${shade(color,.4)}" stroke-width="1"/>
+    <circle cx="26" cy="0" r="3.2" fill="none" stroke="${shade(color,.4)}" stroke-width="1"/>
+    <circle cx="0" cy="26" r="3.2" fill="none" stroke="${shade(color,.4)}" stroke-width="1"/>
+    <circle cx="26" cy="26" r="3.2" fill="none" stroke="${shade(color,.4)}" stroke-width="1"/></pattern>`;
+  defs += `<pattern id="pTulle" width="14" height="14" patternUnits="userSpaceOnUse">
+    <rect width="14" height="14" fill="${base}" fill-opacity=".55"/>
+    <circle cx="3.5" cy="3.5" r="1.1" fill="${shade(color,.5)}" fill-opacity=".8"/>
+    <circle cx="10.5" cy="10.5" r="1.1" fill="${shade(color,.5)}" fill-opacity=".8"/></pattern>`;
+  defs += `<pattern id="pSequin" width="18" height="18" patternUnits="userSpaceOnUse">
+    <rect width="18" height="18" fill="${dark}"/>
+    <circle cx="4" cy="5" r="2" fill="${shade(color,.65)}"/><circle cx="13" cy="12" r="2" fill="${shade(color,.8)}"/>
+    <circle cx="9" cy="2.5" r="1.1" fill="#fff" fill-opacity=".9"/><circle cx="16.5" cy="6.5" r="1" fill="#fff" fill-opacity=".7"/></pattern>`;
+  return defs;
+}
+
+function fabricFill(fabric){
+  return {satin:'url(#gSatin)', velvet:'url(#gVelvet)', lace:'url(#pLace)',
+          tulle:'url(#pTulle)', chiffon:'url(#gChiffon)', sequin:'url(#pSequin)'}[fabric] || 'url(#gSatin)';
+}
+function fabricOpacity(fabric){ return fabric==='tulle' ? .8 : fabric==='chiffon' ? .88 : 1; }
+
+/* ---------- الياقة (الرقبة) — الحافة العلوية للصدر ---------- */
+/* ترجع: { top: مسار الحافة العلوية من الكتف الايسر للايمن, straps: عناصر اضافية, bare: هل الاكتاف مكشوفة } */
+function necklineTop(kind){
+  const {cx, neckY, shoulderY, shoulderHalf} = GEO;
+  const L = cx-shoulderHalf, R = cx+shoulderHalf;
+  switch(kind){
+    case 'sweetheart':
+      return {top:`L ${L} ${shoulderY+8} C ${L+16} ${shoulderY+34}, ${cx-14} ${shoulderY+38}, ${cx} ${shoulderY+20} C ${cx+14} ${shoulderY+38}, ${R-16} ${shoulderY+34}, ${R} ${shoulderY+8}`};
+    case 'v':
+      return {top:`L ${L} ${shoulderY+4} L ${cx} ${shoulderY+62} L ${R} ${shoulderY+4}`};
+    case 'scoop':
+      return {top:`L ${L} ${shoulderY+6} Q ${cx} ${shoulderY+52}, ${R} ${shoulderY+6}`};
+    case 'square':
+      return {top:`L ${L} ${shoulderY+34} L ${R} ${shoulderY+34}`};
+    case 'offshoulder':
+      return {top:`L ${L-6} ${shoulderY+30} L ${R+6} ${shoulderY+30}`, band:true};
+    case 'halter':
+      return {top:`L ${L+14} ${neckY+6} Q ${cx} ${neckY+30}, ${R-14} ${neckY+6}`,
+              straps:`M ${L+14} ${neckY+6} L ${L+26} ${shoulderY+30} L ${R-26} ${shoulderY+30} L ${R-14} ${neckY+6}`};
+    case 'oneshoulder':
+      return {top:`L ${L+4} ${shoulderY+2} Q ${cx} ${shoulderY+44}, ${R} ${shoulderY+34}`, onesided:true};
+    case 'high':
+      return {top:`L ${L+20} ${neckY-2} Q ${cx} ${neckY+18}, ${R-20} ${neckY-2}`, highneck:true};
+  }
+  return {top:`L ${L} ${shoulderY+6} Q ${cx} ${shoulderY+52}, ${R} ${shoulderY+6}`};
+}
+
+/* ---------- جسم الصدر ---------- */
+function bodicePath(kind, neck){
+  const g = GEO, cx = g.cx;
+  const Ls = cx-g.shoulderHalf, Rs = cx+g.shoulderHalf;
+  const n = necklineTop(neck);
+  const seamY = kind==='empire' ? g.bustY+26 : g.waistY;
+  const seamHalf = kind==='empire' ? g.bustHalf-8 : g.waistHalf;
+  let p = `M ${Ls} ${g.shoulderY} `;
+  // الجانب الايسر نازل
+  p += `C ${cx-g.bustHalf-6} ${g.bustY-10}, ${cx-g.bustHalf} ${g.bustY+8}, ${cx-g.bustHalf} ${g.bustY+18} `;
+  p += `C ${cx-g.bustHalf+6} ${(g.bustY+seamY)/2}, ${cx-seamHalf-8} ${seamY-16}, ${cx-seamHalf} ${seamY} `;
+  p += `L ${cx+seamHalf} ${seamY} `;
+  // الجانب الايمن طالع
+  p += `C ${cx+seamHalf+8} ${seamY-16}, ${cx+g.bustHalf-6} ${(g.bustY+seamY)/2}, ${cx+g.bustHalf} ${g.bustY+18} `;
+  p += `C ${cx+g.bustHalf} ${g.bustY+8}, ${cx+g.bustHalf+6} ${g.bustY-10}, ${Rs} ${g.shoulderY} `;
+  // الحافة العلوية (من اليمين لليسار) — نعكس مسار الياقة
+  p += mirrorX(n.top) + ' Z';
+  return {path:p, seamY, seamHalf, neckInfo:n};
+}
+
+/* عكس اتجاه مسار SVG حول المحور x=200 (لرسم الحافة العلوية من اليمين لليسار) */
+function mirrorX(p){
+  const tokens = p.match(/[MLCQZ]|-?\d+\.?\d*/g) || [];
+  let out = '', xi = 0;
+  for(const t of tokens){
+    if(/^[MLCQZ]$/.test(t)){ out += t + ' '; xi = 0; continue; }
+    const v = parseFloat(t);
+    out += (xi % 2 === 0 ? (400 - v) : v) + ' ';
+    xi++;
+  }
+  return out.trim();
+}
+
+
+/* ---------- الاكمام ---------- */
+function sleevesPath(kind){
+  const g = GEO, cx = g.cx;
+  const Ls = cx-g.shoulderHalf, Rs = cx+g.shoulderHalf;
+  const sy = g.shoulderY;
+  switch(kind){
+    case 'none': return '';
+    case 'cap':
+      return `M ${Ls} ${sy} Q ${Ls-16} ${sy+8}, ${Ls-12} ${sy+34} L ${Ls+6} ${sy+30} Q ${Ls} ${sy+14}, ${Ls} ${sy} Z
+              M ${Rs} ${sy} Q ${Rs+16} ${sy+8}, ${Rs+12} ${sy+34} L ${Rs-6} ${sy+30} Q ${Rs} ${sy+14}, ${Rs} ${sy} Z`;
+    case 'elbow':
+      return `M ${Ls} ${sy} Q ${Ls-18} ${sy+10}, ${Ls-14} ${sy+120} L ${Ls+4} ${sy+122} Q ${Ls+4} ${sy+40}, ${Ls+2} ${sy} Z
+              M ${Rs} ${sy} Q ${Rs+18} ${sy+10}, ${Rs+14} ${sy+120} L ${Rs-4} ${sy+122} Q ${Rs-4} ${sy+40}, ${Rs-2} ${sy} Z`;
+    case 'long':
+      return `M ${Ls} ${sy} Q ${Ls-16} ${sy+10}, ${Ls-12} ${sy+120} Q ${Ls-10} ${sy+200}, ${Ls-8} ${sy+250} L ${Ls+8} ${sy+250} Q ${Ls+8} ${sy+120}, ${Ls+2} ${sy} Z
+              M ${Rs} ${sy} Q ${Rs+16} ${sy+10}, ${Rs+12} ${sy+120} Q ${Rs+10} ${sy+200}, ${Rs+8} ${sy+250} L ${Rs-8} ${sy+250} Q ${Rs-8} ${sy+120}, ${Rs-2} ${sy} Z`;
+    case 'bell':
+      return `M ${Ls} ${sy} Q ${Ls-20} ${sy+10}, ${Ls-34} ${sy+150} L ${Ls-2} ${sy+158} Q ${Ls+6} ${sy+60}, ${Ls+2} ${sy} Z
+              M ${Rs} ${sy} Q ${Rs+20} ${sy+10}, ${Rs+34} ${sy+150} L ${Rs+2} ${sy+158} Q ${Rs-6} ${sy+60}, ${Rs-2} ${sy} Z`;
+    case 'puff':
+      return `M ${Ls} ${sy} Q ${Ls-34} ${sy+6}, ${Ls-30} ${sy+52} Q ${Ls-14} ${sy+62}, ${Ls+4} ${sy+52} Q ${Ls+4} ${sy+20}, ${Ls} ${sy} Z
+              M ${Rs} ${sy} Q ${Rs+34} ${sy+6}, ${Rs+30} ${sy+52} Q ${Rs+14} ${sy+62}, ${Rs-4} ${sy+52} Q ${Rs-4} ${sy+20}, ${Rs} ${sy} Z`;
+  }
+  return '';
+}
+
+/* ---------- التنورة ---------- */
+function skirtPath(style, seamY, seamHalf){
+  const g = GEO, cx = g.cx;
+  const hemY = g.hemY;
+  switch(style){
+    case 'mermaid': {
+      const kneeY = 580, kneeHalf = 54, hemHalf = 108;
+      return `M ${cx-seamHalf} ${seamY}
+        C ${cx-g.hipHalf-6} ${seamY+40}, ${cx-g.hipHalf} ${g.hipY}, ${cx-kneeHalf-4} ${kneeY}
+        Q ${cx-hemHalf-14} ${(kneeY+hemY)/2+30}, ${cx-hemHalf} ${hemY}
+        L ${cx+hemHalf} ${hemY}
+        Q ${cx+hemHalf+14} ${(kneeY+hemY)/2+30}, ${cx+kneeHalf+4} ${kneeY}
+        C ${cx+g.hipHalf} ${g.hipY}, ${cx+g.hipHalf+6} ${seamY+40}, ${cx+seamHalf} ${seamY} Z`;
+    }
+    case 'aline': {
+      const hemHalf = 112;
+      return `M ${cx-seamHalf} ${seamY}
+        C ${cx-g.hipHalf-4} ${seamY+50}, ${cx-hemHalf+18} ${hemY-160}, ${cx-hemHalf} ${hemY}
+        L ${cx+hemHalf} ${hemY}
+        C ${cx+hemHalf-18} ${hemY-160}, ${cx+g.hipHalf+4} ${seamY+50}, ${cx+seamHalf} ${seamY} Z`;
+    }
+    case 'ballgown': {
+      const hemHalf = 152;
+      return `M ${cx-seamHalf} ${seamY}
+        C ${cx-hemHalf+10} ${seamY+60}, ${cx-hemHalf-10} ${hemY-120}, ${cx-hemHalf} ${hemY}
+        Q ${cx} ${hemY+16}, ${cx+hemHalf} ${hemY}
+        C ${cx+hemHalf+10} ${hemY-120}, ${cx+hemHalf-10} ${seamY+60}, ${cx+seamHalf} ${seamY} Z`;
+    }
+    case 'sheath': {
+      const hemHalf = 70;
+      return `M ${cx-seamHalf} ${seamY}
+        C ${cx-g.hipHalf} ${seamY+45}, ${cx-hemHalf-2} ${g.hipY+40}, ${cx-hemHalf} ${hemY}
+        L ${cx+hemHalf} ${hemY}
+        C ${cx+hemHalf+2} ${g.hipY+40}, ${cx+g.hipHalf} ${seamY+45}, ${cx+seamHalf} ${seamY} Z`;
+    }
+    case 'short': {
+      const sHemY = 492, hemHalf = 92;
+      return `M ${cx-seamHalf} ${seamY}
+        C ${cx-g.hipHalf-2} ${seamY+40}, ${cx-hemHalf+8} ${sHemY-60}, ${cx-hemHalf} ${sHemY}
+        Q ${cx} ${sHemY+14}, ${cx+hemHalf} ${sHemY}
+        C ${cx+hemHalf-8} ${sHemY-60}, ${cx+g.hipHalf+2} ${seamY+40}, ${cx+seamHalf} ${seamY} Z`;
+    }
+  }
+  return '';
+}
+
+/* ---------- الذيل ---------- */
+function trainPath(kind, seamY, seamHalf, skirtStyle){
+  if(kind==='none') return '';
+  const g = GEO, cx = g.cx;
+  const hemY = g.hemY;
+  const len = {sweep:60, chapel:130, cathedral:210}[kind] || 60;
+  const wTop = skirtStyle==='ballgown' ? 120 : 86;
+  const wBot = wTop + len*.55;
+  const endY = hemY + len;
+  return `M ${cx-wTop} ${g.hipY+60}
+    C ${cx-wTop-14} ${hemY-60}, ${cx-wBot} ${endY-40}, ${cx-wBot+10} ${endY}
+    Q ${cx} ${endY+26}, ${cx+wBot-10} ${endY}
+    C ${cx+wBot} ${endY-40}, ${cx+wTop+14} ${hemY-60}, ${cx+wTop} ${g.hipY+60} Z`;
+}
+
+/* ---------- الظهر ---------- */
+function backTopPath(kind){
+  const g = GEO, cx = g.cx;
+  const Ls = cx-g.shoulderHalf, Rs = cx+g.shoulderHalf;
+  switch(kind){
+    case 'closed': return `L ${Ls+18} ${g.neckY} Q ${cx} ${g.neckY+16}, ${Rs-18} ${g.neckY}`;
+    case 'vback': return `L ${Ls} ${g.shoulderY+6} L ${cx} ${g.waistY-40} L ${Rs} ${g.shoulderY+6}`;
+    case 'scoopback': return `L ${Ls} ${g.shoulderY+8} Q ${cx} ${g.waistY-70}, ${Rs} ${g.shoulderY+8}`;
+    case 'laceback': return `L ${Ls+14} ${g.neckY+2} Q ${cx} ${g.neckY+20}, ${Rs-14} ${g.neckY+2}`;
+  }
+  return '';
+}
+
+/* ---------- الاكسسوارات ---------- */
+function extrasSvg(extras, seamY, seamHalf, color){
+  const cx = GEO.cx;
+  let s = '';
+  if(extras.belt){
+    s += `<rect x="${cx-seamHalf-3}" y="${seamY-9}" width="${seamHalf*2+6}" height="18" rx="8" fill="${shade(color,-.4)}" stroke="${shade(color,.5)}" stroke-width="1.2"/>`;
+  }
+  if(extras.bow){
+    const by = seamY + (extras.belt? 0 : 4);
+    s += `<g fill="${shade(color,.25)}" stroke="${shade(color,-.3)}" stroke-width="1.5">
+      <path d="M ${cx} ${by} C ${cx-26} ${by-16}, ${cx-38} ${by+16}, ${cx} ${by+4} Z"/>
+      <path d="M ${cx} ${by} C ${cx+26} ${by-16}, ${cx+38} ${by+16}, ${cx} ${by+4} Z"/>
+      <circle cx="${cx}" cy="${by+2}" r="5" fill="${shade(color,-.2)}"/>
+      <path d="M ${cx-4} ${by+6} L ${cx-10} ${by+34} M ${cx+4} ${by+6} L ${cx+10} ${by+34}" fill="none"/></g>`;
+  }
+  return s;
+}
+
+/* طبقة التل العلوية فوق التنورة */
+function overlaySvg(skirtD){
+  if(!skirtD) return '';
+  return `<path d="${skirtD}" fill="url(#pTulle)" opacity=".5"/>`;
+}
+
+/* ترتر موزع */
+function sparkleSvg(seamY, hemY, spread){
+  let s = '<g fill="#fff">';
+  const pts = [[-40,420],[30,450],[-60,520],[55,540],[0,600],[-80,600],[80,630],[-30,660],[40,690],[-15,480],[70,470],[-70,450],[15,380],[-45,370]];
+  for(const [dx,y] of pts){
+    if(y<seamY+14||y>hemY-8) continue;
+    const r = 1.4+((dx*dx+y)%3);
+    s += `<circle cx="${GEO.cx+dx*(spread/100)}" cy="${y}" r="${r}" opacity=".85"/>`;
+  }
+  return s+'</g>';
+}
+
+/* ---------- التجميع الكامل ---------- */
+function buildDress(st){
+  const fill = fabricFill(st.fabric);
+  const op = fabricOpacity(st.fabric);
+  const b = bodicePath(st.waist==='empire'?'empire':'natural', st.neck);
+  const sk = skirtPath(st.skirt, b.seamY, b.seamHalf);
+  const tr = trainPath(st.train, b.seamY, b.seamHalf, st.skirt);
+  const sl = sleevesPath(st.sleeves);
+  const isShort = st.skirt==='short';
+  const hemY = isShort?492:GEO.hemY;
+
+  let inner = '';
+  // الذيل خلف كل حاجة
+  if(tr) inner += `<path d="${tr}" fill="${fill}" opacity="${op*0.92}" stroke="${shade(st.color,-.35)}" stroke-width="1.4"/>`;
+  // التنورة
+  inner += `<path d="${sk}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.6"/>`;
+  if(st.extras.overlay) inner += overlaySvg(sk);
+  // طيات التنورة
+  inner += skirtFolds(st.skirt, b.seamY, b.seamHalf, hemY);
+  // الاكمام
+  if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
+  // الصدر
+  inner += `<path d="${b.path}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+  inner += bodiceDetails(st, b);
+  // حزام اوف شولدر
+  if(b.neckInfo.band){
+    const L=GEO.cx-GEO.shoulderHalf-6, R=GEO.cx+GEO.shoulderHalf+6;
+    inner += `<rect x="${L}" y="${GEO.shoulderY+24}" width="${R-L}" height="13" rx="6" fill="${shade(st.color,-.3)}"/>`;
+  }
+  // خط فاصل الخصر/الامباير
+  if(st.waist!=='natural' || st.extras.belt || st.extras.bow){
+    inner += `<line x1="${GEO.cx-b.seamHalf}" y1="${b.seamY}" x2="${GEO.cx+b.seamHalf}" y2="${b.seamY}" stroke="${shade(st.color,-.35)}" stroke-width="1.6"/>`;
+  }
+  inner += extrasSvg(st.extras, b.seamY, b.seamHalf, st.color);
+  if(st.extras.sparkle) inner += sparkleSvg(b.seamY, hemY, st.skirt==='ballgown'?140:100);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
+  <defs>${fabricDefs(st.fabric, st.color)}</defs>
+  ${mannequin()}
+  ${inner}
+  </svg>`;
+  return svg;
+}
+
+/* مجسم خفيف تحت الفستان يدي شكل انساني */
+function mannequin(){
+  return `<g fill="#efe6dd" opacity=".9">
+    <ellipse cx="200" cy="96" rx="26" ry="30"/>
+    <rect x="188" y="120" width="24" height="26" rx="9"/>
+    <path d="M 144 152 Q 200 128 256 152 L 256 156 Q 200 134 144 156 Z" opacity=".6"/>
+  </g>`;
+}
+
+function skirtFolds(style, seamY, seamHalf, hemY){
+  if(style==='sheath'||style==='short') return '';
+  const cx = GEO.cx;
+  let s = `<g stroke="rgba(0,0,0,.12)" stroke-width="2" fill="none">`;
+  const n = style==='ballgown'?6:4;
+  for(let i=1;i<=n;i++){
+    const t = i/(n+1);
+    const x0 = cx-seamHalf+2*seamHalf*t;
+    const hemHalf = style==='ballgown'?152:style==='aline'?112:108;
+    const x1 = cx-hemHalf+2*hemHalf*t;
+    s += `<path d="M ${x0} ${seamY+6} Q ${(x0+x1)/2+8} ${(seamY+hemY)/2}, ${x1} ${hemY-6}"/>`;
+  }
+  return s+'</g>';
+}
+
+function bodiceDetails(st, b){
+  let s = '';
+  const cx = GEO.cx;
+  if(st.bodice==='wrap'){
+    s += `<path d="M ${cx-GEO.bustHalf+8} ${GEO.bustY-24} L ${cx+GEO.waistHalf-6} ${b.seamY-4}" stroke="${shade(st.color,-.35)}" stroke-width="1.6" fill="none"/>`;
+  } else if(st.bodice==='ruched'){
+    s += `<g stroke="${shade(st.color,-.25)}" stroke-width="1.3" fill="none">`;
+    for(let y=GEO.bustY-8; y<b.seamY-8; y+=13){
+      s += `<path d="M ${cx-GEO.bustHalf+12} ${y} Q ${cx} ${y+9}, ${cx+GEO.bustHalf-12} ${y}"/>`;
+    }
+    s += '</g>';
+  } else if(st.bodice==='princess'){
+    s += `<path d="M ${cx-24} ${GEO.bustY-30} Q ${cx-30} ${(GEO.bustY+b.seamY)/2}, ${cx-20} ${b.seamY}" stroke="${shade(st.color,-.3)}" stroke-width="1.5" fill="none"/>
+          <path d="M ${cx+24} ${GEO.bustY-30} Q ${cx+30} ${(GEO.bustY+b.seamY)/2}, ${cx+20} ${b.seamY}" stroke="${shade(st.color,-.3)}" stroke-width="1.5" fill="none"/>`;
+  }
+  return s;
+}
+
+/* ---------- رسم الظهر ---------- */
+function buildDressBack(st){
+  const fill = fabricFill(st.fabric);
+  const op = fabricOpacity(st.fabric);
+  const g = GEO, cx = g.cx;
+  const seamY = g.waistY, seamHalf = g.waistHalf;
+  const sk = skirtPath(st.skirt, seamY, seamHalf);
+  const tr = trainPath(st.train, seamY, seamHalf, st.skirt);
+  const sl = sleevesPath(st.sleeves);
+  const isShort = st.skirt==='short';
+  const hemY = isShort?492:g.hemY;
+
+  const Ls = cx-g.shoulderHalf, Rs = cx+g.shoulderHalf;
+  let bp = `M ${Ls} ${g.shoulderY} C ${cx-g.bustHalf-6} ${g.bustY-10}, ${cx-g.bustHalf} ${g.bustY+8}, ${cx-g.bustHalf} ${g.bustY+18}
+    C ${cx-g.bustHalf+6} ${(g.bustY+seamY)/2}, ${cx-seamHalf-8} ${seamY-16}, ${cx-seamHalf} ${seamY}
+    L ${cx+seamHalf} ${seamY}
+    C ${cx+seamHalf+8} ${seamY-16}, ${cx+g.bustHalf-6} ${(g.bustY+seamY)/2}, ${cx+g.bustHalf} ${g.bustY+18}
+    C ${cx+g.bustHalf} ${g.bustY+8}, ${cx+g.bustHalf+6} ${g.bustY-10}, ${Rs} ${g.shoulderY} `;
+  bp += mirrorX(backTopPath(st.back)) + ' Z';
+
+  let inner = '';
+  if(tr) inner += `<path d="${tr}" fill="${fill}" opacity="${op*0.92}" stroke="${shade(st.color,-.35)}" stroke-width="1.4"/>`;
+  inner += `<path d="${sk}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.6"/>`;
+  inner += skirtFolds(st.skirt, seamY, seamHalf, hemY);
+  if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
+  inner += `<path d="${bp}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+  // الظهر الشفاف دانتيل
+  if(st.back==='laceback'){
+    inner += `<path d="M ${Ls+16} ${g.neckY+4} Q ${cx} ${g.neckY+22}, ${Rs-16} ${g.neckY+4} L ${Rs-20} ${g.bustY-6} Q ${cx} ${g.bustY+16}, ${Ls+20} ${g.bustY-6} Z" fill="url(#pLace)" opacity=".85" stroke="${shade(st.color,.4)}" stroke-width="1"/>`;
+  }
+  // سستة الظهر
+  inner += `<line x1="${cx}" y1="${st.back==='closed'?g.neckY+14:g.bustY+10}" x2="${cx}" y2="${seamY+60}" stroke="${shade(st.color,-.45)}" stroke-width="1.6" stroke-dasharray="3 4"/>`;
+  // فيونكة الظهر لو مختارة
+  if(st.extras.bow) inner += extrasSvg({bow:true,belt:false}, seamY, seamHalf, st.color);
+  if(st.extras.sparkle) inner += sparkleSvg(seamY, hemY, st.skirt==='ballgown'?140:100);
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
+  <defs>${fabricDefs(st.fabric, st.color)}</defs>
+  ${mannequin()}
+  ${inner}
+  </svg>`;
+}

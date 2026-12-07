@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مصمم فساتين السهرة</title>
+<meta name="theme-color" content="#1b1030">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header id="topbar">
+  <h1>👗 مصمم فساتين السهرة</h1>
+  <button id="savedBtn" class="hbtn">📁 تصاميمي</button>
+</header>
+
+<main>
+  <section id="previewCard">
+    <div id="dressView"></div>
+    <div id="viewToggle">
+      <button id="vFront" class="vt on">أمامي</button>
+      <button id="vBack" class="vt">خلفي</button>
+    </div>
+  </section>
+
+  <section id="controls"></section>
+
+  <section id="fabricSec" class="csec">
+    <h2>🧵 القماش</h2>
+    <div class="opts" id="fabricOpts"></div>
+    <h3>لون القماش</h3>
+    <div id="swatches"></div>
+    <label class="colorRow">لون مخصص: <input type="color" id="customColor" value="#7b1e3b"></label>
+  </section>
+
+  <section class="csec">
+    <h2>👤 بيانات الزبونة</h2>
+    <div class="form">
+      <label>اسم الزبونة<input id="custName" placeholder="مثال: أم محمد"></label>
+      <label>المناسبة<input id="custOcc" placeholder="مثال: فرح، خطوبة، سهرة"></label>
+      <label>تاريخ التسليم<input id="custDate" type="date"></label>
+      <div class="grid2">
+        <label>الصدر (سم)<input id="mBust" type="number" inputmode="numeric" placeholder="92"></label>
+        <label>الخصر (سم)<input id="mWaist" type="number" inputmode="numeric" placeholder="74"></label>
+        <label>الأرداف (سم)<input id="mHips" type="number" inputmode="numeric" placeholder="100"></label>
+        <label>الطول (سم)<input id="mLen" type="number" inputmode="numeric" placeholder="150"></label>
+      </div>
+      <label>وصف الطلب والملاحظات<textarea id="custNotes" rows="3" placeholder="مثال: الفستان للخطوبة، عايزة شك خفيف على الصدر والذيل متوسط..."></textarea></label>
+    </div>
+  </section>
+
+  <section id="actions">
+    <button id="saveBtn" class="abtn primary">💾 حفظ التصميم</button>
+    <button id="shareBtn" class="abtn">📤 مشاركة التصميم</button>
+    <button id="pngBtn" class="abtn">🖼️ تصدير صورة الفستان</button>
+    <button id="cardBtn" class="abtn">🎴 بطاقة التصميم كاملة</button>
+  </section>
+</main>
+
+<div id="drawer">
+  <div id="drawerHead">
+    <h2>📁 تصاميمي المحفوظة</h2>
+    <button id="drawerClose" class="hbtn">✕</button>
+  </div>
+  <div id="savedList"></div>
+</div>
+<div id="toast"></div>
+
+<script src="parts.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
