@@ -149,25 +149,37 @@ const PRESET_STYLES = {
     {t:'ترتر سهرة', cfg:{neck:'oneshoulder',bodice:'fitted',sleeves:'none',skirt:'sheath',back:'closed',train:'none',extras:{sparkle:true},fabric:'sequin'}},
     {t:'بيبلم عصري', cfg:{neck:'square',bodice:'peplum',sleeves:'elbow',skirt:'sheath',back:'closed',train:'none',fabric:'satin'}},
     {t:'هاي لو مرح', cfg:{neck:'sweetheart',bodice:'ruched',sleeves:'flutter',skirt:'highlow',back:'vback',train:'none',extras:{bow:true},fabric:'chiffon'}},
-    {t:'طبقات رومانسية', cfg:{neck:'v',bodice:'wrap',sleeves:'bishop',skirt:'tiered',back:'laceback',train:'sweep',fabric:'chiffon'}}
+    {t:'طبقات رومانسية', cfg:{neck:'v',bodice:'wrap',sleeves:'bishop',skirt:'tiered',back:'laceback',train:'sweep',fabric:'chiffon'}},
+    {t:'أوف شولدر ساتان', cfg:{neck:'offshoulder',bodice:'fitted',sleeves:'none',skirt:'ballgown',back:'closed',train:'court',fabric:'satin'}},
+    {t:'إمباير شيفون', cfg:{neck:'scoop',bodice:'empire',sleeves:'flutter',skirt:'aline',back:'scoopback',train:'sweep',fabric:'chiffon'}},
+    {t:'كورسيه دانتيل منفوش', cfg:{neck:'sweetheart',bodice:'corset',sleeves:'long',skirt:'ballgown',back:'laceback',train:'chapel',fabric:'lace'}},
+    {t:'حورية أوف شولدر', cfg:{neck:'offshoulder',bodice:'ruched',sleeves:'flutter',skirt:'mermaid',back:'closed',train:'sweep',fabric:'velvet'}}
   ],
   kids: [
     {t:'فرح أطفال', cfg:{neck:'scoop',bodice:'fitted',sleeves:'puff',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}},
     {t:'أميرة صغيرة', cfg:{neck:'sweetheart',bodice:'princess',sleeves:'cap',skirt:'ballgown',back:'laceback',train:'sweep',extras:{sparkle:true},fabric:'satin'}},
     {t:'كشكشة طبقات', cfg:{neck:'square',bodice:'peplum',sleeves:'flutter',skirt:'tiered',back:'closed',train:'none',extras:{bow:true},fabric:'chiffon'}},
-    {t:'قصيرة مرحة', cfg:{neck:'boat',bodice:'fitted',sleeves:'none',skirt:'short',back:'keyhole',train:'none',fabric:'satin'}}
+    {t:'قصيرة مرحة', cfg:{neck:'boat',bodice:'fitted',sleeves:'none',skirt:'short',back:'keyhole',train:'none',fabric:'satin'}},
+    {t:'مخمل شتوي', cfg:{neck:'high',bodice:'fitted',sleeves:'long',skirt:'aline',back:'closed',train:'none',fabric:'velvet'}},
+    {t:'ترتر حفلة', cfg:{neck:'scoop',bodice:'fitted',sleeves:'none',skirt:'aline',back:'closed',train:'none',extras:{sparkle:true},fabric:'sequin'}},
+    {t:'إمباير تل', cfg:{neck:'scoop',bodice:'empire',sleeves:'cap',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}}
   ],
   hijabi: [
     {t:'سهرة محتشمة', cfg:{neck:'high',bodice:'draped',sleeves:'bishop',skirt:'aline',back:'closed',train:'court',extras:{belt:true},fabric:'chiffon'}},
     {t:'كلوش محتشم', cfg:{neck:'boat',bodice:'fitted',sleeves:'wide',skirt:'ballgown',back:'closed',train:'sweep',fabric:'satin'}},
     {t:'ترومبيت محتشم', cfg:{neck:'high',bodice:'corset',sleeves:'long',skirt:'trumpet',back:'keyhole',train:'none',extras:{sparkle:true},fabric:'velvet'}},
-    {t:'طبقات محتشمة', cfg:{neck:'square',bodice:'wrap',sleeves:'bell',skirt:'tiered',back:'closed',train:'none',fabric:'tulle'}}
+    {t:'طبقات محتشمة', cfg:{neck:'square',bodice:'wrap',sleeves:'bell',skirt:'tiered',back:'closed',train:'none',fabric:'tulle'}},
+    {t:'حورية محتشمة مخمل', cfg:{neck:'high',bodice:'fitted',sleeves:'long',skirt:'mermaid',back:'closed',train:'sweep',fabric:'velvet'}},
+    {t:'أميرة محتشمة تل', cfg:{neck:'boat',bodice:'princess',sleeves:'puff',skirt:'ballgown',back:'closed',train:'court',fabric:'tulle'}},
+    {t:'إمباير محتشم', cfg:{neck:'high',bodice:'empire',sleeves:'bishop',skirt:'aline',back:'closed',train:'none',fabric:'chiffon'}}
   ],
   abaya: [
     {t:'عباية كلاسيك', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'wide',skirt:'aline',back:'closed',train:'none',fabric:'satin'}},
     {t:'عباية مفتوحة', cfg:{neck:'scoop',bodice:'abayaOpen',sleeves:'bell',skirt:'aline',back:'closed',train:'sweep',extras:{belt:true},fabric:'satin'}},
     {t:'عباية كلوش', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'bishop',skirt:'ballgown',back:'closed',train:'none',fabric:'chiffon'}},
-    {t:'عباية ملفوفة', cfg:{neck:'boat',bodice:'wrap',sleeves:'long',skirt:'sheath',back:'closed',train:'court',fabric:'velvet'}}
+    {t:'عباية ملفوفة', cfg:{neck:'boat',bodice:'wrap',sleeves:'long',skirt:'sheath',back:'closed',train:'court',fabric:'velvet'}},
+    {t:'عباية مخمل شتوية', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'bell',skirt:'aline',back:'closed',train:'none',fabric:'velvet'}},
+    {t:'عباية شيفون خفيفة', cfg:{neck:'boat',bodice:'abayaOpen',sleeves:'wide',skirt:'aline',back:'closed',train:'none',fabric:'chiffon'}}
   ]
 };
 const PRESET_COLORS = {
