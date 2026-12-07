@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header id="topbar">
@@ -102,6 +102,9 @@
         <label>الخصر (سم)<input id="mWaist" type="number" inputmode="numeric" placeholder="74"></label>
         <label>الأرداف (سم)<input id="mHips" type="number" inputmode="numeric" placeholder="100"></label>
         <label>الطول (سم)<input id="mLen" type="number" inputmode="numeric" placeholder="150"></label>
+        <label>الكتف (سم)<input id="mShoulder" type="number" inputmode="numeric" placeholder="38"></label>
+        <label>طول الذراع (سم)<input id="mArm" type="number" inputmode="numeric" placeholder="58"></label>
+        <label>محيط الرقبة (سم)<input id="mNeck" type="number" inputmode="numeric" placeholder="36"></label>
       </div>
       <label>وصف الطلب والملاحظات<textarea id="custNotes" rows="3" placeholder="مثال: الفستان للخطوبة، عايزة شك خفيف على الصدر والذيل متوسط..."></textarea></label>
       <button id="saveCustBtn" class="abtn" style="width:100%">💾 حفظ بيانات الزبونة في السجل</button>
@@ -160,6 +163,39 @@
     <div class="form">
       <label>اسم الزبونة<input id="oCust" list="custNames" placeholder="اختار أو اكتب اسمًا"><datalist id="custNames"></datalist></label>
       <label>كود الموديل<input id="oCode" list="designCodes" placeholder="M-1001"><datalist id="designCodes"></datalist></label>
+      <label>نظام المقاس
+        <select id="oSizeType">
+          <option value="">بدون مقاس</option>
+          <option value="ready">جاهزة (S/M/L/XL أو رقم)</option>
+          <option value="custom">مخصصة (تفصيل على مقاس الزبونة)</option>
+        </select>
+      </label>
+      <div id="oReadyWrap" style="display:none">
+        <label>المقاس الجاهز
+          <select id="oReadySize">
+            <option value="S">S — 36</option>
+            <option value="M">M — 38</option>
+            <option value="L">L — 40</option>
+            <option value="XL">XL — 42</option>
+            <option value="XXL">XXL — 44</option>
+            <option value="46">46</option>
+            <option value="48">48</option>
+          </select>
+        </label>
+        <div id="oReadyInfo" class="priceOut"></div>
+      </div>
+      <div id="oCustomWrap" style="display:none">
+        <button type="button" class="hbtn" id="oPullMeas" style="width:100%;margin-bottom:8px">⬇️ سحب مقاسات الزبونة من ملفها</button>
+        <div class="grid2">
+          <label>الصدر<input id="osBust" type="number" inputmode="numeric"></label>
+          <label>الخصر<input id="osWaist" type="number" inputmode="numeric"></label>
+          <label>الأرداف<input id="osHips" type="number" inputmode="numeric"></label>
+          <label>الطول<input id="osLen" type="number" inputmode="numeric"></label>
+          <label>الكتف<input id="osShoulder" type="number" inputmode="numeric"></label>
+          <label>طول الذراع<input id="osArm" type="number" inputmode="numeric"></label>
+          <label>الرقبة<input id="osNeck" type="number" inputmode="numeric"></label>
+        </div>
+      </div>
       <div class="grid2">
         <label>الإجمالي<input id="oTotal" type="number" inputmode="decimal" placeholder="1000"></label>
         <label>المدفوع<input id="oPaid" type="number" inputmode="decimal" placeholder="0"></label>
@@ -237,7 +273,7 @@
 
 <div id="toast"></div>
 
-<script src="parts.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="parts.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

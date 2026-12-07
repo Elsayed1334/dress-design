@@ -153,7 +153,11 @@ const PRESET_STYLES = {
     {t:'أوف شولدر ساتان', cfg:{neck:'offshoulder',bodice:'fitted',sleeves:'none',skirt:'ballgown',back:'closed',train:'court',fabric:'satin'}},
     {t:'إمباير شيفون', cfg:{neck:'scoop',bodice:'empire',sleeves:'flutter',skirt:'aline',back:'scoopback',train:'sweep',fabric:'chiffon'}},
     {t:'كورسيه دانتيل منفوش', cfg:{neck:'sweetheart',bodice:'corset',sleeves:'long',skirt:'ballgown',back:'laceback',train:'chapel',fabric:'lace'}},
-    {t:'حورية أوف شولدر', cfg:{neck:'offshoulder',bodice:'ruched',sleeves:'flutter',skirt:'mermaid',back:'closed',train:'sweep',fabric:'velvet'}}
+    {t:'حورية أوف شولدر', cfg:{neck:'offshoulder',bodice:'ruched',sleeves:'flutter',skirt:'mermaid',back:'closed',train:'sweep',fabric:'velvet'}},
+    {t:'كاتدرائية ملكية', cfg:{neck:'square',bodice:'princess',sleeves:'long',skirt:'ballgown',back:'laceback',train:'cathedral',extras:{overlay:true},fabric:'satin'}},
+    {t:'انسيابي كتف واحد', cfg:{neck:'oneshoulder',bodice:'draped',sleeves:'none',skirt:'aline',back:'vback',train:'sweep',fabric:'chiffon'}},
+    {t:'ترومبيت ترتر', cfg:{neck:'v',bodice:'ruched',sleeves:'cap',skirt:'trumpet',back:'closed',train:'none',extras:{sparkle:true},fabric:'sequin'}},
+    {t:'مخمل كورسيه كلوش', cfg:{neck:'scoop',bodice:'corset',sleeves:'elbow',skirt:'trumpet',back:'keyhole',train:'court',fabric:'velvet'}}
   ],
   kids: [
     {t:'فرح أطفال', cfg:{neck:'scoop',bodice:'fitted',sleeves:'puff',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}},
@@ -162,7 +166,9 @@ const PRESET_STYLES = {
     {t:'قصيرة مرحة', cfg:{neck:'boat',bodice:'fitted',sleeves:'none',skirt:'short',back:'keyhole',train:'none',fabric:'satin'}},
     {t:'مخمل شتوي', cfg:{neck:'high',bodice:'fitted',sleeves:'long',skirt:'aline',back:'closed',train:'none',fabric:'velvet'}},
     {t:'ترتر حفلة', cfg:{neck:'scoop',bodice:'fitted',sleeves:'none',skirt:'aline',back:'closed',train:'none',extras:{sparkle:true},fabric:'sequin'}},
-    {t:'إمباير تل', cfg:{neck:'scoop',bodice:'empire',sleeves:'cap',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}}
+    {t:'إمباير تل', cfg:{neck:'scoop',bodice:'empire',sleeves:'cap',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}},
+    {t:'فوال فراشة', cfg:{neck:'square',bodice:'fitted',sleeves:'flutter',skirt:'highlow',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}},
+    {t:'ساتان مشجر', cfg:{neck:'boat',bodice:'princess',sleeves:'cap',skirt:'aline',back:'laceback',train:'none',extras:{belt:true},fabric:'satin'}}
   ],
   hijabi: [
     {t:'سهرة محتشمة', cfg:{neck:'high',bodice:'draped',sleeves:'bishop',skirt:'aline',back:'closed',train:'court',extras:{belt:true},fabric:'chiffon'}},
@@ -171,7 +177,9 @@ const PRESET_STYLES = {
     {t:'طبقات محتشمة', cfg:{neck:'square',bodice:'wrap',sleeves:'bell',skirt:'tiered',back:'closed',train:'none',fabric:'tulle'}},
     {t:'حورية محتشمة مخمل', cfg:{neck:'high',bodice:'fitted',sleeves:'long',skirt:'mermaid',back:'closed',train:'sweep',fabric:'velvet'}},
     {t:'أميرة محتشمة تل', cfg:{neck:'boat',bodice:'princess',sleeves:'puff',skirt:'ballgown',back:'closed',train:'court',fabric:'tulle'}},
-    {t:'إمباير محتشم', cfg:{neck:'high',bodice:'empire',sleeves:'bishop',skirt:'aline',back:'closed',train:'none',fabric:'chiffon'}}
+    {t:'إمباير محتشم', cfg:{neck:'high',bodice:'empire',sleeves:'bishop',skirt:'aline',back:'closed',train:'none',fabric:'chiffon'}},
+    {t:'كلوش دانتيل محتشم', cfg:{neck:'high',bodice:'princess',sleeves:'wide',skirt:'trumpet',back:'closed',train:'court',fabric:'lace'}},
+    {t:'انسيابي محتشم بحزام', cfg:{neck:'boat',bodice:'draped',sleeves:'bishop',skirt:'aline',back:'closed',train:'none',extras:{belt:true},fabric:'chiffon'}}
   ],
   abaya: [
     {t:'عباية كلاسيك', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'wide',skirt:'aline',back:'closed',train:'none',fabric:'satin'}},
@@ -179,7 +187,9 @@ const PRESET_STYLES = {
     {t:'عباية كلوش', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'bishop',skirt:'ballgown',back:'closed',train:'none',fabric:'chiffon'}},
     {t:'عباية ملفوفة', cfg:{neck:'boat',bodice:'wrap',sleeves:'long',skirt:'sheath',back:'closed',train:'court',fabric:'velvet'}},
     {t:'عباية مخمل شتوية', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'bell',skirt:'aline',back:'closed',train:'none',fabric:'velvet'}},
-    {t:'عباية شيفون خفيفة', cfg:{neck:'boat',bodice:'abayaOpen',sleeves:'wide',skirt:'aline',back:'closed',train:'none',fabric:'chiffon'}}
+    {t:'عباية شيفون خفيفة', cfg:{neck:'boat',bodice:'abayaOpen',sleeves:'wide',skirt:'aline',back:'closed',train:'none',fabric:'chiffon'}},
+    {t:'عباية تطريز فاخر', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'bishop',skirt:'sheath',back:'closed',train:'none',extras:{sparkle:true},fabric:'satin'}},
+    {t:'عباية مفتوحة كلوش', cfg:{neck:'boat',bodice:'abayaOpen',sleeves:'wide',skirt:'ballgown',back:'closed',train:'sweep',extras:{belt:true},fabric:'chiffon'}}
   ]
 };
 const PRESET_COLORS = {
@@ -391,13 +401,15 @@ function custInfo(){
   return {
     name: $('custName').value.trim(), occ: $('custOcc').value.trim(), date: $('custDate').value,
     bust: $('mBust').value, waist: $('mWaist').value, hips: $('mHips').value, len: $('mLen').value,
+    shoulder: $('mShoulder').value, arm: $('mArm').value, neck: $('mNeck').value,
     notes: $('custNotes').value.trim()
   };
 }
 function setCust(c){
   $('custName').value=c.name||''; $('custOcc').value=c.occ||''; $('custDate').value=c.date||'';
   $('mBust').value=c.bust||''; $('mWaist').value=c.waist||''; $('mHips').value=c.hips||'';
-  $('mLen').value=c.len||''; $('custNotes').value=c.notes||'';
+  $('mLen').value=c.len||''; $('mShoulder').value=c.shoulder||''; $('mArm').value=c.arm||''; $('mNeck').value=c.neck||'';
+  $('custNotes').value=c.notes||'';
 }
 
 /* ---------- حساب السعر ---------- */
@@ -596,6 +608,7 @@ function upsertCustomer(c){
   if(!cu){ cu = {id:Date.now(), name:c.name, createdAt:new Date().toISOString()}; list.unshift(cu); }
   cu.bust=c.bust||cu.bust||''; cu.waist=c.waist||cu.waist||'';
   cu.hips=c.hips||cu.hips||''; cu.len=c.len||cu.len||'';
+  cu.shoulder=c.shoulder||cu.shoulder||''; cu.arm=c.arm||cu.arm||''; cu.neck=c.neck||cu.neck||'';
   if(c.notes) cu.notes = c.notes;
   saveCustomers(list);
   return cu.id;
@@ -677,14 +690,14 @@ function renderCustomers(){
   list.forEach(cu=>{
     const ds = designs.filter(x=>x.custId===cu.id);
     const codes = ds.map(x=>x.code).filter(Boolean).join('، ');
-    const ms = [cu.bust&&`صدر ${cu.bust}`, cu.waist&&`خصر ${cu.waist}`, cu.hips&&`أرداف ${cu.hips}`, cu.len&&`طول ${cu.len}`].filter(Boolean).join(' | ');
+    const ms = [cu.bust&&`صدر ${cu.bust}`, cu.waist&&`خصر ${cu.waist}`, cu.hips&&`أرداف ${cu.hips}`, cu.len&&`طول ${cu.len}`, cu.shoulder&&`كتف ${cu.shoulder}`, cu.arm&&`ذراع ${cu.arm}`, cu.neck&&`رقبة ${cu.neck}`].filter(Boolean).join(' | ');
     const d = document.createElement('div');
     d.className = 'sitem';
     d.innerHTML = `<div class="si"><div class="sn">👤 ${cu.name}</div>
       <div class="sd">${ms||'بدون مقاسات'} — ${ds.length?ds.length+' تصميم':'لا تصاميم بعد'}${codes?(' — أكواد: '+codes):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
     const lb = document.createElement('button'); lb.textContent='فتح';
-    lb.onclick=()=>{ setCust({name:cu.name, bust:cu.bust, waist:cu.waist, hips:cu.hips, len:cu.len, notes:cu.notes||''});
+    lb.onclick=()=>{ setCust({name:cu.name, bust:cu.bust, waist:cu.waist, hips:cu.hips, len:cu.len, shoulder:cu.shoulder, arm:cu.arm, neck:cu.neck, notes:cu.notes||''});
       $('custDrawer').classList.remove('open'); toast('تم تحميل بيانات '+cu.name); };
     const db = document.createElement('button'); db.textContent='حذف';
     db.onclick=()=>{ saveCustomers(getCustomers().filter(x=>x.id!==cu.id)); renderCustomers(); };
@@ -726,14 +739,72 @@ function clearOrderForm(){
   $('oStage').selectedIndex = 0;
   $('oChecked').checked = false; $('oFitting').checked = false; $('oAlter').checked = false;
   $('alterFields').style.display = 'none';
+  fillSize(null);
+  ['osBust','osWaist','osHips','osLen','osShoulder','osArm','osNeck'].forEach(id=>$(id).value='');
   renderRemain();
 }
+/* ---------- نظام المقاسات في الطلب ---------- */
+const SIZE_CHART = {
+  'S':  {n:'36', bust:84,  waist:66,  hips:92},
+  'M':  {n:'38', bust:88,  waist:70,  hips:96},
+  'L':  {n:'40', bust:94,  waist:76,  hips:102},
+  'XL': {n:'42', bust:100, waist:82,  hips:108},
+  'XXL':{n:'44', bust:106, waist:88,  hips:114},
+  '46': {n:'46', bust:112, waist:94,  hips:120},
+  '48': {n:'48', bust:118, waist:100, hips:126}
+};
+function renderReadyInfo(){
+  const sz = SIZE_CHART[$('oReadySize').value];
+  $('oReadyInfo').innerHTML = sz ? `مقاسات ${$('oReadySize').value} (${sz.n}): صدر ${sz.bust} — خصر ${sz.waist} — أرداف ${sz.hips} سم` : '';
+}
+function sizeTypeToggle(){
+  const t = $('oSizeType').value;
+  $('oReadyWrap').style.display = t==='ready' ? 'block' : 'none';
+  $('oCustomWrap').style.display = t==='custom' ? 'block' : 'none';
+  if(t==='ready') renderReadyInfo();
+}
+$('oSizeType').onchange = sizeTypeToggle;
+$('oReadySize').onchange = renderReadyInfo;
+$('oPullMeas').onclick = ()=>{
+  const name = $('oCust').value.trim();
+  const cu = getCustomers().find(x=>x.name===name);
+  if(!cu){ toast('الزبونة دي مش متسجلة في سجل الزبائن — احفظ مقاساتها الأول من شاشة التصميم'); return; }
+  $('osBust').value=cu.bust||''; $('osWaist').value=cu.waist||''; $('osHips').value=cu.hips||'';
+  $('osLen').value=cu.len||''; $('osShoulder').value=cu.shoulder||''; $('osArm').value=cu.arm||''; $('osNeck').value=cu.neck||'';
+  toast('سحبنا مقاسات '+name+' ✅');
+};
+function collectSize(){
+  const t = $('oSizeType').value;
+  if(t==='ready') return {type:'ready', ready:$('oReadySize').value};
+  if(t==='custom') return {type:'custom', meas:{bust:$('osBust').value, waist:$('osWaist').value, hips:$('osHips').value, len:$('osLen').value, shoulder:$('osShoulder').value, arm:$('osArm').value, neck:$('osNeck').value}};
+  return null;
+}
+function fillSize(sz){
+  $('oSizeType').value = sz ? sz.type : '';
+  sizeTypeToggle();
+  if(sz && sz.type==='ready'){ $('oReadySize').value = sz.ready||'M'; renderReadyInfo(); }
+  if(sz && sz.type==='custom' && sz.meas){
+    $('osBust').value=sz.meas.bust||''; $('osWaist').value=sz.meas.waist||''; $('osHips').value=sz.meas.hips||'';
+    $('osLen').value=sz.meas.len||''; $('osShoulder').value=sz.meas.shoulder||''; $('osArm').value=sz.meas.arm||''; $('osNeck').value=sz.meas.neck||'';
+  }
+}
+function sizeLine(sz){
+  if(!sz) return '';
+  if(sz.type==='ready'){ const c=SIZE_CHART[sz.ready]; return `📏 مقاس جاهز ${sz.ready}${c?(' ('+c.n+'): صدر '+c.bust+'/خصر '+c.waist+'/أرداف '+c.hips):''}`; }
+  if(sz.type==='custom' && sz.meas){
+    const m=sz.meas;
+    return '📏 مقاس مخصص: '+[m.bust&&('صدر '+m.bust), m.waist&&('خصر '+m.waist), m.hips&&('أرداف '+m.hips), m.len&&('طول '+m.len), m.shoulder&&('كتف '+m.shoulder), m.arm&&('ذراع '+m.arm), m.neck&&('رقبة '+m.neck)].filter(Boolean).join(' | ');
+  }
+  return '';
+}
+
 $('saveOrderBtn').onclick = ()=>{
   const o = {
     id: editingOrderId || Date.now(),
     cust: $('oCust').value.trim(), code: $('oCode').value.trim(),
     total: parseFloat($('oTotal').value)||0, paid: parseFloat($('oPaid').value)||0,
     due: $('oDue').value, stage: $('oStage').value,
+    size: collectSize(),
     checked: {done:$('oChecked').checked, date:$('oCheckedDate').value},
     fitting: {done:$('oFitting').checked, date:$('oFittingDate').value},
     alter: {done:$('oAlter').checked, fault:$('oFault').value, inv:$('oAlterInv').value.trim()},
@@ -762,6 +833,7 @@ function renderOrders(){
     if(o.alter && o.alter.done) chips.push(`<span class="badge warn">✂️ تعديل بعد البروفة — ${o.alter.fault==='shop'?'غلطة المحل':'غلطة الزبونة'}${o.alter.inv?(' — فاتورة '+o.alter.inv):''}</span>`);
     d.innerHTML = `<div class="si"><div class="sn">📋 ${o.cust||'بدون اسم'} ${o.code?('— 🧷 '+o.code):''}</div>
       <div class="sd">الإجمالي ${fmt(o.total)} — المدفوع ${fmt(o.paid)} — <b>المتبقي ${fmt(rem)}</b>${o.due?(' — الاستلام: '+o.due):''}</div>
+      ${o.size?('<div class="sd">'+sizeLine(o.size)+'</div>'):''}
       <div class="obadges">${chips.join(' ')}</div></div>`;
     const bs = document.createElement('div');
     bs.className = 'sb';
@@ -780,6 +852,7 @@ function renderOrders(){
       $('alterFields').style.display = $('oAlter').checked ? 'block' : 'none';
       $('oFault').value = (o.alter&&o.alter.fault)||'shop';
       $('oAlterInv').value = (o.alter&&o.alter.inv)||'';
+      fillSize(o.size||null);
       renderRemain();
       $('orderForm').style.display = 'block';
       $('ordersDrawer').scrollTop = 0;
