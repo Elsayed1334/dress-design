@@ -25,6 +25,22 @@ const SECTIONS = [
     {v:'none', t:'بدون ذيل'},{v:'sweep', t:'قصير', d:'Sweep'},
     {v:'chapel', t:'متوسط', d:'Chapel'},{v:'cathedral', t:'طويل ملكي', d:'Cathedral'}]}
 ];
+/* الاختيارات المتاحة لكل نوع فستان */
+const MODE_OPTS = {
+  evening: null,
+  kids: {
+    neck:['scoop','square','high','sweetheart'],
+    skirt:['aline','ballgown','short','mermaid'],
+    back:['closed','scoopback','laceback'],
+    train:['none','sweep','chapel']
+  },
+  hijabi: {
+    neck:['high','scoop','square'],
+    sleeves:['long','elbow','bell','puff'],
+    back:['closed','laceback'],
+    bodice:['fitted','wrap','ruched','princess']
+  }
+};
 const EXTRAS = [
   {v:'belt', t:'حزام خصر'},{v:'bow', t:'فيونكة'},{v:'sparkle', t:'ترتر لامع ✨'},{v:'overlay', t:'طبقة تل علوية'}
 ];
@@ -37,24 +53,28 @@ const FABRIC_NAMES = {satin:'ساتان',velvet:'مخمل',lace:'دانتيل',t
 
 let st = loadDefault();
 function loadDefault(){
-  return {view:'front', neck:'sweetheart', bodice:'fitted', sleeves:'none', waist:'natural',
+  return {view:'front', mode:'evening', neck:'sweetheart', bodice:'fitted', sleeves:'none', waist:'natural',
     skirt:'aline', back:'closed', train:'none',
-    extras:{belt:false,bow:false,sparkle:false,overlay:false}, fabric:'satin', color:'#7b1e3b'};
+    extras:{belt:false,bow:false,sparkle:false,overlay:false}, fabric:'satin', color:'#7b1e3b', strokes:[]};
 }
 
 const $ = id => document.getElementById(id);
+const fmt = n => Number(n||0).toLocaleString('ar-EG', {maximumFractionDigits:2});
 
 /* ---------- بناء واجهة الاختيارات ---------- */
 function buildControls(){
   const c = $('controls');
   c.innerHTML = '';
+  const filter = MODE_OPTS[st.mode] || null;
   SECTIONS.forEach(sec=>{
+    let opts = sec.opts;
+    if(filter && filter[sec.key]) opts = sec.opts.filter(o=>filter[sec.key].includes(o.v));
     const box = document.createElement('div');
     box.className = 'csec';
     box.innerHTML = `<h2>${sec.title}</h2>`;
     const row = document.createElement('div');
     row.className = 'opts';
-    sec.opts.forEach(o=>{
+    opts.forEach(o=>{
       const b = document.createElement('button');
       b.className = 'opt' + (st[sec.key]===o.v?' on':'');
       b.innerHTML = o.t + (o.d?`<small>${o.d}</small>`:'');
@@ -64,7 +84,6 @@ function buildControls(){
     box.appendChild(row);
     c.appendChild(box);
   });
-  // الاضافات
   const ex = document.createElement('div');
   ex.className = 'csec';
   ex.innerHTML = '<h2>✨ إضافات</h2>';
@@ -79,8 +98,8 @@ function buildControls(){
   });
   ex.appendChild(er);
   c.appendChild(ex);
-  // القماش
   const fr = $('fabricOpts');
+  fr.innerHTML = '';
   FABRICS.forEach(o=>{
     const b = document.createElement('button');
     b.className = 'opt' + (st.fabric===o.v?' on':'');
@@ -89,6 +108,7 @@ function buildControls(){
     fr.appendChild(b);
   });
   const sw = $('swatches');
+  sw.innerHTML = '';
   SWATCHES.forEach(col=>{
     const d = document.createElement('div');
     d.className = 'sw' + (st.color===col?' on':'');
@@ -100,8 +120,21 @@ function buildControls(){
 }
 function markOpts(row, btn){ [...row.children].forEach(x=>x.classList.remove('on')); btn.classList.add('on'); }
 
+/* ---------- نوع الفستان ---------- */
+[...document.querySelectorAll('#modeOpts .opt')].forEach(b=>{
+  b.onclick = ()=>{
+    st.mode = b.dataset.mode;
+    [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x===b));
+    if(st.mode==='hijabi'){ st.neck='high'; if(st.sleeves==='none') st.sleeves='long'; if(st.back==='vback'||st.back==='scoopback') st.back='closed'; }
+    if(st.mode==='kids'){ if(['offshoulder','oneshoulder','halter','v'].includes(st.neck)) st.neck='scoop'; if(st.skirt==='sheath') st.skirt='aline'; if(st.train==='cathedral') st.train='chapel'; }
+    st.strokes = [];
+    buildControls(); render();
+  };
+});
+
 /* ---------- الرسم ---------- */
 function render(){
+  setMode(st.mode || 'evening');
   const svg = st.view==='front' ? buildDress(st) : buildDressBack(st);
   $('dressView').innerHTML = svg;
   $('vFront').classList.toggle('on', st.view==='front');
@@ -109,6 +142,70 @@ function render(){
 }
 $('vFront').onclick = ()=>{ st.view='front'; render(); };
 $('vBack').onclick = ()=>{ st.view='back'; render(); };
+
+/* ---------- التطريز اليدوي ---------- */
+const EMB_COLORS = ['#d4af37','#c0c0c0','#ffffff','#111111','#f9a8d4'];
+let embOn = false, embColor = EMB_COLORS[0], embW = 3.5, curStroke = null, curLine = null;
+(function buildEmb(){
+  const row = $('embColors');
+  EMB_COLORS.forEach((c,i)=>{
+    const d = document.createElement('div');
+    d.className = 'embC' + (i===0?' on':'');
+    d.style.background = c;
+    d.onclick = ()=>{ embColor=c; [...row.children].forEach(x=>x.classList.remove('on')); d.classList.add('on'); };
+    row.appendChild(d);
+  });
+  [...document.querySelectorAll('.embW')].forEach(b=>{
+    b.onclick = ()=>{ embW = parseFloat(b.dataset.w); [...document.querySelectorAll('.embW')].forEach(x=>x.classList.remove('on')); b.classList.add('on'); };
+  });
+})();
+$('embBtn').onclick = ()=>{
+  embOn = !embOn;
+  $('embTools').style.display = embOn?'block':'none';
+  $('embBtn').classList.toggle('on', embOn);
+  if(embOn && st.view!=='front'){ st.view='front'; render(); }
+  if(embOn) toast('ارسم بالصبع على الفستان — الرسم بيثبت مع التصميم');
+};
+$('embUndo').onclick = ()=>{ st.strokes.pop(); render(); };
+$('embClear').onclick = ()=>{ st.strokes=[]; render(); };
+$('embDone').onclick = ()=>{ embOn=false; $('embTools').style.display='none'; $('embBtn').classList.remove('on'); };
+function svgPoint(e){
+  const svg = $('dressView').querySelector('svg');
+  const r = svg.getBoundingClientRect();
+  const x = (e.clientX-r.left)/r.width*400, y = (e.clientY-r.top)/r.height*800;
+  return {x:Math.round(x*10)/10, y:Math.round(y*10)/10};
+}
+$('dressView').addEventListener('pointerdown', e=>{
+  if(!embOn) return;
+  e.preventDefault();
+  const p = svgPoint(e);
+  curStroke = {c:embColor, w:embW, pts:`${p.x},${p.y}`};
+  const svg = $('dressView').querySelector('svg');
+  curLine = document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  curLine.setAttribute('fill','none'); curLine.setAttribute('stroke',embColor);
+  curLine.setAttribute('stroke-width',embW); curLine.setAttribute('stroke-linecap','round');
+  curLine.setAttribute('points', curStroke.pts);
+  svg.appendChild(curLine);
+  $('dressView').setPointerCapture(e.pointerId);
+});
+$('dressView').addEventListener('pointermove', e=>{
+  if(!embOn || !curStroke) return;
+  e.preventDefault();
+  const p = svgPoint(e);
+  const last = curStroke.pts.split(' ').pop().split(',').map(Number);
+  if(Math.hypot(p.x-last[0], p.y-last[1]) < 3) return;
+  curStroke.pts += ` ${p.x},${p.y}`;
+  curLine.setAttribute('points', curStroke.pts);
+});
+window.addEventListener('pointerup', ()=>{
+  if(curStroke){ if(curStroke.pts.split(' ').length>1) st.strokes.push(curStroke); curStroke=null; curLine=null; }
+});
+
+/* ---------- اسم المحل ---------- */
+const SHOP_KEY = 'dress-shop-name';
+$('shopName').value = localStorage.getItem(SHOP_KEY)||'';
+$('shopName').oninput = e=>localStorage.setItem(SHOP_KEY, e.target.value.trim());
+function shopName(){ return $('shopName').value.trim(); }
 
 /* ---------- بيانات الزبونة ---------- */
 function custInfo(){
@@ -123,10 +220,37 @@ function setCust(c){
   $('mBust').value=c.bust||''; $('mWaist').value=c.waist||''; $('mHips').value=c.hips||'';
   $('mLen').value=c.len||''; $('custNotes').value=c.notes||'';
 }
+
+/* ---------- حساب السعر ---------- */
+function priceInfo(){
+  const pMeter = parseFloat($('pMeter').value)||0;
+  const meters = parseFloat($('pMeters').value)||0;
+  const labor  = parseFloat($('pLabor').value)||0;
+  const extras = parseFloat($('pExtras').value)||0;
+  const margin = parseFloat($('pMargin').value)||0;
+  const cur = $('pCur').value.trim() || 'ريال';
+  const cost = pMeter*meters + labor + extras;
+  const suggested = cost * (1 + margin/100);
+  return {pMeter, meters, labor, extras, margin, cur, cost, suggested, entered: cost>0};
+}
+function setPrice(p){
+  if(!p) return;
+  $('pCur').value = p.cur||'ريال';
+  renderPrice();
+}
+function renderPrice(){
+  const p = priceInfo();
+  $('priceOut').innerHTML = p.entered
+    ? `التكلفة: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
+    : 'أدخل بيانات التكلفة ليظهر السعر المقترح';
+}
+['pMeter','pMeters','pLabor','pExtras','pMargin','pCur'].forEach(id=>$(id).oninput = renderPrice);
+
 function summaryText(){
   const g = id => { const s = SECTIONS.find(x=>x.key===id); const o = s.opts.find(x=>x.v===st[id]); return o?o.t:''; };
   const ex = EXTRAS.filter(e=>st.extras[e.v]).map(e=>e.t).join('، ') || 'بدون';
-  return `الياقة: ${g('neck')} | الصدر: ${g('bodice')} | الأكمام: ${g('sleeves')} | الخصر: ${g('waist')} | التنورة: ${g('skirt')} | الظهر: ${g('back')} | الذيل: ${g('train')} | إضافات: ${ex} | القماش: ${FABRIC_NAMES[st.fabric]}`;
+  const modeName = {evening:'سهرة',kids:'أطفال',hijabi:'محجبات'}[st.mode]||'سهرة';
+  return `فستان ${modeName} | الياقة: ${g('neck')} | الصدر: ${g('bodice')} | الأكمام: ${g('sleeves')} | الخصر: ${g('waist')} | التنورة: ${g('skirt')} | الظهر: ${g('back')} | الذيل: ${g('train')} | إضافات: ${ex} | القماش: ${FABRIC_NAMES[st.fabric]}`;
 }
 
 /* ---------- التصدير ---------- */
@@ -154,6 +278,7 @@ function downloadBlob(blob, name){
 function toast(t){ const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600); }
 
 async function exportDressPng(){
+  setMode(st.mode||'evening');
   const svg = st.view==='front' ? buildDress(st) : buildDressBack(st);
   const {blob} = await svgToPng(svg, 800, 1600);
   downloadBlob(blob, 'تصميم-الفستان.png');
@@ -161,6 +286,7 @@ async function exportDressPng(){
 }
 
 async function exportCard(){
+  setMode(st.mode||'evening');
   const svg = st.view==='front' ? buildDress(st) : buildDressBack(st);
   const {canvas:dc} = await svgToPng(svg, 540, 1080);
   const cv = document.createElement('canvas');
@@ -169,13 +295,22 @@ async function exportCard(){
   const gr = ctx.createLinearGradient(0,0,0,1350);
   gr.addColorStop(0,'#241440'); gr.addColorStop(1,'#160d26');
   ctx.fillStyle = gr; ctx.fillRect(0,0,1080,1350);
-  ctx.drawImage(dc, 500, 150, 540, 1080);
-  ctx.fillStyle = '#fff'; ctx.direction = 'rtl'; ctx.textAlign = 'right';
-  ctx.font = 'bold 44px Tahoma'; ctx.fillText('👗 بطاقة تصميم فستان', 1020, 90);
-  const c = custInfo();
-  ctx.font = '30px Tahoma';
+  ctx.drawImage(dc, 500, 190, 540, 1080);
+  ctx.direction = 'rtl'; ctx.textAlign = 'right';
   let y = 210;
-  const line = (t)=>{ if(!t) return; wrapText(ctx, t, 1020, y, 470, 40); y += 48 + (Math.ceil(ctx.measureText(t).width/470)-1)*40; };
+  const shop = shopName();
+  if(shop){
+    ctx.fillStyle = '#f0abfc'; ctx.font = 'bold 58px Tahoma'; ctx.textAlign='center';
+    wrapText(ctx, '🏪 '+shop, 540, 100, 900, 66);
+    ctx.textAlign = 'right';
+  } else {
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 44px Tahoma';
+    ctx.fillText('👗 بطاقة تصميم فستان', 1020, 90);
+  }
+  const c = custInfo();
+  const p = priceInfo();
+  ctx.font = '30px Tahoma';
+  const line = (t)=>{ if(!t) return; const before=y; wrapText(ctx, t, 1020, y, 470, 40); y = before + 48 + Math.max(0, Math.ceil(ctx.measureText(t).width/470)-1)*40; };
   ctx.fillStyle = '#e9d5ff';
   line(c.name ? `👤 الزبونة: ${c.name}` : '');
   line(c.occ ? `🎉 المناسبة: ${c.occ}` : '');
@@ -183,13 +318,19 @@ async function exportCard(){
   const ms = [c.bust&&`صدر ${c.bust}`, c.waist&&`خصر ${c.waist}`, c.hips&&`أرداف ${c.hips}`, c.len&&`طول ${c.len}`].filter(Boolean).join(' | ');
   line(ms ? `📏 المقاسات: ${ms} سم` : '');
   ctx.fillStyle = '#fff';
-  line(`🧵 القماش: ${FABRIC_NAMES[st.fabric]} — اللون ${st.color}`);
-  ctx.fillStyle = st.color; ctx.fillRect(970, y-8, 50, 50); ctx.strokeStyle='#fff'; ctx.strokeRect(970,y-8,50,50); y += 80;
+  line(`🧵 القماش: ${FABRIC_NAMES[st.fabric]}`);
+  ctx.fillStyle = st.color; ctx.fillRect(970, y-8, 50, 50); ctx.strokeStyle='#fff'; ctx.strokeRect(970,y-8,50,50);
+  ctx.fillStyle = '#cbb8ee'; ctx.font='24px Tahoma'; ctx.fillText('لون القماش', 950, y+26);
+  ctx.font = '30px Tahoma'; y += 80;
   ctx.fillStyle = '#e9d5ff';
   line(`✂️ التصميم: ${summaryText()}`);
+  if(p.entered){
+    ctx.fillStyle = '#fde68a';
+    line(`💰 التكلفة: ${fmt(p.cost)} ${p.cur} — السعر المقترح: ${fmt(p.suggested)} ${p.cur}`);
+  }
   if(c.notes){ ctx.fillStyle = '#cbb8ee'; line(`📝 ملاحظات: ${c.notes}`); }
-  ctx.fillStyle = '#b9a8d8'; ctx.font = '22px Tahoma';
-  ctx.fillText('صُنع بواسطة مصمم فساتين السهرة', 1020, 1310);
+  ctx.fillStyle = '#b9a8d8'; ctx.font = '22px Tahoma'; ctx.textAlign='center';
+  ctx.fillText('صُنع بواسطة مصمم فساتين السهرة', 540, 1310);
   cv.toBlob(b=>{ downloadBlob(b, 'بطاقة-التصميم.png'); toast('تم تصدير بطاقة التصميم ✅'); }, 'image/png');
 }
 function wrapText(ctx, text, x, y, maxW, lh){
@@ -204,10 +345,12 @@ function wrapText(ctx, text, x, y, maxW, lh){
 }
 
 async function shareDesign(){
+  setMode(st.mode||'evening');
   const svg = st.view==='front' ? buildDress(st) : buildDressBack(st);
   const {blob} = await svgToPng(svg, 800, 1600);
   const c = custInfo();
-  const text = `👗 تصميم فستان${c.name?(' — '+c.name):''}\n${summaryText()}\nالقماش: ${FABRIC_NAMES[st.fabric]}${c.notes?('\nملاحظات: '+c.notes):''}`;
+  const p = priceInfo();
+  const text = `👗 تصميم فستان${shopName()?(' — '+shopName()):''}${c.name?(' | '+c.name):''}\n${summaryText()}\nالقماش: ${FABRIC_NAMES[st.fabric]}${p.entered?(`\nالسعر المقترح: ${fmt(p.suggested)} ${p.cur}`):''}${c.notes?('\nملاحظات: '+c.notes):''}`;
   const file = new File([blob], 'تصميم-الفستان.png', {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file], text}); return; }catch(e){ if(e.name==='AbortError') return; }
@@ -217,19 +360,85 @@ async function shareDesign(){
   toast('المشاركة غير مدعومة هنا — تم تحميل الصورة');
 }
 
+/* ---------- لينك التصميم المباشر ---------- */
+function designPayload(){
+  return {m:st.mode, neck:st.neck, bodice:st.bodice, sleeves:st.sleeves, waist:st.waist,
+    skirt:st.skirt, back:st.back, train:st.train, extras:st.extras, fabric:st.fabric,
+    color:st.color, strokes:st.strokes, cust:custInfo(),
+    price: priceInfo().entered?{cost:priceInfo().cost,suggested:priceInfo().suggested,cur:priceInfo().cur}:null,
+    shop: shopName()};
+}
+function encodeObj(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function decodeObj(s){ return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+$('linkBtn').onclick = async ()=>{
+  const url = location.origin + location.pathname + '#d=' + encodeObj(designPayload());
+  const text = `👗 فتح التصميم مباشرة${shopName()?(' — '+shopName()):''}`;
+  if(navigator.share){ try{ await navigator.share({title:document.title, text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك التصميم ✅ ابعته للزبونة'); }
+  catch(e){ prompt('انسخ اللينك:', url); }
+};
+function applyPayload(o){
+  st = Object.assign(loadDefault(), {
+    mode:o.m||'evening', neck:o.neck, bodice:o.bodice, sleeves:o.sleeves, waist:o.waist,
+    skirt:o.skirt, back:o.back, train:o.train, extras:o.extras||{}, fabric:o.fabric,
+    color:o.color, strokes:o.strokes||[]
+  });
+  if(o.cust) setCust(o.cust);
+  if(o.shop) $('shopName').value = o.shop;
+  setPrice(o.price);
+  [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode));
+  buildControls(); render();
+}
+function showViewerBanner(o){
+  const t = `تم فتح تصميم مُرسل إليك${o.shop?(' من '+o.shop):''} — ${summaryText()}`;
+  $('viewerText').textContent = t;
+  $('viewerBanner').style.display = 'flex';
+}
+$('viewerClose').onclick = ()=>$('viewerBanner').style.display='none';
+(function checkHash(){
+  if(location.hash.startsWith('#d=')){
+    try{
+      const o = decodeObj(location.hash.slice(3));
+      applyPayload(o);
+      showViewerBanner(o);
+    }catch(e){}
+  }
+})();
+
+/* ---------- سجل الزبائن ---------- */
+const CUST_KEY = 'dress-customers';
+function getCustomers(){ try{ return JSON.parse(localStorage.getItem(CUST_KEY))||[]; }catch(e){ return []; } }
+function saveCustomers(l){ localStorage.setItem(CUST_KEY, JSON.stringify(l)); }
+function upsertCustomer(c){
+  if(!c.name) return null;
+  const list = getCustomers();
+  let cu = list.find(x=>x.name===c.name);
+  if(!cu){ cu = {id:Date.now(), name:c.name, createdAt:new Date().toISOString()}; list.unshift(cu); }
+  cu.bust=c.bust||cu.bust||''; cu.waist=c.waist||cu.waist||'';
+  cu.hips=c.hips||cu.hips||''; cu.len=c.len||cu.len||'';
+  if(c.notes) cu.notes = c.notes;
+  saveCustomers(list);
+  return cu.id;
+}
+
 /* ---------- الحفظ ---------- */
 const LS_KEY = 'dress-designs';
 function getSaved(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; } }
+function setSaved(l){ localStorage.setItem(LS_KEY, JSON.stringify(l)); }
 async function saveDesign(){
   const list = getSaved();
   const c = custInfo();
+  const custId = upsertCustomer(c);
+  setMode(st.mode||'evening');
   const svg = buildDress(st);
   const {canvas} = await svgToPng(svg, 160, 320);
   const item = {id:Date.now(), at:new Date().toISOString(), st:JSON.parse(JSON.stringify(st)), cust:c,
+    custId, price: priceInfo().entered ? {cost:priceInfo().cost, suggested:priceInfo().suggested, cur:priceInfo().cur} : null,
+    gallery:false,
     thumb: canvas.toDataURL('image/png')};
   list.unshift(item);
-  localStorage.setItem(LS_KEY, JSON.stringify(list.slice(0,40)));
-  toast('تم حفظ التصميم ✅');
+  setSaved(list.slice(0,40));
+  toast(custId ? 'تم حفظ التصميم وربطه بالزبونة ✅' : 'تم حفظ التصميم ✅');
 }
 function renderSaved(){
   const list = getSaved();
@@ -240,21 +449,67 @@ function renderSaved(){
     d.className = 'sitem';
     const dt = new Date(it.at);
     d.innerHTML = `<img src="${it.thumb}"><div class="si"><div class="sn">${it.cust&&it.cust.name?it.cust.name:'تصميم بدون اسم'}</div>
-      <div class="sd">${dt.toLocaleDateString('ar-EG')} ${dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div></div>`;
+      <div class="sd">${dt.toLocaleDateString('ar-EG')} ${dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}${it.price?(' — '+fmt(it.price.suggested)+' '+it.price.cur):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
-    const lb = document.createElement('button'); lb.textContent='فتح'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); setCust(it.cust||{}); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم'); };
-    const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ localStorage.setItem(LS_KEY, JSON.stringify(getSaved().filter(x=>x.id!==it.id))); renderSaved(); };
+    const sb2 = document.createElement('button'); sb2.textContent = '⭐'; sb2.className = 'star'+(it.gallery?' on':''); sb2.title='أضف للمعرض';
+    sb2.onclick = ()=>{ const l=getSaved(); const x=l.find(y=>y.id===it.id); x.gallery=!x.gallery; setSaved(l); sb2.classList.toggle('on', x.gallery); };
+    const lb = document.createElement('button'); lb.textContent='فتح'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); setCust(it.cust||{}); setPrice(it.price); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم'); };
+    const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ setSaved(getSaved().filter(x=>x.id!==it.id)); renderSaved(); };
+    bs.appendChild(sb2); bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
+    el.appendChild(d);
+  });
+}
+
+/* ---------- معرض الأعمال ---------- */
+$('galleryShare').onclick = async ()=>{
+  const items = getSaved().filter(x=>x.gallery);
+  if(!items.length){ toast('علّم تصميم واحد على الأقل بـ ⭐ أولًا'); return; }
+  const payload = {shop:shopName(), items: items.slice(0,10).map(i=>({st:i.st, occ:(i.cust&&i.cust.occ)||''}))};
+  const url = location.origin + location.pathname.replace(/[^/]*$/,'') + 'gallery.html#c=' + encodeObj(payload);
+  if(url.length > 7000) toast('المعرض كبير — اللينك طويل وقد لا يفتح في بعض التطبيقات');
+  const text = `🖼️ معرض أعمال ${shopName()||'تصاميم الفساتين'} — ${items.length} تصميم`;
+  if(navigator.share){ try{ await navigator.share({title:'معرض الأعمال', text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك المعرض ✅'); }
+  catch(e){ prompt('انسخ لينك المعرض:', url); }
+};
+
+/* ---------- واجهة سجل الزبائن ---------- */
+function renderCustomers(){
+  const list = getCustomers();
+  const designs = getSaved();
+  const el = $('custList');
+  el.innerHTML = list.length ? '' : '<p style="color:#b9a8d8;text-align:center;margin-top:40px">لا توجد زبائن محفوظات بعد — احفظ أي تصميم باسم الزبونة وستُضاف تلقائيًا</p>';
+  list.forEach(cu=>{
+    const ds = designs.filter(x=>x.custId===cu.id);
+    const ms = [cu.bust&&`صدر ${cu.bust}`, cu.waist&&`خصر ${cu.waist}`, cu.hips&&`أرداف ${cu.hips}`, cu.len&&`طول ${cu.len}`].filter(Boolean).join(' | ');
+    const d = document.createElement('div');
+    d.className = 'sitem';
+    d.innerHTML = `<div class="si"><div class="sn">👤 ${cu.name}</div>
+      <div class="sd">${ms||'بدون مقاسات'} — ${ds.length?ds.length+' تصميم':'لا تصاميم بعد'}</div></div>`;
+    const bs = document.createElement('div'); bs.className='sb';
+    const lb = document.createElement('button'); lb.textContent='فتح';
+    lb.onclick=()=>{ setCust({name:cu.name, bust:cu.bust, waist:cu.waist, hips:cu.hips, len:cu.len, notes:cu.notes||''});
+      $('custDrawer').classList.remove('open'); toast('تم تحميل بيانات '+cu.name); };
+    const db = document.createElement('button'); db.textContent='حذف';
+    db.onclick=()=>{ saveCustomers(getCustomers().filter(x=>x.id!==cu.id)); renderCustomers(); };
     bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
     el.appendChild(d);
   });
 }
+
 $('savedBtn').onclick = ()=>{ renderSaved(); $('drawer').classList.add('open'); };
 $('drawerClose').onclick = ()=>$('drawer').classList.remove('open');
+$('custBtn').onclick = ()=>{ renderCustomers(); $('custDrawer').classList.add('open'); };
+$('custDrawerClose').onclick = ()=>$('custDrawer').classList.remove('open');
+$('saveCustBtn').onclick = ()=>{
+  const id = upsertCustomer(custInfo());
+  toast(id ? 'تم حفظ بيانات الزبونة في السجل ✅' : 'اكتب اسم الزبونة أولًا');
+};
 $('saveBtn').onclick = saveDesign;
 $('pngBtn').onclick = ()=>exportDressPng().catch(()=>toast('تعذر التصدير'));
 $('cardBtn').onclick = ()=>exportCard().catch(()=>toast('تعذر التصدير'));
 $('shareBtn').onclick = ()=>shareDesign().catch(()=>toast('تعذرت المشاركة'));
 
-buildControls();
-render();
+if(!location.hash.startsWith('#d=')){ buildControls(); render(); }
+renderPrice();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

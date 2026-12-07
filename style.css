@@ -42,3 +42,17 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .sitem .sb{display:flex;flex-direction:column;gap:6px}
 .sitem button{border-radius:8px;border:1px solid #ffffff2c;background:#ffffff12;color:#fff;padding:6px 10px;font-size:12.5px;cursor:pointer}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#000000d9;color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;display:none;z-index:200;border:1px solid #ffffff2e}
+.hbtns{display:flex;gap:8px}
+.priceOut{margin-top:6px;background:#140b26;border:1px dashed #a78bfa66;border-radius:12px;padding:11px 14px;font-size:14.5px;color:#e9d5ff}
+.priceOut .pc{color:#fde68a;font-size:16px}
+#viewerBanner{position:sticky;top:57px;z-index:49;background:#3b2a08f0;border-bottom:1px solid #f0abfc44;color:#fde68a;padding:9px 14px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#embTools{position:absolute;bottom:10px;left:10px;right:10px;background:#160d26ee;border:1px solid #ffffff2e;border-radius:14px;padding:8px;z-index:20}
+.embRow{display:flex;gap:7px;justify-content:center;align-items:center;margin:5px 0;flex-wrap:wrap}
+.embC{width:30px;height:30px;border-radius:50%;border:2.5px solid #ffffff33;cursor:pointer}
+.embC.on{border-color:#fff;transform:scale(1.15)}
+.embW,.embRow button{background:#ffffff14;border:1px solid #ffffff2a;color:#eee;border-radius:9px;padding:6px 11px;font-size:12.5px;cursor:pointer}
+.embW.on{background:#8b5cf6;border-color:#8b5cf6}
+#custDrawer{position:fixed;inset:0;background:#160d26f5;z-index:100;padding:16px;display:none;overflow-y:auto}
+#custDrawer.open{display:block}
+.star{opacity:.45}
+.star.on{opacity:1}

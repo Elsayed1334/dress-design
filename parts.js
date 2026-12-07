@@ -1,7 +1,7 @@
 /* محرك رسم الفستان — يبني SVG من اجزاء مختارة */
 /* نظام احداثيات: viewBox 0 0 400 800 — محور الفستان x=200 */
 
-const GEO = {
+const GEO_BASE = {
   cx: 200,
   neckY: 132,
   shoulderY: 152,
@@ -14,6 +14,27 @@ const GEO = {
   hipHalf: 68,
   hemY: 716
 };
+const GEO_KIDS = {
+  cx: 200,
+  neckY: 158,
+  shoulderY: 178,
+  shoulderHalf: 50,
+  bustY: 240,
+  bustHalf: 51,
+  waistY: 318,
+  waistHalf: 47,
+  hipY: 398,
+  hipHalf: 62,
+  hemY: 596
+};
+const GEO = Object.assign({}, GEO_BASE);
+let MODE = 'evening';
+function setMode(m){
+  MODE = m;
+  const src = m==='kids' ? GEO_KIDS : GEO_BASE;
+  Object.assign(GEO, src);
+}
+function kidHead(){ return MODE==='kids'; }
 
 /* ---------- خامات القماش ---------- */
 function shade(hex, f){ // f>0 افتح, f<0 اغمق
@@ -258,6 +279,17 @@ function sparkleSvg(seamY, hemY, spread){
   return s+'</g>';
 }
 
+/* ---------- التطريز اليدوي (مسارات حرة) ---------- */
+function strokesSvg(strokes){
+  if(!strokes || !strokes.length) return '';
+  let s = '<g fill="none" stroke-linecap="round" stroke-linejoin="round">';
+  for(const k of strokes){
+    if(!k.pts || k.pts.length < 2) continue;
+    s += `<polyline points="${k.pts}" stroke="${k.c}" stroke-width="${k.w}" opacity=".92"/>`;
+  }
+  return s + '</g>';
+}
+
 /* ---------- التجميع الكامل ---------- */
 function buildDress(st){
   const fill = fabricFill(st.fabric);
@@ -293,21 +325,31 @@ function buildDress(st){
   }
   inner += extrasSvg(st.extras, b.seamY, b.seamHalf, st.color);
   if(st.extras.sparkle) inner += sparkleSvg(b.seamY, hemY, st.skirt==='ballgown'?140:100);
+  inner += strokesSvg(st.strokes);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
   <defs>${fabricDefs(st.fabric, st.color)}</defs>
-  ${mannequin()}
+  ${mannequin(st.color, st.mode)}
   ${inner}
   </svg>`;
   return svg;
 }
 
-/* مجسم خفيف تحت الفستان يدي شكل انساني */
-function mannequin(){
-  return `<g fill="#efe6dd" opacity=".9">
-    <ellipse cx="200" cy="96" rx="26" ry="30"/>
-    <rect x="188" y="120" width="24" height="26" rx="9"/>
-    <path d="M 144 152 Q 200 128 256 152 L 256 156 Q 200 134 144 156 Z" opacity=".6"/>
+/* مجسم خفيف تحت الفستان يدي شكل انساني — يدعم الحجاب وراس الطفل الاكبر */
+function mannequin(color, mode){
+  const kid = mode==='kids';
+  const headRx = kid?32:26, headRy = kid?36:30;
+  const headCy = kid?92:96;
+  let hijab = '';
+  if(mode==='hijabi'){
+    const hc = shade(color||'#7b1e3b', .18);
+    hijab = `<path d="M 200 52 C 162 52 146 88 148 120 C 150 146 158 162 152 182 L 248 182 C 242 162 250 146 252 120 C 254 88 238 52 200 52 Z" fill="${hc}" stroke="${shade(color||'#7b1e3b',-.2)}" stroke-width="1.5"/>`;
+  }
+  return `<g fill="#efe6dd" opacity=".95">
+    ${hijab}
+    <ellipse cx="200" cy="${headCy}" rx="${headRx}" ry="${headRy}"/>
+    <rect x="188" y="${headCy+headRy-6}" width="24" height="${kid?22:26}" rx="9"/>
+    ${mode==='hijabi' ? `<path d="M ${200-headRx-4} ${headCy-2} Q 200 ${headCy-headRy-16} ${200+headRx+4} ${headCy-2} L ${200+headRx+2} ${headCy+10} Q 200 ${headCy-headRy+6} ${200-headRx-2} ${headCy+10} Z" fill="${shade(color||'#7b1e3b', .18)}"/>` : ''}
   </g>`;
 }
 
@@ -382,7 +424,7 @@ function buildDressBack(st){
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
   <defs>${fabricDefs(st.fabric, st.color)}</defs>
-  ${mannequin()}
+  ${mannequin(st.color, st.mode)}
   ${inner}
   </svg>`;
 }
