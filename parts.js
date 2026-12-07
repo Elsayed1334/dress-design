@@ -45,9 +45,18 @@ function shade(hex, f){ // f>0 افتح, f<0 اغمق
   return `rgb(${r},${g},${b})`;
 }
 
-function fabricDefs(fabric, color){
+function fabricDefs(fabric, color, img){
   const base = color, light = shade(color,.32), dark = shade(color,-.28), darkest = shade(color,-.45);
-  let defs = `<linearGradient id="gSatin" x1="0" y1="0" x2="1" y2="0">
+  let defs = '';
+  if(img){
+    defs += `<pattern id="pPhoto" patternUnits="userSpaceOnUse" x="0" y="0" width="400" height="800">
+      <image href="${img}" x="0" y="0" width="400" height="800" preserveAspectRatio="xMidYMid slice"/></pattern>
+      <linearGradient id="gPhotoShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="rgba(0,0,0,.28)"/><stop offset=".3" stop-color="rgba(0,0,0,0)"/>
+      <stop offset=".5" stop-color="rgba(255,255,255,.16)"/><stop offset=".72" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="1" stop-color="rgba(0,0,0,.28)"/></linearGradient>`;
+  }
+  defs += `<linearGradient id="gSatin" x1="0" y1="0" x2="1" y2="0">
     <stop offset="0" stop-color="${dark}"/><stop offset=".28" stop-color="${base}"/>
     <stop offset=".5" stop-color="${light}"/><stop offset=".72" stop-color="${base}"/>
     <stop offset="1" stop-color="${dark}"/></linearGradient>`;
@@ -76,7 +85,8 @@ function fabricDefs(fabric, color){
   return defs;
 }
 
-function fabricFill(fabric){
+function fabricFill(fabric, img){
+  if(img) return 'url(#pPhoto)';
   return {satin:'url(#gSatin)', velvet:'url(#gVelvet)', lace:'url(#pLace)',
           tulle:'url(#pTulle)', chiffon:'url(#gChiffon)', sequin:'url(#pSequin)'}[fabric] || 'url(#gSatin)';
 }
@@ -290,10 +300,16 @@ function strokesSvg(strokes){
   return s + '</g>';
 }
 
+function photoShade(paths){
+  let s = '';
+  for(const d of paths){ if(d) s += `<path d="${d}" fill="url(#gPhotoShade)"/>`; }
+  return s;
+}
+
 /* ---------- التجميع الكامل ---------- */
 function buildDress(st){
-  const fill = fabricFill(st.fabric);
-  const op = fabricOpacity(st.fabric);
+  const fill = fabricFill(st.fabric, st.fabricImg);
+  const op = st.fabricImg ? .96 : fabricOpacity(st.fabric);
   const b = bodicePath(st.waist==='empire'?'empire':'natural', st.neck);
   const sk = skirtPath(st.skirt, b.seamY, b.seamHalf);
   const tr = trainPath(st.train, b.seamY, b.seamHalf, st.skirt);
@@ -313,6 +329,7 @@ function buildDress(st){
   if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
   // الصدر
   inner += `<path d="${b.path}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+  if(st.fabricImg) inner += photoShade([tr, sk, sl, b.path]);
   inner += bodiceDetails(st, b);
   // حزام اوف شولدر
   if(b.neckInfo.band){
@@ -328,7 +345,7 @@ function buildDress(st){
   inner += strokesSvg(st.strokes);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
-  <defs>${fabricDefs(st.fabric, st.color)}</defs>
+  <defs>${fabricDefs(st.fabric, st.color, st.fabricImg)}</defs>
   ${mannequin(st.color, st.mode)}
   ${inner}
   </svg>`;
@@ -388,8 +405,8 @@ function bodiceDetails(st, b){
 
 /* ---------- رسم الظهر ---------- */
 function buildDressBack(st){
-  const fill = fabricFill(st.fabric);
-  const op = fabricOpacity(st.fabric);
+  const fill = fabricFill(st.fabric, st.fabricImg);
+  const op = st.fabricImg ? .96 : fabricOpacity(st.fabric);
   const g = GEO, cx = g.cx;
   const seamY = g.waistY, seamHalf = g.waistHalf;
   const sk = skirtPath(st.skirt, seamY, seamHalf);
@@ -412,6 +429,7 @@ function buildDressBack(st){
   inner += skirtFolds(st.skirt, seamY, seamHalf, hemY);
   if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
   inner += `<path d="${bp}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+  if(st.fabricImg) inner += photoShade([tr, sk, sl, bp]);
   // الظهر الشفاف دانتيل
   if(st.back==='laceback'){
     inner += `<path d="M ${Ls+16} ${g.neckY+4} Q ${cx} ${g.neckY+22}, ${Rs-16} ${g.neckY+4} L ${Rs-20} ${g.bustY-6} Q ${cx} ${g.bustY+16}, ${Ls+20} ${g.bustY-6} Z" fill="url(#pLace)" opacity=".85" stroke="${shade(st.color,.4)}" stroke-width="1"/>`;
@@ -423,7 +441,7 @@ function buildDressBack(st){
   if(st.extras.sparkle) inner += sparkleSvg(seamY, hemY, st.skirt==='ballgown'?140:100);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
-  <defs>${fabricDefs(st.fabric, st.color)}</defs>
+  <defs>${fabricDefs(st.fabric, st.color, st.fabricImg)}</defs>
   ${mannequin(st.color, st.mode)}
   ${inner}
   </svg>`;

@@ -55,7 +55,7 @@ let st = loadDefault();
 function loadDefault(){
   return {view:'front', mode:'evening', neck:'sweetheart', bodice:'fitted', sleeves:'none', waist:'natural',
     skirt:'aline', back:'closed', train:'none',
-    extras:{belt:false,bow:false,sparkle:false,overlay:false}, fabric:'satin', color:'#7b1e3b', strokes:[]};
+    extras:{belt:false,bow:false,sparkle:false,overlay:false}, fabric:'satin', color:'#7b1e3b', strokes:[], fabricImg:null};
 }
 
 const $ = id => document.getElementById(id);
@@ -200,6 +200,34 @@ $('dressView').addEventListener('pointermove', e=>{
 window.addEventListener('pointerup', ()=>{
   if(curStroke){ if(curStroke.pts.split(' ').length>1) st.strokes.push(curStroke); curStroke=null; curLine=null; }
 });
+
+/* ---------- صورة القماش الحقيقية ---------- */
+$('fabImgBtn').onclick = ()=>$('fabImgInput').click();
+$('fabImgInput').onchange = e=>{ const f = e.target.files && e.target.files[0]; if(f) loadFabricPhoto(f); e.target.value=''; };
+function loadFabricPhoto(file){
+  if(!file.type || !file.type.startsWith('image/')){ toast('اختار ملف صورة'); return; }
+  const img = new Image();
+  img.onload = ()=>{
+    const max = 420;
+    const sc = Math.min(1, max/Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width*sc));
+    cv.height = Math.max(1, Math.round(img.height*sc));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    st.fabricImg = cv.toDataURL('image/jpeg', .7);
+    URL.revokeObjectURL(img.src);
+    showFabThumb(); render();
+    toast('تم تطبيق صورة القماش على الفستان ✅');
+  };
+  img.onerror = ()=>toast('تعذرت قراءة الصورة');
+  img.src = URL.createObjectURL(file);
+}
+function showFabThumb(){
+  const t = $('fabThumb');
+  if(st.fabricImg){ t.style.display='flex'; t.querySelector('img').src = st.fabricImg; }
+  else t.style.display='none';
+}
+$('fabImgRemove').onclick = ()=>{ st.fabricImg=null; showFabThumb(); render(); };
 
 /* ---------- اسم المحل ---------- */
 const SHOP_KEY = 'dress-shop-name';
@@ -364,7 +392,7 @@ async function shareDesign(){
 function designPayload(){
   return {m:st.mode, neck:st.neck, bodice:st.bodice, sleeves:st.sleeves, waist:st.waist,
     skirt:st.skirt, back:st.back, train:st.train, extras:st.extras, fabric:st.fabric,
-    color:st.color, strokes:st.strokes, cust:custInfo(),
+    color:st.color, strokes:st.strokes, img: st.fabricImg || null, cust:custInfo(),
     price: priceInfo().entered?{cost:priceInfo().cost,suggested:priceInfo().suggested,cur:priceInfo().cur}:null,
     shop: shopName()};
 }
@@ -381,8 +409,9 @@ function applyPayload(o){
   st = Object.assign(loadDefault(), {
     mode:o.m||'evening', neck:o.neck, bodice:o.bodice, sleeves:o.sleeves, waist:o.waist,
     skirt:o.skirt, back:o.back, train:o.train, extras:o.extras||{}, fabric:o.fabric,
-    color:o.color, strokes:o.strokes||[]
+    color:o.color, strokes:o.strokes||[], fabricImg:o.img||null
   });
+  showFabThumb();
   if(o.cust) setCust(o.cust);
   if(o.shop) $('shopName').value = o.shop;
   setPrice(o.price);
@@ -453,7 +482,7 @@ function renderSaved(){
     const bs = document.createElement('div'); bs.className='sb';
     const sb2 = document.createElement('button'); sb2.textContent = '⭐'; sb2.className = 'star'+(it.gallery?' on':''); sb2.title='أضف للمعرض';
     sb2.onclick = ()=>{ const l=getSaved(); const x=l.find(y=>y.id===it.id); x.gallery=!x.gallery; setSaved(l); sb2.classList.toggle('on', x.gallery); };
-    const lb = document.createElement('button'); lb.textContent='فتح'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); setCust(it.cust||{}); setPrice(it.price); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم'); };
+    const lb = document.createElement('button'); lb.textContent='فتح'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم'); };
     const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ setSaved(getSaved().filter(x=>x.id!==it.id)); renderSaved(); };
     bs.appendChild(sb2); bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
     el.appendChild(d);
@@ -465,8 +494,14 @@ $('galleryShare').onclick = async ()=>{
   const items = getSaved().filter(x=>x.gallery);
   if(!items.length){ toast('علّم تصميم واحد على الأقل بـ ⭐ أولًا'); return; }
   const payload = {shop:shopName(), items: items.slice(0,10).map(i=>({st:i.st, occ:(i.cust&&i.cust.occ)||''}))};
-  const url = location.origin + location.pathname.replace(/[^/]*$/,'') + 'gallery.html#c=' + encodeObj(payload);
-  if(url.length > 7000) toast('المعرض كبير — اللينك طويل وقد لا يفتح في بعض التطبيقات');
+  let url = location.origin + location.pathname.replace(/[^/]*$/,'') + 'gallery.html#c=' + encodeObj(payload);
+  if(url.length > 180000){
+    payload.items.forEach(i=>{ if(i.st) delete i.st.fabricImg; });
+    url = location.origin + location.pathname.replace(/[^/]*$/,'') + 'gallery.html#c=' + encodeObj(payload);
+    toast('المعرض كبير — اتبعت بدون صور الأقمشة عشان اللينك يفتح');
+  } else if(url.length > 7000){
+    toast('المعرض كبير — اللينك طويل وقد لا يفتح في بعض التطبيقات');
+  }
   const text = `🖼️ معرض أعمال ${shopName()||'تصاميم الفساتين'} — ${items.length} تصميم`;
   if(navigator.share){ try{ await navigator.share({title:'معرض الأعمال', text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك المعرض ✅'); }
