@@ -809,3 +809,76 @@ renderPresets();
 if(!location.hash.startsWith('#d=')){ buildControls(); render(); }
 renderPrice();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+/* ---------- نظام الدخول والصلاحيات ---------- */
+const AUTH = {
+  users(){ try{ return JSON.parse(localStorage.getItem('dress_users')||'[]'); }catch(e){ return []; } },
+  saveUsers(u){ localStorage.setItem('dress_users', JSON.stringify(u)); },
+  session(){ try{ return JSON.parse(localStorage.getItem('dress_session')||'null'); }catch(e){ return null; } },
+  setSession(s){ s ? localStorage.setItem('dress_session', JSON.stringify(s)) : localStorage.removeItem('dress_session'); }
+};
+function lgError(m){ $('lgErr').textContent = m||''; }
+function showGate(){
+  const hasMgr = AUTH.users().some(u=>u.role==='manager');
+  $('lgSetup').style.display = hasMgr ? 'none' : 'block';
+  $('lgLogin').style.display = hasMgr ? 'block' : 'none';
+  $('lgSub').textContent = hasMgr ? 'سجّل دخولك للمتابعة' : 'إعداد أول استخدام';
+  $('loginGate').classList.add('open');
+}
+function applyRole(){
+  const s = AUTH.session(); if(!s) return;
+  const mgr = s.role==='manager', emp = s.role==='employee', guest = s.role==='guest';
+  $('ordersBtn').style.display = (mgr||emp) ? '' : 'none';
+  $('custBtn').style.display   = (mgr||emp) ? '' : 'none';
+  $('savedBtn').style.display  = mgr ? '' : 'none';
+  $('empBtn').style.display    = mgr ? '' : 'none';
+  $('roleBadge').textContent   = mgr ? '👑 مدير' : emp ? '🧵 موظف' : '👀 ضيف';
+  $('logoutBtn').style.display = '';
+  $('loginGate').classList.remove('open');
+}
+function initAuth(){
+  const s = AUTH.session();
+  if(s){ applyRole(); } else { showGate(); }
+  $('suBtn').onclick = ()=>{
+    const u=$('suUser').value.trim(), p=$('suPass').value, p2=$('suPass2').value;
+    if(!u || !p) return lgError('اكتب اسم المستخدم وكلمة السر');
+    if(p!==p2) return lgError('كلمة السر مش متطابقة');
+    AUTH.saveUsers([{u, p, role:'manager'}]);
+    AUTH.setSession({u, role:'manager'}); applyRole();
+  };
+  $('liBtn').onclick = ()=>{
+    const u=$('liUser').value.trim(), p=$('liPass').value;
+    const hit = AUTH.users().find(x=>x.u===u && x.p===p);
+    if(!hit) return lgError('بيانات الدخول غلط');
+    AUTH.setSession({u:hit.u, role:hit.role}); applyRole();
+  };
+  $('liPass').addEventListener('keydown', e=>{ if(e.key==='Enter') $('liBtn').click(); });
+  $('guestBtn').onclick = ()=>{ AUTH.setSession({u:'ضيف', role:'guest'}); applyRole(); };
+  $('logoutBtn').onclick = ()=>{ AUTH.setSession(null); location.reload(); };
+  $('empBtn').onclick = ()=>{ renderEmps(); $('empDrawer').classList.add('open'); };
+  $('empClose').onclick = ()=>$('empDrawer').classList.remove('open');
+  $('addEmpBtn').onclick = ()=>{
+    const u=$('eUser').value.trim(), p=$('ePass').value;
+    if(!u || !p) return;
+    const users = AUTH.users();
+    if(users.some(x=>x.u===u)){ $('eUser').value=''; return; }
+    users.push({u, p, role:'employee'}); AUTH.saveUsers(users);
+    $('eUser').value=''; $('ePass').value=''; renderEmps();
+  };
+}
+function renderEmps(){
+  const list = $('empList'); list.innerHTML='';
+  AUTH.users().forEach((x,i)=>{
+    const d = document.createElement('div'); d.className='empRow';
+    d.innerHTML = '<div><div class="nm"></div><div class="rl"></div></div>';
+    d.querySelector('.nm').textContent = x.u;
+    d.querySelector('.rl').textContent = x.role==='manager' ? '👑 مدير' : '🧵 موظف';
+    if(x.role!=='manager'){
+      const b = document.createElement('button'); b.textContent='حذف';
+      b.onclick = ()=>{ const us=AUTH.users(); us.splice(i,1); AUTH.saveUsers(us); renderEmps(); };
+      d.appendChild(b);
+    }
+    list.appendChild(d);
+  });
+}
+initAuth();
