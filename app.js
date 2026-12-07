@@ -1,4 +1,4 @@
-/* مصمم فساتين السهرة — منطق التطبيق */
+/* تاج الأناقة — منطق التطبيق */
 const SECTIONS = [
   {id:'neck', title:'💎 الياقة (شكل الرقبة)', key:'neck', opts:[
     {v:'sweetheart', t:'قلب', d:'Sweetheart'},{v:'v', t:'حرف V', d:'عميقة أو معتدلة'},
@@ -479,7 +479,7 @@ async function exportCard(){
   }
   if(c.notes){ ctx.fillStyle = '#cbb8ee'; line(`📝 ملاحظات: ${c.notes}`); }
   ctx.fillStyle = '#b9a8d8'; ctx.font = '22px Tahoma'; ctx.textAlign='center';
-  ctx.fillText('صُنع بواسطة مصمم فساتين السهرة', 540, 1310);
+  ctx.fillText('صُنع بواسطة تاج الأناقة', 540, 1310);
   cv.toBlob(b=>{ downloadBlob(b, 'بطاقة-التصميم.png'); toast('تم تصدير بطاقة التصميم ✅'); }, 'image/png');
 }
 function wrapText(ctx, text, x, y, maxW, lh){
