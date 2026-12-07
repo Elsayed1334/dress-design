@@ -259,7 +259,7 @@ $('presetSearch').oninput = e=>{ presetQuery = e.target.value.trim(); renderPres
       const allowed = sec.opts.map(o=>o.v).filter(v=>!filter[k] || filter[k].includes(v));
       if(!allowed.includes(st[k])) st[k] = allowed[0];
     });}
-    if(st.mode==='kids' && st.photo){ st.photo=false; const vp=$('vPhoto'); if(vp) vp.classList.remove('on'); }
+    st.photo = photoReady && st.mode!=='kids'; syncPhotoBtn();
     st.strokes = [];
     buildControls(); render();
   };
@@ -277,6 +277,9 @@ async function loadPhotoBases(){
     const [a,h] = await Promise.all([load('models/base-model.jpg'), load('models/base-model-hijab.jpg')]);
     setPhotoImages(a,h); photoReady = true;
     const vp = $('vPhoto'); if(vp) vp.style.display='';
+    // الوضع الافتراضي: عرض على عارضة حقيقية
+    if(st.mode!=='kids'){ st.photo = true; }
+    syncPhotoBtn(); render();
   }catch(e){ const vp=$('vPhoto'); if(vp) vp.style.display='none'; }
 }
 loadPhotoBases();
@@ -288,9 +291,14 @@ $('vPhoto').onclick = ()=>{
     st.view = 'front';
     toast('عرض على عارضة واقعية — بدّل أي قصّة أو لون وشوفها عليها');
   }
-  $('vPhoto').classList.toggle('on', st.photo);
+  syncPhotoBtn();
   render();
 };
+function syncPhotoBtn(){
+  const vp = $('vPhoto'); if(!vp) return;
+  vp.classList.toggle('on', !!st.photo);
+  vp.textContent = st.photo ? '👑 على عارضة ✓' : '👑 اعرض على عارضة';
+}
 
 /* ---------- الرسم ---------- */
 function render(){

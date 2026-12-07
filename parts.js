@@ -57,11 +57,12 @@ function _edgeAt(arm,y,idx){
   }
   return arm[arm.length-1][idx];
 }
-function _sleeveD(arm,yEnd,grow,right){
+function _sleeveD(arm,yEnd,grow,right,yStart){
+  const y0 = yStart||168;
   const N=8;
   let d='';
   for(let i=0;i<=N;i++){
-    const y=178+(yEnd-178)*i/N;
+    const y=y0+(yEnd-y0)*i/N;
     const g=grow?grow(y):0;
     const x=_edgeAt(arm,y,1)+(right?g:-g);
     d+=(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';
@@ -70,15 +71,15 @@ function _sleeveD(arm,yEnd,grow,right){
   const xo=_edgeAt(arm,yEnd,1)+(right?gE:-gE), xi=_edgeAt(arm,yEnd,2)+(right?-gE:gE);
   d+=`Q ${((xo+xi)/2).toFixed(1)} ${(yEnd+12).toFixed(1)}, ${xi.toFixed(1)} ${yEnd.toFixed(1)} `;
   for(let i=N;i>=0;i--){
-    const y=178+(yEnd-178)*i/N;
+    const y=y0+(yEnd-y0)*i/N;
     const g=grow?grow(y):0;
     const x=_edgeAt(arm,y,2)+(right?-g:g);
     d+='L'+x.toFixed(1)+' '+y.toFixed(1)+' ';
   }
   return d+'Z';
 }
-function _bothSleeves(yEnd,grow){
-  return _sleeveD(ARM_L,yEnd,grow,false)+' '+_sleeveD(ARM_R,yEnd,grow,true);
+function _bothSleeves(yEnd,grow,yStart){
+  return _sleeveD(ARM_L,yEnd,grow,false,yStart)+' '+_sleeveD(ARM_R,yEnd,grow,true,yStart);
 }
 function photoSleevesPath(kind){
   const lin=(base,extra)=>y=>y<=310?base:base+(y-310)/115*extra;
@@ -100,10 +101,12 @@ function photoSkinUnder(st){
   let s='';
   // صدر ورقبة بلون الجلد فوق البديل الرمادي (تحت الفستان) — لا يلزم مع الياقة العالية أو الحجاب
   if(st.mode!=='hijabi' && st.neck!=='high')
-  s += `<path d="M ${cx-18} 136 Q ${cx-32} 156 ${cx-36} 178 Q ${cx-38} 196 ${cx-30} 210 Q ${cx} 218 ${cx+30} 210 Q ${cx+38} 196 ${cx+36} 178 Q ${cx+32} 156 ${cx+18} 136 Z" fill="${PHOTO_SKIN}"/>`;
+  s += `<path d="M ${cx-21} 138 Q ${cx-31} 152 ${cx-34} 172 Q ${cx-36} 192 ${cx-29} 206 Q ${cx} 214 ${cx+29} 206 Q ${cx+36} 192 ${cx+34} 172 Q ${cx+31} 152 ${cx+21} 138 Z" fill="${PHOTO_SKIN}"/>`;
   // ذراعين مكشوفتين لو من غير أكمام
   if(st.sleeves==='none'){
-    s += `<path d="${_bothSleeves(446,null)}" fill="${PHOTO_SKIN}"/>`;
+    s += `<path d="${_bothSleeves(446,null,178)}" fill="${PHOTO_SKIN}"/>`;
+    // أكتاف مكشوفة للفستان بدون أكمام
+    s += `<path d="M ${cx-38} 146 C ${cx-56} 148 ${cx-68} 158 ${cx-73} 176 L ${cx-73} 190 L ${cx+73} 190 L ${cx+73} 176 C ${cx+68} 158 ${cx+56} 148 ${cx+38} 146 Z" fill="${PHOTO_SKIN}"/>`;
   }
   return s;
 }
