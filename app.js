@@ -4,14 +4,18 @@ const SECTIONS = [
     {v:'sweetheart', t:'قلب', d:'Sweetheart'},{v:'v', t:'حرف V', d:'عميقة أو معتدلة'},
     {v:'scoop', t:'دائرية', d:'Scoop'},{v:'square', t:'مربعة', d:'Square'},
     {v:'offshoulder', t:'أوف شولدر', d:'كتف مكشوف'},{v:'halter', t:'هالتر', d:'حول الرقبة'},
-    {v:'oneshoulder', t:'كتف واحد', d:'One shoulder'},{v:'high', t:'عالية', d:'رقبة مغلقة'}]},
+    {v:'oneshoulder', t:'كتف واحد', d:'One shoulder'},{v:'high', t:'عالية', d:'رقبة مغلقة'},
+    {v:'boat', t:'قاربية واسعة', d:'Boat'},{v:'illusion', t:'شفافة تل', d:'Illusion'}]},
   {id:'bodice', title:'👚 الصدر (الكورساج)', key:'bodice', opts:[
     {v:'fitted', t:'ضيق مبطن', d:'كلاسيكي'},{v:'wrap', t:'ملفوف', d:'Wrap'},
-    {v:'ruched', t:'مكشكش', d:'Ruched'},{v:'princess', t:'قصّة أميرة', d:'Princess seams'}]},
+    {v:'ruched', t:'مكشكش', d:'Ruched'},{v:'princess', t:'قصّة أميرة', d:'Princess seams'},
+    {v:'corset', t:'كورسيه مربوط', d:'Corset'},{v:'draped', t:'درابيه', d:'Draped'},
+    {v:'peplum', t:'بيبلم', d:'Peplum'},{v:'abayaClosed', t:'عباية مغلقة'},{v:'abayaOpen', t:'عباية مفتوحة'}]},
   {id:'sleeves', title:'💪 الأكمام', key:'sleeves', opts:[
     {v:'none', t:'بدون أكمام'},{v:'cap', t:'كم قصير', d:'Cap'},
     {v:'elbow', t:'نص كم', d:'للمرفق'},{v:'long', t:'طويل ضيق'},
-    {v:'bell', t:'كم جرس', d:'Bell'},{v:'puff', t:'كم منفوخ', d:'Puff'}]},
+    {v:'bell', t:'كم جرس', d:'Bell'},{v:'puff', t:'كم منفوخ', d:'Puff'},
+    {v:'flutter', t:'رفرفة', d:'Flutter'},{v:'bishop', t:'واسع بكُمّة', d:'Bishop'},{v:'wide', t:'واسعة (عباية)'}]},
   {id:'waist', title:'📏 قصّة الخصر', key:'waist', opts:[
     {v:'natural', t:'خصر طبيعي'},{v:'empire', t:'إمباير', d:'فصل تحت الصدر'}]},
   {id:'skirt', title:'👗 التنورة', key:'skirt', opts:[
@@ -20,25 +24,38 @@ const SECTIONS = [
     {v:'short', t:'قصيرة', d:'سهرة/كوكتيل'}]},
   {id:'back', title:'🔙 الظهر', key:'back', opts:[
     {v:'closed', t:'مغلق'},{v:'vback', t:'مفتوح V', d:'ظهر حرف V'},
-    {v:'scoopback', t:'مفتوح دائري'},{v:'laceback', t:'شفاف دانتيل', d:'Lace back'}]},
+    {v:'scoopback', t:'مفتوح دائري'},{v:'laceback', t:'شفاف دانتيل', d:'Lace back'},
+    {v:'keyhole', t:'ثقب المفتاح', d:'Keyhole'},{v:'crisscross', t:'أربطة متقاطعة', d:'Criss-cross'}]},
   {id:'train', title:'🌊 الذيل', key:'train', opts:[
     {v:'none', t:'بدون ذيل'},{v:'sweep', t:'قصير', d:'Sweep'},
-    {v:'chapel', t:'متوسط', d:'Chapel'},{v:'cathedral', t:'طويل ملكي', d:'Cathedral'}]}
+    {v:'court', t:'بلاطي', d:'Court'},{v:'chapel', t:'متوسط', d:'Chapel'},{v:'cathedral', t:'طويل ملكي', d:'Cathedral'}]}
 ];
 /* الاختيارات المتاحة لكل نوع فستان */
 const MODE_OPTS = {
-  evening: null,
+  evening: {
+    bodice:['fitted','wrap','ruched','princess','corset','draped','peplum']
+  },
   kids: {
-    neck:['scoop','square','high','sweetheart'],
-    skirt:['aline','ballgown','short','mermaid'],
-    back:['closed','scoopback','laceback'],
+    neck:['scoop','square','high','sweetheart','boat'],
+    bodice:['fitted','wrap','ruched','princess','peplum'],
+    sleeves:['none','cap','elbow','long','puff','flutter'],
+    skirt:['aline','ballgown','short','mermaid','tiered'],
+    back:['closed','scoopback','laceback','keyhole'],
     train:['none','sweep','chapel']
   },
   hijabi: {
-    neck:['high','scoop','square'],
-    sleeves:['long','elbow','bell','puff'],
-    back:['closed','laceback'],
-    bodice:['fitted','wrap','ruched','princess']
+    neck:['high','scoop','square','boat'],
+    bodice:['fitted','wrap','ruched','princess','corset','draped'],
+    sleeves:['long','elbow','bell','puff','bishop','wide'],
+    back:['closed','laceback','keyhole']
+  },
+  abaya: {
+    neck:['high','scoop','square','boat'],
+    bodice:['abayaClosed','abayaOpen','wrap'],
+    sleeves:['long','bell','wide','bishop'],
+    skirt:['aline','sheath','ballgown','tiered'],
+    back:['closed'],
+    train:['none','sweep','court']
   }
 };
 const EXTRAS = [
@@ -120,13 +137,54 @@ function buildControls(){
 }
 function markOpts(row, btn){ [...row.children].forEach(x=>x.classList.remove('on')); btn.classList.add('on'); }
 
+/* ---------- موديلات جاهزة ---------- */
+const PRESETS = [
+  {t:'سهرة كلاسيك', st:{mode:'evening',neck:'sweetheart',bodice:'fitted',sleeves:'none',waist:'natural',skirt:'ballgown',back:'closed',train:'chapel',extras:{belt:true},fabric:'satin',color:'#7b1e3b'}},
+  {t:'حورية ليلية', st:{mode:'evening',neck:'v',bodice:'fitted',sleeves:'long',waist:'natural',skirt:'mermaid',back:'vback',train:'sweep',extras:{sparkle:true},fabric:'velvet',color:'#1e3a8a'}},
+  {t:'كوكتيل قصير', st:{mode:'evening',neck:'boat',bodice:'fitted',sleeves:'cap',waist:'natural',skirt:'short',back:'keyhole',train:'none',extras:{bow:true},fabric:'satin',color:'#a4133c'}},
+  {t:'ترومبيت دانتيل', st:{mode:'evening',neck:'illusion',bodice:'corset',sleeves:'flutter',waist:'natural',skirt:'trumpet',back:'crisscross',train:'court',extras:{},fabric:'lace',color:'#713f12'}},
+  {t:'سهرة محجبات', st:{mode:'hijabi',neck:'high',bodice:'draped',sleeves:'bishop',waist:'natural',skirt:'aline',back:'closed',train:'court',extras:{belt:true},fabric:'chiffon',color:'#0f766e'}},
+  {t:'فرح أطفال', st:{mode:'kids',neck:'scoop',bodice:'fitted',sleeves:'puff',waist:'natural',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle',color:'#e8b4b8'}},
+  {t:'عباية كلاسيك', st:{mode:'abaya',neck:'high',bodice:'abayaClosed',sleeves:'wide',waist:'natural',skirt:'aline',back:'closed',train:'none',extras:{},fabric:'satin',color:'#111111'}},
+  {t:'عباية مفتوحة', st:{mode:'abaya',neck:'scoop',bodice:'abayaOpen',sleeves:'bell',waist:'natural',skirt:'aline',back:'closed',train:'sweep',extras:{belt:true},fabric:'satin',color:'#475569'}}
+];
+function renderPresets(){
+  const row = $('presetsRow');
+  if(!row) return;
+  row.innerHTML = '';
+  PRESETS.forEach(pr=>{
+    const pst = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{})});
+    setMode(pst.mode);
+    const d = document.createElement('div');
+    d.className = 'preset';
+    d.innerHTML = `<div class="pthumb">${buildDress(pst)}</div><div class="pt">${pr.t}</div>`;
+    d.onclick = ()=>{
+      st = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{}), strokes:[], fabricImg:null});
+      st._code = null;
+      showFabThumb();
+      [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode));
+      buildControls(); render();
+      window.scrollTo({top:0, behavior:'smooth'});
+      toast('فتحنا موديل «' + pr.t + '» — عدّل عليه براحتك');
+    };
+    row.appendChild(d);
+  });
+  setMode(st.mode || 'evening');
+}
+
 /* ---------- نوع الفستان ---------- */
 [...document.querySelectorAll('#modeOpts .opt')].forEach(b=>{
   b.onclick = ()=>{
     st.mode = b.dataset.mode;
     [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x===b));
-    if(st.mode==='hijabi'){ st.neck='high'; if(st.sleeves==='none') st.sleeves='long'; if(st.back==='vback'||st.back==='scoopback') st.back='closed'; }
-    if(st.mode==='kids'){ if(['offshoulder','oneshoulder','halter','v'].includes(st.neck)) st.neck='scoop'; if(st.skirt==='sheath') st.skirt='aline'; if(st.train==='cathedral') st.train='chapel'; }
+    if(st.mode==='hijabi'){ st.neck='high'; if(['none','cap'].includes(st.sleeves)) st.sleeves='long'; st.back='closed'; }
+    if(st.mode==='abaya'){ st.neck='high'; st.bodice='abayaClosed'; st.sleeves='wide'; st.back='closed'; }
+    const filter = MODE_OPTS[st.mode];
+    if(filter){ ['neck','bodice','sleeves','waist','skirt','back','train'].forEach(k=>{
+      const sec = SECTIONS.find(s=>s.key===k);
+      const allowed = sec.opts.map(o=>o.v).filter(v=>!filter[k] || filter[k].includes(v));
+      if(!allowed.includes(st[k])) st[k] = allowed[0];
+    });}
     st.strokes = [];
     buildControls(); render();
   };
@@ -251,15 +309,13 @@ function setCust(c){
 
 /* ---------- حساب السعر ---------- */
 function priceInfo(){
-  const pMeter = parseFloat($('pMeter').value)||0;
-  const meters = parseFloat($('pMeters').value)||0;
   const labor  = parseFloat($('pLabor').value)||0;
   const extras = parseFloat($('pExtras').value)||0;
   const margin = parseFloat($('pMargin').value)||0;
   const cur = $('pCur').value.trim() || 'ريال';
-  const cost = pMeter*meters + labor + extras;
+  const cost = labor + extras;
   const suggested = cost * (1 + margin/100);
-  return {pMeter, meters, labor, extras, margin, cur, cost, suggested, entered: cost>0};
+  return {labor, extras, margin, cur, cost, suggested, entered: cost>0};
 }
 function setPrice(p){
   if(!p) return;
@@ -269,15 +325,15 @@ function setPrice(p){
 function renderPrice(){
   const p = priceInfo();
   $('priceOut').innerHTML = p.entered
-    ? `التكلفة: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
-    : 'أدخل بيانات التكلفة ليظهر السعر المقترح';
+    ? `الشغل + الإضافات: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
+    : 'أدخل أجرة الشغل والإضافات ليظهر السعر المقترح';
 }
-['pMeter','pMeters','pLabor','pExtras','pMargin','pCur'].forEach(id=>$(id).oninput = renderPrice);
+['pLabor','pExtras','pMargin','pCur'].forEach(id=>$(id).oninput = renderPrice);
 
 function summaryText(){
   const g = id => { const s = SECTIONS.find(x=>x.key===id); const o = s.opts.find(x=>x.v===st[id]); return o?o.t:''; };
   const ex = EXTRAS.filter(e=>st.extras[e.v]).map(e=>e.t).join('، ') || 'بدون';
-  const modeName = {evening:'سهرة',kids:'أطفال',hijabi:'محجبات'}[st.mode]||'سهرة';
+  const modeName = {evening:'سهرة',kids:'أطفال',hijabi:'محجبات',abaya:'عباية'}[st.mode]||'سهرة';
   return `فستان ${modeName} | الياقة: ${g('neck')} | الصدر: ${g('bodice')} | الأكمام: ${g('sleeves')} | الخصر: ${g('waist')} | التنورة: ${g('skirt')} | الظهر: ${g('back')} | الذيل: ${g('train')} | إضافات: ${ex} | القماش: ${FABRIC_NAMES[st.fabric]}`;
 }
 
@@ -338,6 +394,7 @@ async function exportCard(){
   const c = custInfo();
   const p = priceInfo();
   ctx.font = '30px Tahoma';
+  if(st._code){ ctx.fillStyle = '#f0abfc'; line(`🧷 كود الموديل: ${st._code}`); }
   const line = (t)=>{ if(!t) return; const before=y; wrapText(ctx, t, 1020, y, 470, 40); y = before + 48 + Math.max(0, Math.ceil(ctx.measureText(t).width/470)-1)*40; };
   ctx.fillStyle = '#e9d5ff';
   line(c.name ? `👤 الزبونة: ${c.name}` : '');
@@ -354,7 +411,7 @@ async function exportCard(){
   line(`✂️ التصميم: ${summaryText()}`);
   if(p.entered){
     ctx.fillStyle = '#fde68a';
-    line(`💰 التكلفة: ${fmt(p.cost)} ${p.cur} — السعر المقترح: ${fmt(p.suggested)} ${p.cur}`);
+    line(`💰 الشغل + الإضافات: ${fmt(p.cost)} ${p.cur} — السعر المقترح: ${fmt(p.suggested)} ${p.cur}`);
   }
   if(c.notes){ ctx.fillStyle = '#cbb8ee'; line(`📝 ملاحظات: ${c.notes}`); }
   ctx.fillStyle = '#b9a8d8'; ctx.font = '22px Tahoma'; ctx.textAlign='center';
@@ -378,7 +435,7 @@ async function shareDesign(){
   const {blob} = await svgToPng(svg, 800, 1600);
   const c = custInfo();
   const p = priceInfo();
-  const text = `👗 تصميم فستان${shopName()?(' — '+shopName()):''}${c.name?(' | '+c.name):''}\n${summaryText()}\nالقماش: ${FABRIC_NAMES[st.fabric]}${p.entered?(`\nالسعر المقترح: ${fmt(p.suggested)} ${p.cur}`):''}${c.notes?('\nملاحظات: '+c.notes):''}`;
+  const text = `👗 تصميم فستان${shopName()?(' — '+shopName()):''}${c.name?(' | '+c.name):''}${st._code?(' | كود: '+st._code):''}\n${summaryText()}\nالقماش: ${FABRIC_NAMES[st.fabric]}${p.entered?(`\nالسعر المقترح: ${fmt(p.suggested)} ${p.cur}`):''}${c.notes?('\nملاحظات: '+c.notes):''}`;
   const file = new File([blob], 'تصميم-الفستان.png', {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file], text}); return; }catch(e){ if(e.name==='AbortError') return; }
@@ -392,7 +449,7 @@ async function shareDesign(){
 function designPayload(){
   return {m:st.mode, neck:st.neck, bodice:st.bodice, sleeves:st.sleeves, waist:st.waist,
     skirt:st.skirt, back:st.back, train:st.train, extras:st.extras, fabric:st.fabric,
-    color:st.color, strokes:st.strokes, img: st.fabricImg || null, cust:custInfo(),
+    color:st.color, strokes:st.strokes, img: st.fabricImg || null, code: st._code||null, cust:custInfo(),
     price: priceInfo().entered?{cost:priceInfo().cost,suggested:priceInfo().suggested,cur:priceInfo().cur}:null,
     shop: shopName()};
 }
@@ -411,6 +468,7 @@ function applyPayload(o){
     skirt:o.skirt, back:o.back, train:o.train, extras:o.extras||{}, fabric:o.fabric,
     color:o.color, strokes:o.strokes||[], fabricImg:o.img||null
   });
+  st._code = o.code || null;
   showFabThumb();
   if(o.cust) setCust(o.cust);
   if(o.shop) $('shopName').value = o.shop;
@@ -450,6 +508,13 @@ function upsertCustomer(c){
   return cu.id;
 }
 
+/* ---------- كود الموديل ---------- */
+function nextCode(){
+  const n = (parseInt(localStorage.getItem('dress-code-seq'))||1000) + 1;
+  localStorage.setItem('dress-code-seq', String(n));
+  return 'M-' + n;
+}
+
 /* ---------- الحفظ ---------- */
 const LS_KEY = 'dress-designs';
 function getSaved(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }catch(e){ return []; } }
@@ -461,13 +526,15 @@ async function saveDesign(){
   setMode(st.mode||'evening');
   const svg = buildDress(st);
   const {canvas} = await svgToPng(svg, 160, 320);
-  const item = {id:Date.now(), at:new Date().toISOString(), st:JSON.parse(JSON.stringify(st)), cust:c,
+  const code = nextCode();
+  const item = {id:Date.now(), code, at:new Date().toISOString(), st:JSON.parse(JSON.stringify(st)), cust:c,
     custId, price: priceInfo().entered ? {cost:priceInfo().cost, suggested:priceInfo().suggested, cur:priceInfo().cur} : null,
     gallery:false,
     thumb: canvas.toDataURL('image/png')};
   list.unshift(item);
   setSaved(list.slice(0,40));
-  toast(custId ? 'تم حفظ التصميم وربطه بالزبونة ✅' : 'تم حفظ التصميم ✅');
+  st._code = code;
+  toast(`تم حفظ التصميم — كود الموديل ${code} ✅`);
 }
 function renderSaved(){
   const list = getSaved();
@@ -477,12 +544,12 @@ function renderSaved(){
     const d = document.createElement('div');
     d.className = 'sitem';
     const dt = new Date(it.at);
-    d.innerHTML = `<img src="${it.thumb}"><div class="si"><div class="sn">${it.cust&&it.cust.name?it.cust.name:'تصميم بدون اسم'}</div>
+    d.innerHTML = `<img src="${it.thumb}"><div class="si"><div class="sn">${it.code?('🧷 '+it.code+' — '):''}${it.cust&&it.cust.name?it.cust.name:'تصميم بدون اسم'}</div>
       <div class="sd">${dt.toLocaleDateString('ar-EG')} ${dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}${it.price?(' — '+fmt(it.price.suggested)+' '+it.price.cur):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
     const sb2 = document.createElement('button'); sb2.textContent = '⭐'; sb2.className = 'star'+(it.gallery?' on':''); sb2.title='أضف للمعرض';
     sb2.onclick = ()=>{ const l=getSaved(); const x=l.find(y=>y.id===it.id); x.gallery=!x.gallery; setSaved(l); sb2.classList.toggle('on', x.gallery); };
-    const lb = document.createElement('button'); lb.textContent='فتح'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم'); };
+    const lb = document.createElement('button'); lb.textContent='فتح'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم'); };
     const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ setSaved(getSaved().filter(x=>x.id!==it.id)); renderSaved(); };
     bs.appendChild(sb2); bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
     el.appendChild(d);
@@ -493,7 +560,7 @@ function renderSaved(){
 $('galleryShare').onclick = async ()=>{
   const items = getSaved().filter(x=>x.gallery);
   if(!items.length){ toast('علّم تصميم واحد على الأقل بـ ⭐ أولًا'); return; }
-  const payload = {shop:shopName(), items: items.slice(0,10).map(i=>({st:i.st, occ:(i.cust&&i.cust.occ)||''}))};
+  const payload = {shop:shopName(), items: items.slice(0,10).map(i=>({st:i.st, occ:(i.cust&&i.cust.occ)||'', code:i.code||''}))};
   let url = location.origin + location.pathname.replace(/[^/]*$/,'') + 'gallery.html#c=' + encodeObj(payload);
   if(url.length > 180000){
     payload.items.forEach(i=>{ if(i.st) delete i.st.fabricImg; });
@@ -516,11 +583,12 @@ function renderCustomers(){
   el.innerHTML = list.length ? '' : '<p style="color:#b9a8d8;text-align:center;margin-top:40px">لا توجد زبائن محفوظات بعد — احفظ أي تصميم باسم الزبونة وستُضاف تلقائيًا</p>';
   list.forEach(cu=>{
     const ds = designs.filter(x=>x.custId===cu.id);
+    const codes = ds.map(x=>x.code).filter(Boolean).join('، ');
     const ms = [cu.bust&&`صدر ${cu.bust}`, cu.waist&&`خصر ${cu.waist}`, cu.hips&&`أرداف ${cu.hips}`, cu.len&&`طول ${cu.len}`].filter(Boolean).join(' | ');
     const d = document.createElement('div');
     d.className = 'sitem';
     d.innerHTML = `<div class="si"><div class="sn">👤 ${cu.name}</div>
-      <div class="sd">${ms||'بدون مقاسات'} — ${ds.length?ds.length+' تصميم':'لا تصاميم بعد'}</div></div>`;
+      <div class="sd">${ms||'بدون مقاسات'} — ${ds.length?ds.length+' تصميم':'لا تصاميم بعد'}${codes?(' — أكواد: '+codes):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
     const lb = document.createElement('button'); lb.textContent='فتح';
     lb.onclick=()=>{ setCust({name:cu.name, bust:cu.bust, waist:cu.waist, hips:cu.hips, len:cu.len, notes:cu.notes||''});
@@ -545,6 +613,7 @@ $('pngBtn').onclick = ()=>exportDressPng().catch(()=>toast('تعذر التصد�
 $('cardBtn').onclick = ()=>exportCard().catch(()=>toast('تعذر التصدير'));
 $('shareBtn').onclick = ()=>shareDesign().catch(()=>toast('تعذرت المشاركة'));
 
+renderPresets();
 if(!location.hash.startsWith('#d=')){ buildControls(); render(); }
 renderPrice();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
