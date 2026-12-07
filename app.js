@@ -178,31 +178,33 @@ const PRESET_COLORS = {
 };
 const COLOR_NAMES = {'#7b1e3b':'عنابي','#a4133c':'أحمر','#1e3a8a':'كحلي','#0f766e':'زمردي','#166534':'أخضر','#713f12':'برونزي','#b45309':'نحاسي','#c08a00':'ذهبي','#e8b4b8':'وردي','#f3e5d8':'بيج','#475569':'رمادي','#111111':'أسود'};
 const MODE_LABELS = {evening:'سهرة', kids:'أطفال', hijabi:'محجبات', abaya:'عبايات'};
-const PRESETS = [];
+const MODE_LETTER = {evening:'e', kids:'k', hijabi:'h', abaya:'a'};
+const STYLE_CARDS = [];
 for(const mode of Object.keys(PRESET_STYLES)){
-  for(const s of PRESET_STYLES[mode]){
-    for(const col of PRESET_COLORS[mode]){
-      PRESETS.push({t:`${s.t} — ${COLOR_NAMES[col]||''}`, mode, st:Object.assign({mode, waist:'natural', color:col}, s.cfg)});
-    }
-  }
+  PRESET_STYLES[mode].forEach((s,i)=>{
+    STYLE_CARDS.push({id: MODE_LETTER[mode]+i, t:s.t, mode, cfg:s.cfg, colors:PRESET_COLORS[mode]});
+  });
 }
 let presetFilter = 'all', presetQuery = '';
 function renderPresets(){
   const row = $('presetsRow');
   if(!row) return;
   row.innerHTML = '';
-  const list = PRESETS.filter(p=>(presetFilter==='all'||p.mode===presetFilter) && (!presetQuery || p.t.includes(presetQuery)));
+  const list = STYLE_CARDS.filter(s=>(presetFilter==='all'||s.mode===presetFilter) && (!presetQuery || s.t.includes(presetQuery) || (MODE_LABELS[s.mode]||'').includes(presetQuery)));
   if(!list.length){ row.innerHTML = '<p style="color:#b9a8d8;padding:10px">لا توجد موديلات مطابقة للبحث</p>'; return; }
-  for(const pr of list){
-    const pst = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{})});
-    setMode(pst.mode);
+  for(const sc of list){
     const d = document.createElement('div');
-    d.className = 'preset';
-    d.innerHTML = `<div class="pthumb">${buildDress(pst)}</div><div class="pt">${pr.t}</div>`;
-    d.onclick = ()=>applyPreset(pr);
+    d.className = 'preset pstyle';
+    const dots = sc.colors.map(c=>`<span class="cdot" data-c="${c}" style="background:${c}" title="${COLOR_NAMES[c]||''}"></span>`).join('');
+    d.innerHTML = `<div class="pthumb pphoto"><img src="models/${sc.id}.jpg" alt="${sc.t}" loading="lazy"></div><div class="pt">${sc.t}</div><div class="cdots">${dots}</div>`;
+    d.onclick = e=>{
+      const dot = e.target.closest('.cdot');
+      const col = dot ? dot.dataset.c : sc.colors[0];
+      const cname = COLOR_NAMES[col]||'';
+      applyPreset({t: sc.t + (dot&&cname ? ' — '+cname : ''), st: Object.assign({mode:sc.mode, waist:'natural', color:col}, sc.cfg)});
+    };
     row.appendChild(d);
   }
-  setMode(st.mode || 'evening');
 }
 function applyPreset(pr){
   st = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{}), strokes:[], fabricImg:null});

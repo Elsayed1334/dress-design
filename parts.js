@@ -423,21 +423,68 @@ function buildDress(st){
 }
 
 /* مجسم خفيف تحت الفستان يدي شكل انساني — يدعم الحجاب وراس الطفل الاكبر */
-function mannequin(color, mode){
+function mannequin(color, mode, back){
   const kid = mode==='kids';
-  const headRx = kid?32:26, headRy = kid?36:30;
+  const skin = '#f0c8a2', hairC = '#4a3226';
+  const g = GEO, cx = g.cx;
+  const headRx = kid?32:24, headRy = kid?36:29;
   const headCy = kid?92:96;
-  let hijab = '';
+  const shoulderY = g.shoulderY, sH = g.shoulderHalf, hipY = g.hipY;
+  const ankleY = kid ? 640 : 748;
+  let s = '';
+  // رجلين
+  const legGap = kid?11:15, legW = kid?13:15;
+  s += `<g stroke="${skin}" stroke-width="${legW}" stroke-linecap="round" fill="none">
+    <path d="M ${cx-legGap} ${hipY-10} L ${cx-legGap+2} ${ankleY}"/>
+    <path d="M ${cx+legGap} ${hipY-10} L ${cx+legGap-2} ${ankleY}"/></g>`;
+  // حذاء
+  s += `<g fill="#3a2a3f">
+    <ellipse cx="${cx-legGap+2}" cy="${ankleY+13}" rx="13" ry="7"/>
+    <ellipse cx="${cx+legGap-2}" cy="${ankleY+13}" rx="13" ry="7"/></g>`;
+  // ذراعين
+  const aw = kid?11:13;
+  s += `<g stroke="${skin}" stroke-width="${aw}" stroke-linecap="round" fill="none">
+    <path d="M ${cx-sH+2} ${shoulderY+6} Q ${cx-sH-16} ${shoulderY+90}, ${cx-sH-8} ${hipY-60}"/>
+    <path d="M ${cx+sH-2} ${shoulderY+6} Q ${cx+sH+16} ${shoulderY+90}, ${cx+sH+8} ${hipY-60}"/></g>`;
+  // كفوف
+  s += `<g fill="${skin}">
+    <ellipse cx="${cx-sH-8}" cy="${hipY-50}" rx="8" ry="11"/>
+    <ellipse cx="${cx+sH+8}" cy="${hipY-50}" rx="8" ry="11"/></g>`;
+  // رقبة
+  s += `<rect x="${cx-11}" y="${headCy+headRy-8}" width="22" height="${shoulderY-headCy-headRy+18}" rx="9" fill="${skin}"/>`;
+  // شعر خلف الراس
+  if(mode!=='hijabi'){
+    if(back){
+      s += `<path d="M ${cx} ${headCy-headRy-10} C ${cx-36} ${headCy-headRy-10} ${cx-40} ${headCy+24} ${g.cx-35} ${headCy+80} C ${cx-31} ${headCy+140} ${cx-27} ${headCy+180} ${cx-25} ${headCy+205} L ${cx+25} ${headCy+205} C ${cx+27} ${headCy+180} ${cx+31} ${headCy+140} ${cx+35} ${headCy+80} C ${cx+40} ${headCy+24} ${cx+36} ${headCy-headRy-10} ${cx} ${headCy-headRy-10} Z" fill="${hairC}"/>`;
+    } else {
+      s += `<path d="M ${cx} ${headCy-headRy-10} C ${cx-38} ${headCy-headRy-10} ${cx-42} ${headCy+18} ${cx-37} ${headCy+64} C ${cx-34} ${headCy+100} ${cx-39} ${headCy+114} ${cx-43} ${headCy+130} L ${cx-24} ${headCy+130} C ${cx-21} ${headCy+102} ${cx-22} ${headCy+68} ${cx-23} ${headCy+42} L ${cx+23} ${headCy+42} C ${cx+22} ${headCy+68} ${cx+21} ${headCy+102} ${cx+24} ${headCy+130} L ${cx+43} ${headCy+130} C ${cx+39} ${headCy+114} ${cx+34} ${headCy+100} ${cx+37} ${headCy+64} C ${cx+42} ${headCy+18} ${cx+38} ${headCy-headRy-10} ${cx} ${headCy-headRy-10} Z" fill="${hairC}"/>`;
+    }
+  }
+  // الوش
+  s += `<ellipse cx="${cx}" cy="${headCy}" rx="${headRx}" ry="${headRy}" fill="${skin}"/>`;
   if(mode==='hijabi'){
     const hc = shade(color||'#7b1e3b', .18);
-    hijab = `<path d="M 200 52 C 162 52 146 88 148 120 C 150 146 158 162 152 182 L 248 182 C 242 162 250 146 252 120 C 254 88 238 52 200 52 Z" fill="${hc}" stroke="${shade(color||'#7b1e3b',-.2)}" stroke-width="1.5"/>`;
+    s += `<path d="M ${cx} 52 C 162 52 146 88 148 120 C 150 146 158 162 152 182 L 248 182 C 242 162 250 146 252 120 C 254 88 238 52 ${cx} 52 Z" fill="${hc}" stroke="${shade(color||'#7b1e3b',-.2)}" stroke-width="1.5"/>`;
+    s += `<ellipse cx="${cx}" cy="${headCy}" rx="${headRx-4}" ry="${headRy-4}" fill="${skin}"/>`;
+    const ey = headCy-2;
+    s += `<g fill="#3a2a22">
+      <ellipse cx="${cx-8}" cy="${ey}" rx="2.4" ry="3"/>
+      <ellipse cx="${cx+8}" cy="${ey}" rx="2.4" ry="3"/></g>
+    <path d="M ${cx-5} ${headCy+12} Q ${cx} ${headCy+16} ${cx+5} ${headCy+12} Q ${cx} ${headCy+19} ${cx-5} ${headCy+12} Z" fill="#c97f7f"/>`;
+    s += `<path d="M ${cx-headRx-4} ${headCy-2} Q ${cx} ${headCy-headRy-16} ${cx+headRx+4} ${headCy-2} L ${cx+headRx+2} ${headCy+10} Q ${cx} ${headCy-headRy+6} ${cx-headRx-2} ${headCy+10} Z" fill="${shade(color||'#7b1e3b', .18)}"/>`;
+  } else if(!back){
+    // غرة
+    s += `<path d="M ${cx-headRx+2} ${headCy-12} Q ${cx} ${headCy-headRy-6} ${cx+headRx-2} ${headCy-12} L ${cx+headRx-2} ${headCy-21} Q ${cx} ${headCy-headRy-14} ${cx-headRx+2} ${headCy-21} Z" fill="${hairC}"/>`;
+    const ey = headCy-2;
+    s += `<g fill="#3a2a22">
+      <ellipse cx="${cx-9}" cy="${ey}" rx="2.6" ry="3.2"/>
+      <ellipse cx="${cx+9}" cy="${ey}" rx="2.6" ry="3.2"/></g>
+    <g stroke="#3a2a22" stroke-width="1.4" fill="none" stroke-linecap="round">
+      <path d="M ${cx-14} ${ey-8} Q ${cx-9} ${ey-11} ${cx-4} ${ey-8}"/>
+      <path d="M ${cx+4} ${ey-8} Q ${cx+9} ${ey-11} ${cx+14} ${ey-8}"/></g>
+    <path d="M ${cx-5} ${headCy+13} Q ${cx} ${headCy+17} ${cx+5} ${headCy+13} Q ${cx} ${headCy+20} ${cx-5} ${headCy+13} Z" fill="#c97f7f"/>`;
   }
-  return `<g fill="#efe6dd" opacity=".95">
-    ${hijab}
-    <ellipse cx="200" cy="${headCy}" rx="${headRx}" ry="${headRy}"/>
-    <rect x="188" y="${headCy+headRy-6}" width="24" height="${kid?22:26}" rx="9"/>
-    ${mode==='hijabi' ? `<path d="M ${200-headRx-4} ${headCy-2} Q 200 ${headCy-headRy-16} ${200+headRx+4} ${headCy-2} L ${200+headRx+2} ${headCy+10} Q 200 ${headCy-headRy+6} ${200-headRx-2} ${headCy+10} Z" fill="${shade(color||'#7b1e3b', .18)}"/>` : ''}
-  </g>`;
+  return `<g opacity=".98">${s}</g>`;
 }
 
 function skirtFolds(style, seamY, seamHalf, hemY){
@@ -540,7 +587,7 @@ function buildDressBack(st){
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
   <defs>${fabricDefs(st.fabric, st.color, st.fabricImg)}</defs>
-  ${mannequin(st.color, st.mode)}
+  ${mannequin(st.color, st.mode, true)}
   ${inner}
   </svg>`;
 }
