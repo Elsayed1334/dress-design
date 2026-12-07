@@ -8,12 +8,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <header id="topbar">
   <h1>👗 مصمم فساتين السهرة</h1>
   <div class="hbtns">
+    <button id="ordersBtn" class="hbtn">📋 الطلبات</button>
     <button id="custBtn" class="hbtn">👥 الزبائن</button>
     <button id="savedBtn" class="hbtn">📁 تصاميمي</button>
   </div>
@@ -56,7 +57,15 @@
   </section>
 
   <section class="csec">
-    <h2>✨ موديلات جاهزة — ابدأ منها</h2>
+    <h2>✨ مكتبة الموديلات الجاهزة</h2>
+    <input id="presetSearch" type="search" placeholder="🔍 ابحث عن موديل...">
+    <div class="chips" id="presetChips">
+      <button class="chip on" data-f="all">الكل</button>
+      <button class="chip" data-f="evening">سهرة</button>
+      <button class="chip" data-f="kids">أطفال</button>
+      <button class="chip" data-f="hijabi">محجبات</button>
+      <button class="chip" data-f="abaya">عبايات</button>
+    </div>
     <div class="prow" id="presetsRow"></div>
   </section>
 
@@ -137,9 +146,55 @@
   <div id="custList"></div>
 </div>
 
+<div id="ordersDrawer">
+  <div id="drawerHead">
+    <h2>📋 متابعة الطلبات</h2>
+    <button id="ordersClose" class="hbtn">✕</button>
+  </div>
+  <button class="btn save" id="newOrderBtn" style="width:100%">＋ طلب جديد</button>
+  <div id="orderForm" class="csec" style="display:none;margin-top:12px">
+    <div class="form">
+      <label>اسم الزبونة<input id="oCust" list="custNames" placeholder="اختار أو اكتب اسمًا"><datalist id="custNames"></datalist></label>
+      <label>كود الموديل<input id="oCode" list="designCodes" placeholder="M-1001"><datalist id="designCodes"></datalist></label>
+      <div class="grid2">
+        <label>الإجمالي<input id="oTotal" type="number" inputmode="decimal" placeholder="1000"></label>
+        <label>المدفوع<input id="oPaid" type="number" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <div id="oRemain" class="priceOut">المتبقي: ٠</div>
+      <label>تاريخ الاستلام المتوقع<input id="oDue" type="date"></label>
+      <label>مرحلة الشغل
+        <select id="oStage">
+          <option>استلام القماش</option>
+          <option>قص</option>
+          <option>خياطة</option>
+          <option>تطريز / شك</option>
+          <option>تجهيز نهائي</option>
+          <option>جاهز للتسليم</option>
+          <option>تم التسليم</option>
+        </select>
+      </label>
+      <label class="chk"><input id="oChecked" type="checkbox"> ✅ تم الفحص من المصمم</label>
+      <label>تاريخ الفحص<input id="oCheckedDate" type="date"></label>
+      <label class="chk"><input id="oFitting" type="checkbox"> 👗 تمت البروفة مع الزبونة</label>
+      <label>تاريخ البروفة<input id="oFittingDate" type="date"></label>
+      <label class="chk"><input id="oAlter" type="checkbox"> ✂️ حصل تعديل بعد البروفة</label>
+      <div id="alterFields" style="display:none">
+        <div class="grid2">
+          <label>المخطئ في التعديل
+            <select id="oFault"><option value="shop">المحل</option><option value="customer">الزبونة</option></select>
+          </label>
+          <label>رقم فاتورة التعديل<input id="oAlterInv" placeholder="INV-001"></label>
+        </div>
+      </div>
+      <button class="btn save" id="saveOrderBtn">💾 حفظ الطلب</button>
+    </div>
+  </div>
+  <div id="ordersList" style="margin-top:12px"></div>
+</div>
+
 <div id="toast"></div>
 
-<script src="parts.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="parts.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

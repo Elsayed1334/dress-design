@@ -137,40 +137,90 @@ function buildControls(){
 }
 function markOpts(row, btn){ [...row.children].forEach(x=>x.classList.remove('on')); btn.classList.add('on'); }
 
-/* ---------- موديلات جاهزة ---------- */
-const PRESETS = [
-  {t:'سهرة كلاسيك', st:{mode:'evening',neck:'sweetheart',bodice:'fitted',sleeves:'none',waist:'natural',skirt:'ballgown',back:'closed',train:'chapel',extras:{belt:true},fabric:'satin',color:'#7b1e3b'}},
-  {t:'حورية ليلية', st:{mode:'evening',neck:'v',bodice:'fitted',sleeves:'long',waist:'natural',skirt:'mermaid',back:'vback',train:'sweep',extras:{sparkle:true},fabric:'velvet',color:'#1e3a8a'}},
-  {t:'كوكتيل قصير', st:{mode:'evening',neck:'boat',bodice:'fitted',sleeves:'cap',waist:'natural',skirt:'short',back:'keyhole',train:'none',extras:{bow:true},fabric:'satin',color:'#a4133c'}},
-  {t:'ترومبيت دانتيل', st:{mode:'evening',neck:'illusion',bodice:'corset',sleeves:'flutter',waist:'natural',skirt:'trumpet',back:'crisscross',train:'court',extras:{},fabric:'lace',color:'#713f12'}},
-  {t:'سهرة محجبات', st:{mode:'hijabi',neck:'high',bodice:'draped',sleeves:'bishop',waist:'natural',skirt:'aline',back:'closed',train:'court',extras:{belt:true},fabric:'chiffon',color:'#0f766e'}},
-  {t:'فرح أطفال', st:{mode:'kids',neck:'scoop',bodice:'fitted',sleeves:'puff',waist:'natural',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle',color:'#e8b4b8'}},
-  {t:'عباية كلاسيك', st:{mode:'abaya',neck:'high',bodice:'abayaClosed',sleeves:'wide',waist:'natural',skirt:'aline',back:'closed',train:'none',extras:{},fabric:'satin',color:'#111111'}},
-  {t:'عباية مفتوحة', st:{mode:'abaya',neck:'scoop',bodice:'abayaOpen',sleeves:'bell',waist:'natural',skirt:'aline',back:'closed',train:'sweep',extras:{belt:true},fabric:'satin',color:'#475569'}}
-];
+/* ---------- مكتبة الموديلات الجاهزة ---------- */
+const PRESET_STYLES = {
+  evening: [
+    {t:'سهرة كلاسيك', cfg:{neck:'sweetheart',bodice:'fitted',sleeves:'none',skirt:'ballgown',back:'closed',train:'chapel',extras:{belt:true},fabric:'satin'}},
+    {t:'حورية ليلية', cfg:{neck:'v',bodice:'fitted',sleeves:'long',skirt:'mermaid',back:'vback',train:'sweep',extras:{sparkle:true},fabric:'velvet'}},
+    {t:'كوكتيل قصير', cfg:{neck:'boat',bodice:'fitted',sleeves:'cap',skirt:'short',back:'keyhole',train:'none',extras:{bow:true},fabric:'satin'}},
+    {t:'ترومبيت دانتيل', cfg:{neck:'illusion',bodice:'corset',sleeves:'flutter',skirt:'trumpet',back:'crisscross',train:'court',fabric:'lace'}},
+    {t:'أميرة تل', cfg:{neck:'scoop',bodice:'princess',sleeves:'puff',skirt:'ballgown',back:'laceback',train:'cathedral',extras:{overlay:true},fabric:'tulle'}},
+    {t:'شيفون انسيابي', cfg:{neck:'halter',bodice:'draped',sleeves:'none',skirt:'aline',back:'scoopback',train:'court',fabric:'chiffon'}},
+    {t:'ترتر سهرة', cfg:{neck:'oneshoulder',bodice:'fitted',sleeves:'none',skirt:'sheath',back:'closed',train:'none',extras:{sparkle:true},fabric:'sequin'}},
+    {t:'بيبلم عصري', cfg:{neck:'square',bodice:'peplum',sleeves:'elbow',skirt:'sheath',back:'closed',train:'none',fabric:'satin'}},
+    {t:'هاي لو مرح', cfg:{neck:'sweetheart',bodice:'ruched',sleeves:'flutter',skirt:'highlow',back:'vback',train:'none',extras:{bow:true},fabric:'chiffon'}},
+    {t:'طبقات رومانسية', cfg:{neck:'v',bodice:'wrap',sleeves:'bishop',skirt:'tiered',back:'laceback',train:'sweep',fabric:'chiffon'}}
+  ],
+  kids: [
+    {t:'فرح أطفال', cfg:{neck:'scoop',bodice:'fitted',sleeves:'puff',skirt:'ballgown',back:'closed',train:'none',extras:{bow:true},fabric:'tulle'}},
+    {t:'أميرة صغيرة', cfg:{neck:'sweetheart',bodice:'princess',sleeves:'cap',skirt:'ballgown',back:'laceback',train:'sweep',extras:{sparkle:true},fabric:'satin'}},
+    {t:'كشكشة طبقات', cfg:{neck:'square',bodice:'peplum',sleeves:'flutter',skirt:'tiered',back:'closed',train:'none',extras:{bow:true},fabric:'chiffon'}},
+    {t:'قصيرة مرحة', cfg:{neck:'boat',bodice:'fitted',sleeves:'none',skirt:'short',back:'keyhole',train:'none',fabric:'satin'}}
+  ],
+  hijabi: [
+    {t:'سهرة محتشمة', cfg:{neck:'high',bodice:'draped',sleeves:'bishop',skirt:'aline',back:'closed',train:'court',extras:{belt:true},fabric:'chiffon'}},
+    {t:'كلوش محتشم', cfg:{neck:'boat',bodice:'fitted',sleeves:'wide',skirt:'ballgown',back:'closed',train:'sweep',fabric:'satin'}},
+    {t:'ترومبيت محتشم', cfg:{neck:'high',bodice:'corset',sleeves:'long',skirt:'trumpet',back:'keyhole',train:'none',extras:{sparkle:true},fabric:'velvet'}},
+    {t:'طبقات محتشمة', cfg:{neck:'square',bodice:'wrap',sleeves:'bell',skirt:'tiered',back:'closed',train:'none',fabric:'tulle'}}
+  ],
+  abaya: [
+    {t:'عباية كلاسيك', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'wide',skirt:'aline',back:'closed',train:'none',fabric:'satin'}},
+    {t:'عباية مفتوحة', cfg:{neck:'scoop',bodice:'abayaOpen',sleeves:'bell',skirt:'aline',back:'closed',train:'sweep',extras:{belt:true},fabric:'satin'}},
+    {t:'عباية كلوش', cfg:{neck:'high',bodice:'abayaClosed',sleeves:'bishop',skirt:'ballgown',back:'closed',train:'none',fabric:'chiffon'}},
+    {t:'عباية ملفوفة', cfg:{neck:'boat',bodice:'wrap',sleeves:'long',skirt:'sheath',back:'closed',train:'court',fabric:'velvet'}}
+  ]
+};
+const PRESET_COLORS = {
+  evening:['#7b1e3b','#1e3a8a','#0f766e','#713f12'],
+  kids:['#e8b4b8','#f3e5d8','#a4133c'],
+  hijabi:['#0f766e','#475569','#7b1e3b'],
+  abaya:['#111111','#475569','#713f12']
+};
+const COLOR_NAMES = {'#7b1e3b':'عنابي','#a4133c':'أحمر','#1e3a8a':'كحلي','#0f766e':'زمردي','#166534':'أخضر','#713f12':'برونزي','#b45309':'نحاسي','#c08a00':'ذهبي','#e8b4b8':'وردي','#f3e5d8':'بيج','#475569':'رمادي','#111111':'أسود'};
+const MODE_LABELS = {evening:'سهرة', kids:'أطفال', hijabi:'محجبات', abaya:'عبايات'};
+const PRESETS = [];
+for(const mode of Object.keys(PRESET_STYLES)){
+  for(const s of PRESET_STYLES[mode]){
+    for(const col of PRESET_COLORS[mode]){
+      PRESETS.push({t:`${s.t} — ${COLOR_NAMES[col]||''}`, mode, st:Object.assign({mode, waist:'natural', color:col}, s.cfg)});
+    }
+  }
+}
+let presetFilter = 'all', presetQuery = '';
 function renderPresets(){
   const row = $('presetsRow');
   if(!row) return;
   row.innerHTML = '';
-  PRESETS.forEach(pr=>{
+  const list = PRESETS.filter(p=>(presetFilter==='all'||p.mode===presetFilter) && (!presetQuery || p.t.includes(presetQuery)));
+  if(!list.length){ row.innerHTML = '<p style="color:#b9a8d8;padding:10px">لا توجد موديلات مطابقة للبحث</p>'; return; }
+  for(const pr of list){
     const pst = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{})});
     setMode(pst.mode);
     const d = document.createElement('div');
     d.className = 'preset';
     d.innerHTML = `<div class="pthumb">${buildDress(pst)}</div><div class="pt">${pr.t}</div>`;
-    d.onclick = ()=>{
-      st = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{}), strokes:[], fabricImg:null});
-      st._code = null;
-      showFabThumb();
-      [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode));
-      buildControls(); render();
-      window.scrollTo({top:0, behavior:'smooth'});
-      toast('فتحنا موديل «' + pr.t + '» — عدّل عليه براحتك');
-    };
+    d.onclick = ()=>applyPreset(pr);
     row.appendChild(d);
-  });
+  }
   setMode(st.mode || 'evening');
 }
+function applyPreset(pr){
+  st = Object.assign(loadDefault(), pr.st, {extras:Object.assign({belt:false,bow:false,sparkle:false,overlay:false}, pr.st.extras||{}), strokes:[], fabricImg:null});
+  st._code = null;
+  showFabThumb();
+  [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode));
+  buildControls(); render();
+  window.scrollTo({top:0, behavior:'smooth'});
+  toast('فتحنا موديل «' + pr.t + '» — عدّل عليه براحتك');
+}
+[...document.querySelectorAll('#presetChips .chip')].forEach(b=>{
+  b.onclick = ()=>{
+    presetFilter = b.dataset.f;
+    [...document.querySelectorAll('#presetChips .chip')].forEach(x=>x.classList.toggle('on', x===b));
+    renderPresets();
+  };
+});
+$('presetSearch').oninput = e=>{ presetQuery = e.target.value.trim(); renderPresets(); };
 
 /* ---------- نوع الفستان ---------- */
 [...document.querySelectorAll('#modeOpts .opt')].forEach(b=>{
@@ -596,6 +646,105 @@ function renderCustomers(){
     const db = document.createElement('button'); db.textContent='حذف';
     db.onclick=()=>{ saveCustomers(getCustomers().filter(x=>x.id!==cu.id)); renderCustomers(); };
     bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
+    el.appendChild(d);
+  });
+}
+
+
+/* ---------- متابعة الطلبات ---------- */
+const ORD_KEY = 'dress-orders';
+function getOrders(){ try{ return JSON.parse(localStorage.getItem(ORD_KEY))||[]; }catch(e){ return []; } }
+function saveOrders(l){ localStorage.setItem(ORD_KEY, JSON.stringify(l)); }
+let editingOrderId = null;
+const STAGE_COLORS = {'استلام القماش':'#64748b','قص':'#b45309','خياطة':'#1e3a8a','تطريز / شك':'#7b1e3b','تجهيز نهائي':'#0f766e','جاهز للتسليم':'#15803d','تم التسليم':'#475569'};
+
+$('ordersBtn').onclick = ()=>{ fillOrderDatalists(); renderOrders(); $('ordersDrawer').classList.add('open'); };
+$('ordersClose').onclick = ()=>$('ordersDrawer').classList.remove('open');
+$('newOrderBtn').onclick = ()=>{ editingOrderId=null; clearOrderForm(); $('orderForm').style.display='block'; };
+$('oAlter').onchange = e=>$('alterFields').style.display = e.target.checked?'block':'none';
+[['oChecked','oCheckedDate'],['oFitting','oFittingDate']].forEach(([c,d])=>{
+  $(c).onchange = ()=>{ if($(c).checked && !$(d).value) $(d).value = new Date().toISOString().slice(0,10); };
+});
+function renderRemain(){
+  const t = parseFloat($('oTotal').value)||0, p = parseFloat($('oPaid').value)||0;
+  const rem = t - p;
+  $('oRemain').innerHTML = rem >= 0
+    ? `المتبقي: <b class="pc">${fmt(rem)}</b>`
+    : `المتبقي: <b class="pc">${fmt(rem)}</b> — تنبيه: المدفوع أكبر من الإجمالي`;
+}
+$('oTotal').oninput = renderRemain;
+$('oPaid').oninput = renderRemain;
+function fillOrderDatalists(){
+  $('custNames').innerHTML = getCustomers().map(c=>`<option value="${c.name}">`).join('');
+  $('designCodes').innerHTML = getSaved().map(s=>s.code?`<option value="${s.code}">`:'').join('');
+}
+function clearOrderForm(){
+  ['oCust','oCode','oTotal','oPaid','oDue','oCheckedDate','oFittingDate','oAlterInv'].forEach(id=>$(id).value='');
+  $('oStage').selectedIndex = 0;
+  $('oChecked').checked = false; $('oFitting').checked = false; $('oAlter').checked = false;
+  $('alterFields').style.display = 'none';
+  renderRemain();
+}
+$('saveOrderBtn').onclick = ()=>{
+  const o = {
+    id: editingOrderId || Date.now(),
+    cust: $('oCust').value.trim(), code: $('oCode').value.trim(),
+    total: parseFloat($('oTotal').value)||0, paid: parseFloat($('oPaid').value)||0,
+    due: $('oDue').value, stage: $('oStage').value,
+    checked: {done:$('oChecked').checked, date:$('oCheckedDate').value},
+    fitting: {done:$('oFitting').checked, date:$('oFittingDate').value},
+    alter: {done:$('oAlter').checked, fault:$('oFault').value, inv:$('oAlterInv').value.trim()},
+    updatedAt: new Date().toISOString()
+  };
+  if(!o.cust && !o.code){ toast('اكتب اسم الزبونة أو كود الموديل'); return; }
+  const list = getOrders();
+  const i = list.findIndex(x=>x.id===o.id);
+  if(i>=0) list[i] = o; else list.unshift(o);
+  saveOrders(list);
+  $('orderForm').style.display = 'none';
+  renderOrders();
+  toast('تم حفظ الطلب ✅');
+};
+function renderOrders(){
+  const list = getOrders();
+  const el = $('ordersList');
+  el.innerHTML = list.length ? '' : '<p style="color:#b9a8d8;text-align:center;margin-top:30px">لا توجد طلبات بعد — اضغط "＋ طلب جديد"</p>';
+  list.forEach(o=>{
+    const rem = (o.total||0) - (o.paid||0);
+    const d = document.createElement('div');
+    d.className = 'sitem';
+    const chips = [`<span class="badge" style="background:${STAGE_COLORS[o.stage]||'#475569'}">${o.stage}</span>`];
+    if(o.checked && o.checked.done) chips.push(`<span class="badge ok">✅ فُحص ${o.checked.date||''}</span>`);
+    if(o.fitting && o.fitting.done) chips.push(`<span class="badge ok">👗 بروفة ${o.fitting.date||''}</span>`);
+    if(o.alter && o.alter.done) chips.push(`<span class="badge warn">✂️ تعديل بعد البروفة — ${o.alter.fault==='shop'?'غلطة المحل':'غلطة الزبونة'}${o.alter.inv?(' — فاتورة '+o.alter.inv):''}</span>`);
+    d.innerHTML = `<div class="si"><div class="sn">📋 ${o.cust||'بدون اسم'} ${o.code?('— 🧷 '+o.code):''}</div>
+      <div class="sd">الإجمالي ${fmt(o.total)} — المدفوع ${fmt(o.paid)} — <b>المتبقي ${fmt(rem)}</b>${o.due?(' — الاستلام: '+o.due):''}</div>
+      <div class="obadges">${chips.join(' ')}</div></div>`;
+    const bs = document.createElement('div');
+    bs.className = 'sb';
+    const eb = document.createElement('button');
+    eb.textContent = 'تعديل';
+    eb.onclick = ()=>{
+      editingOrderId = o.id;
+      $('oCust').value = o.cust||''; $('oCode').value = o.code||'';
+      $('oTotal').value = o.total||''; $('oPaid').value = o.paid||'';
+      $('oDue').value = o.due||''; $('oStage').value = o.stage;
+      $('oChecked').checked = !!(o.checked&&o.checked.done);
+      $('oCheckedDate').value = (o.checked&&o.checked.date)||'';
+      $('oFitting').checked = !!(o.fitting&&o.fitting.done);
+      $('oFittingDate').value = (o.fitting&&o.fitting.date)||'';
+      $('oAlter').checked = !!(o.alter&&o.alter.done);
+      $('alterFields').style.display = $('oAlter').checked ? 'block' : 'none';
+      $('oFault').value = (o.alter&&o.alter.fault)||'shop';
+      $('oAlterInv').value = (o.alter&&o.alter.inv)||'';
+      renderRemain();
+      $('orderForm').style.display = 'block';
+      $('ordersDrawer').scrollTop = 0;
+    };
+    const db = document.createElement('button');
+    db.textContent = 'حذف';
+    db.onclick = ()=>{ saveOrders(getOrders().filter(x=>x.id!==o.id)); renderOrders(); };
+    bs.appendChild(eb); bs.appendChild(db); d.appendChild(bs);
     el.appendChild(d);
   });
 }
