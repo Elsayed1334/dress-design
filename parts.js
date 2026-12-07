@@ -36,6 +36,78 @@ function setMode(m){
 }
 function kidHead(){ return MODE==='kids'; }
 
+/* ---------- وضع «على عارضة» — صورة عارضة واقعية بدل المانيكان ---------- */
+const GEO_PHOTO = {cx:200, neckY:148, shoulderY:168, shoulderHalf:70, bustY:250, bustHalf:54, waistY:305, waistHalf:53, hipY:410, hipHalf:74, hemY:740};
+let PHOTO_MODE=false, PHOTO_IMG='', PHOTO_IMG_H='';
+function setPhotoMode(v){ PHOTO_MODE=!!v; }
+function setPhotoImages(a,h){ PHOTO_IMG=a||''; PHOTO_IMG_H=h||''; }
+function photoImgFor(mode){ return mode==='hijabi' ? (PHOTO_IMG_H||PHOTO_IMG) : PHOTO_IMG; }
+function photoOn(st){ return PHOTO_MODE && st.mode!=='kids' && !!photoImgFor(st.mode); }
+function photoTag(mode){ return `<image href="${photoImgFor(mode)}" x="0" y="0" width="400" height="800" preserveAspectRatio="xMidYMid slice"/>`; }
+
+/* أكمام وجلد للوضع الفوتوغرافي: مضلعات على قياس ذراع العارضة الحقيقي */
+const PHOTO_SKIN = '#f2c5b0';
+const ARM_L=[[178,116,140],[228,108,134],[268,109,137],[308,101,134],[348,98,123],[388,94,114],[420,93,110]];
+const ARM_R=[[178,260,284],[228,260,288],[268,260,289],[308,264,296],[348,275,299],[388,283,304],[420,279,299]];
+function _edgeAt(arm,y,idx){
+  if(y<=arm[0][0]) return arm[0][idx];
+  for(let i=0;i<arm.length-1;i++){
+    const a=arm[i],b=arm[i+1];
+    if(y>=a[0]&&y<=b[0]){const f=(y-a[0])/(b[0]-a[0]);return a[idx]+(b[idx]-a[idx])*f;}
+  }
+  return arm[arm.length-1][idx];
+}
+function _sleeveD(arm,yEnd,grow,right){
+  const N=8;
+  let d='';
+  for(let i=0;i<=N;i++){
+    const y=178+(yEnd-178)*i/N;
+    const g=grow?grow(y):0;
+    const x=_edgeAt(arm,y,1)+(right?g:-g);
+    d+=(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+  }
+  const gE=grow?grow(yEnd):0;
+  const xo=_edgeAt(arm,yEnd,1)+(right?gE:-gE), xi=_edgeAt(arm,yEnd,2)+(right?-gE:gE);
+  d+=`Q ${((xo+xi)/2).toFixed(1)} ${(yEnd+12).toFixed(1)}, ${xi.toFixed(1)} ${yEnd.toFixed(1)} `;
+  for(let i=N;i>=0;i--){
+    const y=178+(yEnd-178)*i/N;
+    const g=grow?grow(y):0;
+    const x=_edgeAt(arm,y,2)+(right?-g:g);
+    d+='L'+x.toFixed(1)+' '+y.toFixed(1)+' ';
+  }
+  return d+'Z';
+}
+function _bothSleeves(yEnd,grow){
+  return _sleeveD(ARM_L,yEnd,grow,false)+' '+_sleeveD(ARM_R,yEnd,grow,true);
+}
+function photoSleevesPath(kind){
+  const lin=(base,extra)=>y=>y<=310?base:base+(y-310)/115*extra;
+  switch(kind){
+    case 'none': return '';
+    case 'cap': return _bothSleeves(240,()=>4);
+    case 'elbow': return _bothSleeves(318,()=>3);
+    case 'long': return _bothSleeves(432,()=>3);
+    case 'bell': return _bothSleeves(426,lin(2,16));
+    case 'puff': return 'M 128 184 m -27 0 a 27 30 0 1 0 54 0 a 27 30 0 1 0 -54 0 M 272 184 m -27 0 a 27 30 0 1 0 54 0 a 27 30 0 1 0 -54 0';
+    case 'flutter': return _bothSleeves(266,()=>13);
+    case 'bishop': return _bothSleeves(430,lin(3,13));
+    case 'wide': return _bothSleeves(428,lin(7,16));
+    default: return _bothSleeves(432,()=>3);
+  }
+}
+function photoSkinUnder(st){
+  const cx=GEO.cx;
+  let s='';
+  // صدر ورقبة بلون الجلد فوق البديل الرمادي (تحت الفستان) — لا يلزم مع الياقة العالية أو الحجاب
+  if(st.mode!=='hijabi' && st.neck!=='high')
+  s += `<path d="M ${cx-18} 136 Q ${cx-32} 156 ${cx-36} 178 Q ${cx-38} 196 ${cx-30} 210 Q ${cx} 218 ${cx+30} 210 Q ${cx+38} 196 ${cx+36} 178 Q ${cx+32} 156 ${cx+18} 136 Z" fill="${PHOTO_SKIN}"/>`;
+  // ذراعين مكشوفتين لو من غير أكمام
+  if(st.sleeves==='none'){
+    s += `<path d="${_bothSleeves(446,null)}" fill="${PHOTO_SKIN}"/>`;
+  }
+  return s;
+}
+
 /* ---------- خامات القماش ---------- */
 function shade(hex, f){ // f>0 افتح, f<0 اغمق
   const n = parseInt(hex.slice(1), 16);
@@ -346,16 +418,19 @@ function photoShade(paths){
 
 /* ---------- التجميع الكامل ---------- */
 function buildDress(st){
+  const usePhoto = photoOn(st);
+  if(usePhoto) Object.assign(GEO, GEO_PHOTO);
   const fill = fabricFill(st.fabric, st.fabricImg);
   const op = st.fabricImg ? .96 : fabricOpacity(st.fabric);
   const b = bodicePath(st.waist==='empire'?'empire':'natural', st.neck);
   const sk = skirtPath(st.skirt, b.seamY, b.seamHalf);
   const tr = trainPath(st.train, b.seamY, b.seamHalf, st.skirt);
-  const sl = sleevesPath(st.sleeves);
+  const sl = usePhoto ? photoSleevesPath(st.sleeves) : sleevesPath(st.sleeves);
   const isShort = st.skirt==='short';
   const hemY = isShort?492:GEO.hemY;
 
   let inner = '';
+  if(usePhoto) inner += photoSkinUnder(st);
   // الذيل خلف كل حاجة
   if(tr) inner += `<path d="${tr}" fill="${fill}" opacity="${op*0.92}" stroke="${shade(st.color,-.35)}" stroke-width="1.4"/>`;
   // التنورة
@@ -363,10 +438,14 @@ function buildDress(st){
   if(st.extras.overlay) inner += overlaySvg(sk);
   // طيات التنورة
   inner += skirtFolds(st.skirt, b.seamY, b.seamHalf, hemY);
-  // الاكمام
-  if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
-  // الصدر
-  inner += `<path d="${b.path}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+  // الاكمام والصدر (في الوضع الفوتوغرافي الكم فوق الصدر عشان يغطي التقاء الذراع)
+  if(usePhoto){
+    inner += `<path d="${b.path}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+    if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
+  } else {
+    if(sl) inner += `<path d="${sl}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.5"/>`;
+    inner += `<path d="${b.path}" fill="${fill}" opacity="${op}" stroke="${shade(st.color,-.35)}" stroke-width="1.8"/>`;
+  }
   if(st.fabricImg) inner += photoShade([tr, sk, sl, b.path]);
   // ياقة شفافة تل
   if(b.neckInfo.illusion){
@@ -416,7 +495,7 @@ function buildDress(st){
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 800" dir="ltr">
   <defs>${fabricDefs(st.fabric, st.color, st.fabricImg)}</defs>
-  ${mannequin(st.color, st.mode)}
+  ${usePhoto ? photoTag(st.mode) : mannequin(st.color, st.mode)}
   ${inner}
   </svg>`;
   return svg;
