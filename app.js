@@ -421,14 +421,18 @@ function setCust(c){
 }
 
 /* ---------- حساب السعر ---------- */
+function selExtras(){ return EXTRAS.filter(e=>st.extras&&st.extras[e.v]); }
 function priceInfo(){
   const labor  = parseFloat($('pLabor').value)||0;
   const extras = parseFloat($('pExtras').value)||0;
   const margin = parseFloat($('pMargin').value)||0;
+  const fabP = parseFloat($('pFabPrice').value)||0, meters = parseFloat($('pMeters').value)||0;
+  const unit = parseFloat($('pExtraUnit').value)||0;
+  const fabric = fabP*meters, work = unit*selExtras().length;
   const cur = $('pCur').value.trim() || 'ريال';
-  const cost = labor + extras;
+  const cost = labor + extras + fabric + work;
   const suggested = cost * (1 + margin/100);
-  return {labor, extras, margin, cur, cost, suggested, entered: cost>0};
+  return {labor, extras, margin, cur, cost, suggested, fabric, work, meters, fabP, unit, entered: cost>0};
 }
 function setPrice(p){
   if(!p) return;
@@ -438,10 +442,10 @@ function setPrice(p){
 function renderPrice(){
   const p = priceInfo();
   $('priceOut').innerHTML = p.entered
-    ? `الشغل + الإضافات: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
+    ? `${p.fabric?('قماش: <b>'+fmt(p.fabric)+'</b> + '):''}${p.work?('إضافات محددة ('+selExtras().length+'): <b>'+fmt(p.work)+'</b> + '):''}الشغل والإضافات: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
     : 'أدخل أجرة الشغل والإضافات ليظهر السعر المقترح';
 }
-['pLabor','pExtras','pMargin','pCur'].forEach(id=>$(id).oninput = renderPrice);
+['pLabor','pExtras','pMargin','pCur','pFabPrice','pMeters','pExtraUnit'].forEach(id=>$(id).oninput = renderPrice);
 
 function summaryText(){
   const g = id => { const s = SECTIONS.find(x=>x.key===id); const o = s.opts.find(x=>x.v===st[id]); return o?o.t:''; };
@@ -1019,4 +1023,37 @@ initAuth();
   };
   window.addEventListener('resize',place);
   new MutationObserver(()=>setTimeout(place,0)).observe($('dressView'),{childList:true});
+})();
+
+/* ---------- ورقة شغل PDF + طلب واتساب ---------- */
+(function(){
+  $('shopWa').value=localStorage.getItem('dress_shop_wa')||''; $('shopWa').oninput=e=>localStorage.setItem('dress_shop_wa',e.target.value.replace(/\D/g,''));
+  const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function measLines(c){ return [['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].filter(x=>x[1]); }
+  function orderText(){
+    const c=custInfo(), p=priceInfo(); const m=measLines(c).map(x=>x[0]+': '+x[1]+' سم').join(' | ');
+    const url=location.origin+location.pathname+'#d='+encodeObj(designPayload());
+    return `👗 طلب فستان${shopName()?(' - '+shopName()):''}\n${c.name?('الاسم: '+c.name+'\n'):''}${c.occ?('المناسبة: '+c.occ+'\n'):''}${c.date?('التسليم: '+c.date+'\n'):''}${summaryText()}\n${m?('المقاسات: '+m+'\n'):''}${p.entered?('السعر المقترح: '+fmt(p.suggested)+' '+p.cur+'\n'):''}${c.notes?('ملاحظات: '+c.notes+'\n'):''}افتح التصميم: ${url}`;
+  }
+  $('waBtn').onclick=()=>{
+    const n=($('shopWa').value||'').replace(/\D/g,'');
+    window.open('https://wa.me/'+n+'?text='+encodeURIComponent(orderText()),'_blank');
+  };
+  $('sheetBtn').onclick=()=>{
+    const c=custInfo(), p=priceInfo(); const wasPhoto=!!st.photo;
+    setPhotoMode(false); const f=buildDress(st), b=buildDressBack(st); setPhotoMode(wasPhoto);
+    const rows=measLines(c).map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])} سم</td></tr>`).join('')||'<tr><td colspan=2>لم تُدخل مقاسات</td></tr>';
+    const g=k=>{const s=SECTIONS.find(x=>x.key===k);const o=s.opts.find(x=>x.v===st[k]);return o?o.t:'';};
+    const det=[['الياقة','neck'],['الصدر','bodice'],['الأكمام','sleeves'],['الخصر','waist'],['التنورة','skirt'],['الظهر','back'],['الذيل','train']].map(x=>`<tr><td>${x[0]}</td><td>${esc(g(x[1]))}</td></tr>`).join('');
+    const ex=selExtras().map(e=>e.t).join('، ')||'بدون';
+    const html=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>ورقة شغل</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:18px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;border-bottom:2px solid #8b5cf6;padding-bottom:3px;margin:14px 0 6px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:5px 8px;font-size:14px}td:first-child{background:#f3eefc;width:35%;font-weight:bold}.imgs{display:flex;gap:10px;justify-content:center}.imgs svg{height:330px;width:auto}.cols{display:flex;gap:14px}.cols>div{flex:1}small{color:#555}</style><h1>ورقة شغل للخياطة${shopName()?(' | '+esc(shopName())):''}</h1><small>${new Date().toLocaleDateString('ar-EG')}${st._code?(' | كود: '+esc(st._code)):''}</small>
+<h2>الزبونة</h2><table><tr><td>الاسم</td><td>${esc(c.name)}</td></tr><tr><td>المناسبة</td><td>${esc(c.occ)}</td></tr><tr><td>تاريخ التسليم</td><td>${esc(c.date)}</td></tr></table>
+<div class="imgs">${f}${b}</div>
+<div class="cols"><div><h2>المقاسات</h2><table>${rows}</table></div><div><h2>تفاصيل التصميم</h2><table>${det}<tr><td>الإضافات</td><td>${esc(ex)}</td></tr><tr><td>القماش</td><td>${esc(FABRIC_NAMES[st.fabric])}</td></tr></table></div></div>
+${p.entered?`<h2>التكلفة</h2><table>${p.fabric?`<tr><td>القماش (${p.meters} م)</td><td>${fmt(p.fabric)} ${p.cur}</td></tr>`:''}<tr><td>الإجمالي</td><td>${fmt(p.cost)} ${p.cur}</td></tr><tr><td>السعر المقترح</td><td>${fmt(p.suggested)} ${p.cur}</td></tr></table>`:''}
+${c.notes?`<h2>ملاحظات</h2><p style="font-size:14px">${esc(c.notes)}</p>`:''}</html>`;
+    const fr=document.createElement('iframe'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+    fr.onload=()=>{ setTimeout(()=>{ try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){} setTimeout(()=>fr.remove(),60000); },400); };
+    fr.srcdoc=html; toast('جاري تجهيز ورقة الشغل، اختار «حفظ كـ PDF»');
+  };
 })();
