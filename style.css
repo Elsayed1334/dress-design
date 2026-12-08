@@ -108,3 +108,8 @@ main{max-width:560px;margin:0 auto;padding:12px}
 #photoBar{margin-top:10px}
 #photoBar #vPhoto{width:100%;font-family:Tahoma;font-size:16px;padding:13px 20px;border-radius:14px;cursor:pointer;background:linear-gradient(135deg,#f7d774,#e0aa3e);color:#3a2b00;font-weight:800;border:0;box-shadow:0 2px 12px #e0aa3e66}
 #photoBar #vPhoto:not(.on){background:#2b1b47;color:#ffd700;border:2px solid #e0aa3e;box-shadow:none}
+
+#cmOv{position:absolute;touch-action:none;cursor:grab;z-index:5;user-select:none;-webkit-user-select:none;outline:2px dashed #f7d77488;outline-offset:2px}
+#cmOv img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.cmL{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0;color:#eee}
+.cmL input{flex:1}

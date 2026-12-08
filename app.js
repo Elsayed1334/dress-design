@@ -973,3 +973,50 @@ function renderEmps(){
   });
 }
 initAuth();
+
+/* ---------- صورة موديل الزبونة فوق المنيكان ---------- */
+(function(){
+  const card=$('previewCard'); let ov=null, img=null, srcUrl='', origUrl='', noBg=false;
+  const S={x:.5,y:.5,w:.7,rot:0,op:1};
+  function box(){ const sv=$('dressView').querySelector('svg'); const c=card.getBoundingClientRect(); if(!sv) return null; const r=sv.getBoundingClientRect(); return {l:r.left-c.left,t:r.top-c.top,w:r.width,h:r.height}; }
+  function place(){
+    if(!ov) return; const b=box(); if(!b) return;
+    const w=b.w*S.w; ov.style.width=w+'px';
+    const ih=img.naturalHeight/img.naturalWidth*w;
+    ov.style.left=(b.l+b.w*S.x-w/2)+'px'; ov.style.top=(b.t+b.h*S.y-ih/2)+'px';
+    ov.style.transform='rotate('+S.rot+'deg)'; ov.style.opacity=S.op;
+  }
+  function setSrc(u){
+    srcUrl=u;
+    if(!ov){
+      ov=document.createElement('div'); ov.id='cmOv'; img=new Image(); ov.appendChild(img); card.appendChild(ov);
+      let d=null;
+      ov.addEventListener('pointerdown',e=>{ e.stopPropagation(); ov.setPointerCapture(e.pointerId); d={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y}; ov.style.cursor='grabbing'; });
+      ov.addEventListener('pointermove',e=>{ if(!d) return; const b=box(); S.x=Math.min(1.2,Math.max(-.2,d.sx+(e.clientX-d.x)/b.w)); S.y=Math.min(1.2,Math.max(-.2,d.sy+(e.clientY-d.y)/b.h)); place(); });
+      ov.addEventListener('pointerup',()=>{d=null;ov.style.cursor='grab';});
+      ov.addEventListener('pointerdown',e=>e.preventDefault());
+    }
+    img.onload=place; img.src=u; $('cmTools').style.display='';
+  }
+  function whiteOut(u){
+    return new Promise(res=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); const m=Math.min(1,900/Math.max(i.width,i.height)); c.width=i.width*m; c.height=i.height*m; const x=c.getContext('2d'); x.drawImage(i,0,0,c.width,c.height); const d=x.getImageData(0,0,c.width,c.height),p=d.data; for(let k=0;k<p.length;k+=4){ const mn=Math.min(p[k],p[k+1],p[k+2]); if(mn>235) p[k+3]=0; else if(mn>205) p[k+3]=Math.round(p[k+3]*(235-mn)/30); } x.putImageData(d,0,0); res(c.toDataURL('image/png')); }; i.src=u; });
+  }
+  $('cmBtn').onclick=()=>$('cmInput').click();
+  $('cmInput').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
+    const fr=new FileReader(); fr.onload=()=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); const m=Math.min(1,1200/Math.max(i.width,i.height)); c.width=i.width*m; c.height=i.height*m; c.getContext('2d').drawImage(i,0,0,c.width,c.height); origUrl=c.toDataURL('image/jpeg',.9); noBg=false; $('cmBg').classList.remove('on'); Object.assign(S,{x:.5,y:.5,w:.7,rot:0,op:1}); $('cmScale').value=70;$('cmRot').value=0;$('cmOp').value=100; setSrc(origUrl); toast('تم وضع الموديل على المنيكان. اسحبيه لضبط المكان'); }; i.src=fr.result; }; fr.readAsDataURL(f); };
+  $('cmScale').oninput=e=>{S.w=e.target.value/100;place();};
+  $('cmRot').oninput=e=>{S.rot=+e.target.value;place();};
+  $('cmOp').oninput=e=>{S.op=e.target.value/100;place();};
+  $('cmBg').onclick=async()=>{ noBg=!noBg; $('cmBg').classList.toggle('on',noBg); setSrc(noBg?await whiteOut(origUrl):origUrl); };
+  $('cmReset').onclick=()=>{ Object.assign(S,{x:.5,y:.5,w:.7,rot:0,op:1}); $('cmScale').value=70;$('cmRot').value=0;$('cmOp').value=100; place(); };
+  $('cmDel').onclick=()=>{ if(ov){ov.remove();ov=null;img=null;} $('cmTools').style.display='none'; };
+  $('cmSave').onclick=async()=>{
+    const sv=$('dressView').querySelector('svg'); const svgStr=new XMLSerializer().serializeToString(sv);
+    const {canvas}=await svgToPng(svgStr,800,1600); const b=box(); const sc=canvas.width/b.w;
+    const w=b.w*S.w*sc, ih=img.naturalHeight/img.naturalWidth*w; const ctx=canvas.getContext('2d');
+    ctx.save(); ctx.globalAlpha=S.op; ctx.translate(b.w*S.x*sc,b.h*S.y*sc); ctx.rotate(S.rot*Math.PI/180); ctx.drawImage(img,-w/2,-ih/2,w,ih); ctx.restore();
+    canvas.toBlob(bl=>{ downloadBlob(bl,'موديل-الزبونة-على-المنيكان.png'); toast('تم الحفظ ✅'); },'image/png');
+  };
+  window.addEventListener('resize',place);
+  new MutationObserver(()=>setTimeout(place,0)).observe($('dressView'),{childList:true});
+})();

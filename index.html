@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <header id="topbar">
@@ -50,6 +50,24 @@
   </section>
 
   <div id="photoBar"><button id="vPhoto" style="display:none">👑 على عارضة</button></div>
+
+  <section class="csec" id="custSec">
+    <h2>📸 موديل الزبونة على المنيكان</h2>
+    <p style="font-size:13px;color:#cbb8ee;margin:4px 0 8px">ارفعي صورة الموديل اللي عاجبها وهتتحط فوق المنيكان. اسحبيها بصباعك لتظبيط المكان.</p>
+    <button class="btn fabimg" id="cmBtn" type="button">📷 ارفع صورة موديل الزبونة</button>
+    <input id="cmInput" type="file" accept="image/*" style="display:none">
+    <div id="cmTools" style="display:none">
+      <label class="cmL">الحجم <input type="range" id="cmScale" min="20" max="160" value="70"></label>
+      <label class="cmL">الدوران <input type="range" id="cmRot" min="-30" max="30" value="0"></label>
+      <label class="cmL">الشفافية <input type="range" id="cmOp" min="25" max="100" value="100"></label>
+      <div class="opts">
+        <button class="opt" id="cmBg" type="button">إزالة الخلفية البيضاء</button>
+        <button class="opt" id="cmReset" type="button">إعادة الضبط</button>
+        <button class="opt" id="cmSave" type="button">💾 حفظ صورة التركيب</button>
+        <button class="opt" id="cmDel" type="button">✕ إزالة</button>
+      </div>
+    </div>
+  </section>
 
   <section class="csec" id="modeSec">
     <h2>👗 نوع الفستان</h2>
@@ -281,6 +299,6 @@
 <div id="toast"></div>
 
 <script src="parts.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
