@@ -1144,7 +1144,7 @@ initAuth();
       if(ord){
         if(ord.meas){ for(const k in ord.meas){ if((c[k]===undefined||String(c[k]).trim()==='')&&String(ord.meas[k]).trim()!=='') c[k]=ord.meas[k]; } }
         if(!c.tech&&ord.msBy) c.tech=ord.msBy;
-        if(!p.entered&&ord.total){ p.entered=true; p.suggested=ord.total; p.cost=ord.total; p.cur=p.cur||'ريال'; }
+        if(!p.entered&&ord.total){ p.entered=true; p.suggested=ord.total; p._costFromTotal=true; p.cur=p.cur||'ريال'; }
       }
       if(!p.entered&&editId){ const sv=getSaved().find(x=>x.id===editId); if(sv&&sv.price&&sv.price.cost>0){ p.entered=true; p.cost=sv.price.cost; p.suggested=sv.price.suggested; p.cur=sv.price.cur||'ريال'; } }
     }catch(e){}
@@ -1158,7 +1158,7 @@ initAuth();
     secs.push(['الفريق',[['المصمم',dash(c.designer)],['الخياط',dash(c.tailor)],['المرسل',dash(c.sender)]]]);
     secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—']).concat(MEAS_X.filter(m=>c[m[0]]).map(m=>[m[1],c[m[0]]+' سم'])).concat([['فنية القياس',c.tech||'—']])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]],['لون القماش',colTxt]]]);
-    secs.push(['المبلغ',[['التكلفة',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
+    secs.push(['المبلغ',[['التكلفة',(p.entered&&!p._costFromTotal)?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
     if(window.I18N&&I18N.lang==='en'){ for(let i=0;i<secs.length;i++){ secs[i]=[I18N.tr(secs[i][0]),secs[i][1].map(r=>[I18N.tr(r[0]),I18N.tr(String(r[1]))])]; } }
     const EN=!!(window.I18N&&I18N.lang==='en');
     const W=1240, colR=1200, colL=700, imgW=620, imgH=1240, top=190, F=26, LH=40;
