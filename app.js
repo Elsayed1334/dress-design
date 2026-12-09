@@ -1046,6 +1046,13 @@ initAuth();
   $('cmBg').onclick=async()=>{ noBg=!noBg; $('cmBg').classList.toggle('on',noBg); refresh(); };
   $('cmReset').onclick=()=>{ Object.assign(S,{x:.5,y:.5,w:.7,rot:0,op:1}); $('cmScale').value=70;$('cmRot').value=0;$('cmOp').value=100; place(); };
   $('cmDel').onclick=()=>{ if(ov){ov.remove();ov=null;img=null;} $('cmTools').style.display='none'; };
+  window.cmComposite=async function(){
+    const sv=$('dressView').querySelector('svg'); const svgStr=new XMLSerializer().serializeToString(sv);
+    const {canvas}=await svgToPng(svgStr,800,1600);
+    if(ov&&img){ const b=box(); const sc=canvas.width/b.w; const w=b.w*S.w*sc, ih=img.naturalHeight/img.naturalWidth*w; const ctx=canvas.getContext('2d');
+      ctx.save(); ctx.globalAlpha=S.op; ctx.translate(b.w*S.x*sc,b.h*S.y*sc); ctx.rotate(S.rot*Math.PI/180); ctx.drawImage(img,-w/2,-ih/2,w,ih); ctx.restore(); }
+    return canvas;
+  };
   $('cmSave').onclick=async()=>{
     const sv=$('dressView').querySelector('svg'); const svgStr=new XMLSerializer().serializeToString(sv);
     const {canvas}=await svgToPng(svgStr,800,1600); const b=box(); const sc=canvas.width/b.w;
@@ -1071,21 +1078,73 @@ initAuth();
     const n=($('shopWa').value||'').replace(/\D/g,'');
     window.open('https://wa.me/'+n+'?text='+encodeURIComponent(orderText()),'_blank');
   };
-  $('sheetBtn').onclick=()=>{
-    const c=custInfo(), p=priceInfo(); const wasPhoto=!!st.photo;
-    setPhotoMode(false); const f=buildDress(st), b=buildDressBack(st); setPhotoMode(wasPhoto);
-    const rows=measLines(c).map(x=>`<tr><td>${x[0]}</td><td>${esc(x[1])} سم</td></tr>`).join('')||'<tr><td colspan=2>لم تُدخل مقاسات</td></tr>';
+  function measRows(c){ return measLines(c).map(x=>[x[0],x[1]+' سم']); }
+  async function buildSheet(){
+    const c=custInfo(), p=priceInfo(); const comp=await window.cmComposite();
     const g=k=>{const s=SECTIONS.find(x=>x.key===k);const o=s.opts.find(x=>x.v===st[k]);return o?o.t:'';};
-    const det=[['الياقة','neck'],['الصدر','bodice'],['الأكمام','sleeves'],['الخصر','waist'],['التنورة','skirt'],['الظهر','back'],['الذيل','train']].map(x=>`<tr><td>${x[0]}</td><td>${esc(g(x[1]))}</td></tr>`).join('');
+    const modeName={evening:'سهرة',kids:'أطفال',hijabi:'محجبات',abaya:'عباية'}[st.mode]||'سهرة';
     const ex=selExtras().map(e=>e.t).join('، ')||'بدون';
-    const html=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>ورقة شغل</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:18px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;border-bottom:2px solid #8b5cf6;padding-bottom:3px;margin:14px 0 6px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:5px 8px;font-size:14px}td:first-child{background:#f3eefc;width:35%;font-weight:bold}.imgs{display:flex;gap:10px;justify-content:center}.imgs svg{height:330px;width:auto}.cols{display:flex;gap:14px}.cols>div{flex:1}small{color:#555}</style><h1>ورقة شغل للخياطة${shopName()?(' | '+esc(shopName())):''}</h1><small>${new Date().toLocaleDateString('ar-EG')}${st._code?(' | كود: '+esc(st._code)):''}</small>
-<h2>الزبونة</h2><table><tr><td>الاسم</td><td>${esc(c.name)}</td></tr><tr><td>المناسبة</td><td>${esc(c.occ)}</td></tr><tr><td>تاريخ التسليم</td><td>${esc(c.date)}</td></tr><tr><td>المصمم</td><td>${esc(c.designer)}</td></tr><tr><td>الخياط</td><td>${esc(c.tailor)}</td></tr><tr><td>المرسل</td><td>${esc(c.sender)}</td></tr></table>
-<div class="imgs">${f}${b}</div>
-<div class="cols"><div><h2>المقاسات</h2><table>${rows}</table></div><div><h2>تفاصيل التصميم</h2><table>${det}<tr><td>الإضافات</td><td>${esc(ex)}</td></tr><tr><td>القماش</td><td>${esc(FABRIC_NAMES[st.fabric])}</td></tr></table></div></div>
-${p.entered?`<h2>التكلفة</h2><table><tr><td>الإجمالي</td><td>${fmt(p.cost)} ${p.cur}</td></tr><tr><td>السعر المقترح</td><td>${fmt(p.suggested)} ${p.cur}</td></tr></table>`:''}
-${c.notes?`<h2>ملاحظات</h2><p style="font-size:14px">${esc(c.notes)}</p>`:''}</html>`;
-    const fr=document.createElement('iframe'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
-    fr.onload=()=>{ setTimeout(()=>{ try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){} setTimeout(()=>fr.remove(),60000); },400); };
-    fr.srcdoc=html; toast('جاري تجهيز ورقة الشغل، اختار «حفظ كـ PDF»');
+    const secs=[];
+    secs.push(['الزبونة',[['الاسم',c.name],['المناسبة',c.occ],['تاريخ التسليم',c.date]].filter(r=>r[1])]);
+    secs.push(['الفريق',[['المصمم',c.designer],['الخياط',c.tailor],['المرسل',c.sender]].filter(r=>r[1])]);
+    secs.push(['المقاسات',measRows(c)]);
+    secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]]]]);
+    if(p.entered) secs.push(['التكلفة',[['الإجمالي',fmt(p.cost)+' '+p.cur],['السعر المقترح',fmt(p.suggested)+' '+p.cur]]]);
+    const W=1240, colR=1200, colL=700, imgW=620, imgH=1240, top=190, F=26, LH=40;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=1754; let x=cv.getContext('2d');
+    function wrap(t,maxW){ const words=String(t).split(/\s+/),lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w; if(x.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;} if(l)lines.push(l); return lines; }
+    function layout(draw){
+      let y=top; x.direction='rtl'; x.textAlign='right';
+      for(const [h,rows] of secs){ if(!rows.length) continue;
+        if(draw){ x.fillStyle='#6d28d9'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText(h,colR,y+30); x.fillStyle='#8b5cf6'; x.fillRect(colL,y+42,colR-colL,3); }
+        y+=62;
+        for(const [k,v] of rows){ x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(v,colR-colL-190); const hh=Math.max(1,ls.length)*LH;
+          if(draw){ x.fillStyle='#555'; x.font='bold '+F+'px Tahoma,Arial,sans-serif'; x.fillText(k,colR,y+28); x.fillStyle='#111'; x.font=F+'px Tahoma,Arial,sans-serif'; ls.forEach((l,i)=>x.fillText(l,colR-190,y+28+i*LH)); }
+          y+=hh; }
+        y+=18; }
+      if(c.notes){ if(draw){ x.fillStyle='#6d28d9'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText('ملاحظات',colR,y+30); x.fillStyle='#8b5cf6'; x.fillRect(colL,y+42,colR-colL,3); } y+=62; x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(c.notes,colR-colL); if(draw){ x.fillStyle='#111'; ls.forEach((l,i)=>x.fillText(l,colR,y+28+i*LH)); } y+=ls.length*LH+10; }
+      return y; }
+    const need=layout(false); const H=Math.max(1754,need+80,top+imgH+90); cv.height=H; x=cv.getContext('2d');
+    x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+    x.fillStyle='#4c1d95'; x.fillRect(0,0,W,130); x.direction='rtl'; x.textAlign='right'; x.fillStyle='#fff'; x.font='bold 44px Tahoma,Arial,sans-serif';
+    x.fillText('ورقة تصميم فستان'+(shopName()?(' | '+shopName()):''),colR,70);
+    x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#e9d5ff'; x.fillText(new Date().toLocaleDateString('ar-EG')+(st._code?(' | كود: '+st._code):''),colR,108);
+    x.fillStyle='#f3eefc'; x.fillRect(40,top,imgW,imgH); x.drawImage(comp,40,top,imgW,imgH); x.strokeStyle='#c4b5fd'; x.lineWidth=2; x.strokeRect(40,top,imgW,imgH);
+    layout(true);
+    return cv;
+  }
+  function jpegToPdf(cv){
+    const jp=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]); const jb=new Uint8Array(jp.length); for(let i=0;i<jp.length;i++) jb[i]=jp.charCodeAt(i);
+    const pw=595, ph=Math.round(595*cv.height/cv.width); const enc=new TextEncoder(); const parts=[]; const offs=[]; let len=0;
+    const push=u=>{parts.push(u);len+=u.length;}; const ps=s=>push(enc.encode(s));
+    ps('%PDF-1.4\n'); const obj=(n,body)=>{offs[n]=len; ps(n+' 0 obj\n'+body+'\nendobj\n');};
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>'); obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>');
+    const cs='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q'; obj(4,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+    offs[5]=len; ps('5 0 obj\n<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jb.length+' >>\nstream\n'); push(jb); ps('\nendstream\nendobj\n');
+    const xr=len; ps('xref\n0 6\n0000000000 65535 f \n'); for(let n=1;n<=5;n++) ps(String(offs[n]).padStart(10,'0')+' 00000 n \n'); ps('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  let shCv=null;
+  function sheetModal(){
+    let m=$('sheetModal'); if(m) return m;
+    m=document.createElement('div'); m.id='sheetModal'; m.style.cssText='position:fixed;inset:0;background:#000000cc;z-index:300;display:none;flex-direction:column;align-items:center;padding:10px;overflow:auto';
+    m.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;position:sticky;top:0"><button class="abtn" id="shPdf">⬇️ تحميل PDF</button><button class="abtn" id="shImg">🖼️ تحميل صورة</button><button class="abtn" id="shPrint">🖨️ طباعة</button><button class="abtn" id="shWa" style="background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0">📲 مشاركة واتساب</button><button class="abtn" id="shX">✕ إغلاق</button></div><img id="shPrev" style="max-width:min(100%,640px);background:#fff;border-radius:8px">';
+    document.body.appendChild(m); m.querySelector('#shX').onclick=()=>m.style.display='none';
+    const nm=()=>'ورقة-تصميم'+(custInfo().name?('-'+custInfo().name):'');
+    m.querySelector('#shPdf').onclick=()=>downloadBlob(jpegToPdf(shCv),nm()+'.pdf');
+    m.querySelector('#shImg').onclick=()=>shCv.toBlob(b=>downloadBlob(b,nm()+'.png'),'image/png');
+    m.querySelector('#shPrint').onclick=()=>{ const fr=document.createElement('iframe'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+      fr.onload=()=>setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){} setTimeout(()=>fr.remove(),60000);},400);
+      fr.srcdoc='<!doctype html><meta charset="utf-8"><style>@page{margin:0}body{margin:0}img{width:100%;display:block}</style><img src="'+shCv.toDataURL('image/jpeg',.92)+'">'; };
+    m.querySelector('#shWa').onclick=async()=>{
+      const file=new File([jpegToPdf(shCv)],nm()+'.pdf',{type:'application/pdf'}); const text='👗 ورقة تصميم'+(shopName()?(' - '+shopName()):'')+(custInfo().name?(' - '+custInfo().name):'');
+      if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text}); return; }catch(e){ if(e.name==='AbortError') return; } }
+      downloadBlob(file,file.name); const n=($('shopWa').value||'').replace(/\D/g,''); toast('اتحمّل الملف. ابعتيه في واتساب كمرفق'); setTimeout(()=>window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank'),600); };
+    return m;
+  }
+  $('sheetBtn').onclick=async()=>{
+    toast('جاري تجهيز الورقة…'); try{ shCv=await buildSheet(); }catch(e){ toast('تعذّر تجهيز الورقة'); return; }
+    const m=sheetModal(); m.querySelector('#shPrev').src=shCv.toDataURL('image/jpeg',.85); m.style.display='flex';
   };
 })();
