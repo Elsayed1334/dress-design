@@ -66,55 +66,6 @@ window.custExtra=function(cu,d,ds){
   d.querySelector('.si').appendChild(w);
 };
 })();
-/* ---- حجز موعد قياس ---- */
-(function(){
-const $=id=>document.getElementById(id);
-const KEY='dress-appts';
-const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
-const put=l=>localStorage.setItem(KEY,JSON.stringify(l));
-const num=p=>{let d=String(p||'').replace(/[^\d+]/g,''); if(d.startsWith('+')) return d.slice(1); if(d.startsWith('00')) return d.slice(2); if(d.startsWith('0')) return '966'+d.slice(1); return d;};
-const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const btn=document.createElement('button'); btn.id='apptBtn'; btn.className='hbtn'; btn.textContent='📅 مواعيد القياس';
-const hb=document.querySelector('#topbar .hbtns'); hb.insertBefore(btn,hb.firstChild);
-const dr=document.createElement('div'); dr.id='apptDrawer';
-dr.innerHTML='<div id="drawerHead"><h2>📅 مواعيد القياس</h2><button id="apptClose" class="hbtn">✕</button></div>'+
-'<button class="btn save" id="apptLink" style="width:100%">🔗 لينك الحجز للزبونة (بتختار الوقت وتبعتهولك واتساب)</button>'+
-'<div class="csec form" style="margin-top:12px"><label>اسم الزبونة<input id="apName"></label><label>رقم الجوال<input id="apPhone" type="tel" dir="ltr"></label>'+
-'<label>التاريخ<input id="apDate" type="date"></label><label>الساعة<input id="apTime" type="time"></label><label>ملاحظة<input id="apNote"></label>'+
-'<button class="btn save" id="apSave" style="width:100%">＋ حجز موعد</button></div><div id="apList" style="margin-top:12px"></div>';
-document.body.appendChild(dr);
-function render(){
-  const l=get().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)); const el=$('apList');
-  el.innerHTML=l.length?'':'<p style="color:#b9a8d8;text-align:center">لا توجد مواعيد بعد</p>';
-  l.forEach(a=>{ const d=document.createElement('div'); d.className='sitem';
-    d.innerHTML='<div class="si"><div class="sn">📅 '+esc(a.name)+'</div><div class="sd">'+esc(a.date)+' — '+esc(a.time)+(a.phone?(' — 📱 '+esc(a.phone)):'')+(a.note?(' — '+esc(a.note)):'')+'</div></div>';
-    const bs=document.createElement('div'); bs.className='sb';
-    const w=document.createElement('button'); w.textContent='📲 تأكيد';
-    w.onclick=()=>{ if(!a.phone){toast('مفيش رقم جوال');return;} const sh=shopName(); window.open('https://wa.me/'+num(a.phone)+'?text='+encodeURIComponent('أهلاً '+a.name+' 🌸\nموعد القياس: '+a.date+' الساعة '+a.time+(sh?('\n'+sh):'')+'\nبنستناكِ'),'_blank'); };
-    const x=document.createElement('button'); x.textContent='حذف'; x.onclick=()=>{ put(get().filter(y=>y.id!==a.id)); render(); };
-    bs.appendChild(w); bs.appendChild(x); d.appendChild(bs); el.appendChild(d); });
-}
-btn.onclick=()=>{ render(); dr.classList.add('open'); };
-$('apptClose').onclick=()=>dr.classList.remove('open');
-$('apSave').onclick=()=>{ const a={id:Date.now(),name:$('apName').value.trim(),phone:$('apPhone').value.trim(),date:$('apDate').value,time:$('apTime').value,note:$('apNote').value.trim()};
-  if(!a.name||!a.date||!a.time){ toast('اكتبي الاسم والتاريخ والساعة'); return; } const l=get(); l.push(a); put(l); ['apName','apPhone','apDate','apTime','apNote'].forEach(i=>$(i).value=''); render(); toast('تم حجز الموعد ✅'); };
-$('apptLink').onclick=async()=>{
-  const wa=($('shopWa').value||'').replace(/\D/g,''); if(!wa){ toast('اكتبي رقم واتساب المحل الأول (في إعدادات المحل)'); return; }
-  const url=location.origin+location.pathname+'#b='+encodeObj({wa:wa,shop:shopName()});
-  if(navigator.share){ try{ await navigator.share({title:'حجز موعد قياس',text:'احجزي موعد القياس من هنا',url}); return; }catch(e){ if(e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك الحجز ✅'); }catch(e){ prompt('انسخي اللينك:',url); }
-};
-/* وضع الزبونة: لينك الحجز */
-if(location.hash.startsWith('#b=')){ try{
-  const o=decodeObj(location.hash.slice(3));
-  const v=document.createElement('div'); v.id='bookView';
-  v.innerHTML='<div class="form csec" style="max-width:420px;margin:30px auto"><h2>📅 حجز موعد قياس'+(o.shop?(' — '+esc(o.shop)):'')+'</h2><label>الاسم<input id="bkName"></label><label>رقم الجوال<input id="bkPhone" type="tel" dir="ltr"></label><label>التاريخ المناسب<input id="bkDate" type="date"></label><label>الساعة<input id="bkTime" type="time"></label><button class="btn save" id="bkSend" style="width:100%">📲 إرسال الطلب عبر واتساب</button><p style="color:#b9a8d8;font-size:12px">الطلب بيوصل المحل في واتساب، والمحل بيأكد لكِ الموعد.</p></div>';
-  document.body.appendChild(v);
-  $('bkSend').onclick=()=>{ const n=$('bkName').value.trim(),d=$('bkDate').value,t=$('bkTime').value; if(!n||!d||!t){ toast('اكتبي الاسم والتاريخ والساعة'); return; }
-    const p=$('bkPhone').value.trim(); window.open('https://wa.me/'+o.wa+'?text='+encodeURIComponent('طلب حجز موعد قياس 📅\nالاسم: '+n+(p?('\nالجوال: '+p):'')+'\nالتاريخ: '+d+'\nالساعة: '+t),'_blank'); };
-}catch(e){} }
-})();
-
 /* ---- إرسال المقاسات للمحل ---- */
 (function(){
 const $=id=>document.getElementById(id);
