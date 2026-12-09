@@ -208,12 +208,24 @@ for(const mode of Object.keys(PRESET_STYLES)){
   });
 }
 let presetFilter = 'all', presetQuery = '';
+function getMyModels(){ try{ return JSON.parse(localStorage.getItem('dress-models')||'[]'); }catch(e){ return []; } }
+function setMyModels(l){ try{ localStorage.setItem('dress-models', JSON.stringify(l)); return true; }catch(e){ return false; } }
+window.refSrc = id => { if(String(id).charAt(0)==='u'){ const m=getMyModels().find(x=>x.id===id); return m?m.img:''; } return 'models/'+id+'.jpg'; };
 function renderPresets(){
   const row = $('presetsRow');
   if(!row) return;
   row.innerHTML = '';
   const list = STYLE_CARDS.filter(s=>(presetFilter==='all'||s.mode===presetFilter) && (!presetQuery || s.t.includes(presetQuery) || (MODE_LABELS[s.mode]||'').includes(presetQuery)));
-  if(!list.length){ row.innerHTML = '<p style="color:#b9a8d8;padding:10px">لا توجد موديلات مطابقة للبحث</p>'; return; }
+  const mine = getMyModels().filter(m=>(presetFilter==='all'||m.mode===presetFilter) && (!presetQuery || m.t.includes(presetQuery)));
+  if(!list.length && !mine.length){ row.innerHTML = '<p style="color:#b9a8d8;padding:10px">لا توجد موديلات مطابقة للبحث</p>'; return; }
+  for(const m of mine){
+    const d = document.createElement('div'); d.className='preset pstyle';
+    d.innerHTML = '<div class="pthumb pphoto"><img alt="" loading="lazy"></div><div class="pt"></div><button type="button" class="mdel" title="حذف">✕</button>';
+    const im=d.querySelector('img'); im.src=m.img; im.alt=m.t; d.querySelector('.pt').textContent='⭐ '+m.t;
+    d.querySelector('.mdel').onclick=e=>{ e.stopPropagation(); if(!confirm('حذف الموديل «'+m.t+'» من المعرض؟')) return; setMyModels(getMyModels().filter(x=>x.id!==m.id)); renderPresets(); };
+    d.onclick=e=>{ if(e.target.closest('.mdel')) return; applyPreset({t:m.t, st:{mode:m.mode, waist:'natural', _ref:m.id, _refOn:true}}); };
+    row.appendChild(d);
+  }
   for(const sc of list){
     const d = document.createElement('div');
     d.className = 'preset pstyle';
@@ -244,6 +256,21 @@ function applyPreset(pr){
     renderPresets();
   };
 });
+$('amFile').onchange = e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const name=$('amName').value.trim();
+  if(!name){ toast('اكتب اسم الموديل الأول'); return; }
+  const url=URL.createObjectURL(f); const img=new Image();
+  img.onload=()=>{
+    const s=Math.min(1, 900/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+    const l=getMyModels(); l.unshift({id:'u'+Date.now().toString(36), t:name, mode:$('amMode').value, img:c.toDataURL('image/jpeg',0.82)});
+    if(!setMyModels(l)){ toast('الذاكرة امتلأت. احذف موديل قديم الأول'); return; }
+    $('amName').value=''; presetFilter='all'; presetQuery=''; $('presetSearch').value=''; renderPresets(); toast('تمت إضافة الموديل «'+name+'» للمعرض ✅');
+  };
+  img.onerror=()=>toast('الصورة دي مش مقروءة');
+  img.src=url;
+};
 $('presetSearch').oninput = e=>{ presetQuery = e.target.value.trim(); renderPresets(); };
 
 /* ---------- نوع الفستان ---------- */

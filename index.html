@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <header id="topbar">
@@ -98,6 +98,12 @@
       <button class="chip" data-f="kids">أطفال</button>
       <button class="chip" data-f="hijabi">محجبات</button>
       <button class="chip" data-f="abaya">عبايات</button>
+    </div>
+    <div class="addModel">
+      <b>➕ أضف صورة موديل للمعرض</b>
+      <input id="amName" placeholder="اسم الموديل">
+      <select id="amMode"><option value="evening">سهرة</option><option value="kids">أطفال</option><option value="hijabi">محجبات</option><option value="abaya">عبايات</option></select>
+      <label class="btn save" id="amPick" style="display:block;text-align:center;cursor:pointer">📷 اختر الصورة وأضفها<input id="amFile" type="file" accept="image/*" hidden></label>
     </div>
     <div class="prow" id="presetsRow"></div>
   </section>
@@ -320,9 +326,9 @@
 <div id="toast"></div>
 
 <script src="parts.js?v=14"></script>
-<script src="qrcode.js?v=39"></script>
-<script src="app.js?v=39"></script>
-<script src="features.js?v=39"></script>
-<script src="i18n.js?v=39"></script>
+<script src="qrcode.js?v=40"></script>
+<script src="app.js?v=40"></script>
+<script src="features.js?v=40"></script>
+<script src="i18n.js?v=40"></script>
 </body>
 </html>

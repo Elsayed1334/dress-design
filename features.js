@@ -8,7 +8,7 @@ const rb=document.createElement('div'); rb.id='refBar'; rb.innerHTML='<button ty
 function syncRef(){
   const on=!!(st&&st._ref&&st._refOn!==false), has=!!(st&&st._ref);
   card.classList.toggle('refon',on); rb.style.display=has?'flex':'none';
-  if(has){ rv.querySelector('img').src='models/'+st._ref+'.jpg'; $('refLbl').textContent=on?'بتشوفي: صورة الموديل المختار':'بتشوفي: المنيكان'; }
+  if(has){ rv.querySelector('img').src=window.refSrc(st._ref); $('refLbl').textContent=on?'بتشوفي: صورة الموديل المختار':'بتشوفي: المنيكان'; }
 }
 $('refSwap').onclick=()=>{ st._refOn=!(st._refOn!==false); syncRef(); };
 new MutationObserver(syncRef).observe($('dressView'),{childList:true});
@@ -16,7 +16,7 @@ syncRef();
 const oldComp=window.cmComposite;
 window.cmComposite=async function(){
   if(st&&st._ref&&st._refOn!==false){
-    const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='models/'+st._ref+'.jpg';});
+    const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=window.refSrc(st._ref);});
     if(im){ const c=document.createElement('canvas'); c.width=800; c.height=1600; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,800,1600);
       const s=Math.min(800/im.width,1600/im.height); const w=im.width*s,h=im.height*s; x.drawImage(im,(800-w)/2,(1600-h)/2,w,h); return c; }
   }
