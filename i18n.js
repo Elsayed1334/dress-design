@@ -45,6 +45,7 @@ var EX={
 'عربي':'عربي','English':'English'
 };
 var PH=[
+['امسحي الكود لفتح التصميم','Scan to open the design'],
 ['فنية القياس','Measurement technician'],['توقيع فنية القياس','Measurement technician signature'],['اسم فنية القياس','Measurement technician name'],
 ['الياقة (شكل الرقبة)','Collar (neckline)'],['عميقة أو معتدلة','Deep or moderate'],['كتف مكشوف','Off-shoulder'],['حول الرقبة','Halter'],['الكورساج','Bodice'],['كلاسيكي','Classic'],['للمرفق','Elbow length'],['قصّة الخصر','Waistline'],['فصل تحت الصدر','Empire (under bust)'],['لينك التصميم','Design link'],['يبعته للزبونة','send to the customer'],['ورقة التصميم الكاملة','Full design sheet'],['تحميل / طباعة / واتساب','download / print / WhatsApp'],['علّم أجمل التصاميم ثم اضغط','Mark your best designs then tap'],['مشاركة المعرض','Share gallery'],['لإرسال لينك معرض أعمالك.','to send your portfolio link.'],['دخول كضيف','Enter as guest'],['تصفح وتصميم فقط','browse and design only'],['مثال:','e.g.'],
 

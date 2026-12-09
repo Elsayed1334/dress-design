@@ -1119,7 +1119,7 @@ initAuth();
         y+=18; }
       if(c.notes){ if(draw){ x.fillStyle='#000'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText('ملاحظات',colR,y+30); x.fillStyle='#000'; x.fillRect(colL,y+42,colR-colL,3); } y+=62; x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(c.notes,colR-colL); if(draw){ x.fillStyle='#111'; ls.forEach((l,i)=>x.fillText(l,colR,y+28+i*LH)); } y+=ls.length*LH+10; }
       return y; }
-    const need=layout(false); const sigY=Math.max(need,top+imgH)+50; const H=Math.max(1754,sigY+230); cv.height=H; x=cv.getContext('2d');
+    const need=layout(false); const sigY=Math.max(need,top+imgH+270)+50; const H=Math.max(1754,sigY+230); cv.height=H; x=cv.getContext('2d');
     if(EN){ const _ft=x.fillText.bind(x), _di=x.drawImage.bind(x); x.setTransform(-1,0,0,1,W,0);
       x.fillText=function(t,px,py){ t=I18N.tr(String(t)); const al=x.textAlign; const a2=al==='right'?'left':al==='left'?'right':al; x.save(); x.setTransform(1,0,0,1,0,0); x.direction='ltr'; x.textAlign=a2; _ft(t,W-px,py); x.restore(); };
       x.drawImage=function(im,dx,dy,dw,dh){ x.save(); x.setTransform(1,0,0,1,0,0); _di(im,W-dx-dw,dy,dw,dh); x.restore(); }; }
@@ -1130,6 +1130,17 @@ initAuth();
     x.textAlign='left'; x.direction='ltr'; x.fillStyle='#000'; x.font='bold 46px Tahoma,Arial,sans-serif'; x.fillText(st._code||'',40,80); x.font='22px Tahoma,Arial,sans-serif'; x.fillText('كود الموديل',40,110); x.textAlign='right'; x.direction='rtl';
     x.fillStyle='#f4f4f4'; x.fillRect(40,top,imgW,imgH); x.drawImage(comp,40,top,imgW,imgH); x.strokeStyle='#000'; x.lineWidth=3; x.strokeRect(40,top,imgW,imgH);
     layout(true);
+    // QR يفتح التصميم
+    try{
+      const pl=designPayload(); const qp={m:pl.m,neck:pl.neck,bodice:pl.bodice,sleeves:pl.sleeves,waist:pl.waist,skirt:pl.skirt,back:pl.back,train:pl.train,extras:pl.extras,fabric:pl.fabric,color:pl.color,code:pl.code};
+      const qurl=location.origin+location.pathname+'#d='+encodeObj(qp);
+      const q=qrcode(0,'L'); q.addData(qurl); q.make(); const n=q.getModuleCount(); const qs=Math.floor(190/n)*n; const cell=qs/n;
+      let qcx=40+imgW/2; if(EN) qcx=W-qcx; const qx=Math.round(qcx-qs/2), qy=top+imgH+30;
+      x.save(); x.setTransform(1,0,0,1,0,0); x.fillStyle='#fff'; x.fillRect(qx-10,qy-10,qs+20,qs+20);
+      x.fillStyle='#000'; for(let r=0;r<n;r++) for(let k=0;k<n;k++) if(q.isDark(r,k)) x.fillRect(qx+k*cell,qy+r*cell,cell,cell);
+      x.restore();
+      x.font='22px Tahoma,Arial,sans-serif'; x.fillStyle='#000'; x.textAlign='center'; x.direction='rtl'; x.fillText('امسحي الكود لفتح التصميم',40+imgW/2,qy+qs+36);
+    }catch(e){}
     // خانات التوقيع (بخط اليد بعد الطباعة)
     x.strokeStyle='#000'; x.lineWidth=2; x.fillStyle='#000'; x.textAlign='center'; x.direction='rtl';
     const blocks=[['توقيع المصمم',1030],['توقيع فنية القياس',620],['توقيع الزبونة',210]];
