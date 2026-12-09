@@ -1074,7 +1074,8 @@ initAuth();
 
 /* ---------- ورقة شغل PDF + طلب واتساب ---------- */
 (function(){
-  $('shopWa').value=localStorage.getItem('dress_shop_wa')||''; $('shopWa').oninput=e=>localStorage.setItem('dress_shop_wa',e.target.value.replace(/\D/g,''));
+  const _waNorm=v=>{let d=String(v||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); else if(d.startsWith('0')) d='966'+d.slice(1); return d;};
+  $('shopWa').value=localStorage.getItem('dress_shop_wa')||'966598646606'; $('shopWa').oninput=e=>localStorage.setItem('dress_shop_wa',_waNorm(e.target.value)); $('shopWa').onchange=e=>{ e.target.value=_waNorm(e.target.value); localStorage.setItem('dress_shop_wa',e.target.value); };
   const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function measLines(c){ return [['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].filter(x=>x[1]); }
   function orderText(){
