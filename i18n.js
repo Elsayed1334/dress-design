@@ -45,6 +45,8 @@ var EX={
 'عربي':'عربي','English':'English'
 };
 var PH=[
+['الياقة (شكل الرقبة)','Collar (neckline)'],['عميقة أو معتدلة','Deep or moderate'],['كتف مكشوف','Off-shoulder'],['حول الرقبة','Halter'],['الكورساج','Bodice'],['كلاسيكي','Classic'],['للمرفق','Elbow length'],['قصّة الخصر','Waistline'],['فصل تحت الصدر','Empire (under bust)'],['لينك التصميم','Design link'],['يبعته للزبونة','send to the customer'],['ورقة التصميم الكاملة','Full design sheet'],['تحميل / طباعة / واتساب','download / print / WhatsApp'],['علّم أجمل التصاميم ثم اضغط','Mark your best designs then tap'],['مشاركة المعرض','Share gallery'],['لإرسال لينك معرض أعمالك.','to send your portfolio link.'],['دخول كضيف','Enter as guest'],['تصفح وتصميم فقط','browse and design only'],['مثال:','e.g.'],
+
 ['تم فتح التصميم للتعديل. غيّري أي جزء ثم احفظي التعديلات','Design opened for editing. Change any part then save changes'],
 ['بدأت تصميم جديد، التعديلات القادمة بتتحفظ كتصميم جديد','Started a new design. Next saves create a new design'],
 ['تم تحديث التصميم','Design updated'],['اللينك والورقة بقوا بالتعديل','link and sheet now include the edit'],
