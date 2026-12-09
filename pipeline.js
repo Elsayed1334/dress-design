@@ -30,7 +30,7 @@ async function startOrder(kind,btn){
     const list=getOrders(); let o=list.find(x=>x.code===code && x.ms);
     if(o && o.ms==='waiting' && o.mtype===kind){ toast(kind==='int'?('الموديل '+code+' مبعوت بالفعل وبانتظار القياس'):'الموديل '+code+' مفتوح بالفعل للقياس الخارجي'); btn.disabled=false; return; }
     const photo=await photoOf();
-    const base={cust:c.name, code, phone:c.phone, notes:c.notes, occ:c.occ, due:c.date, summary:summaryText(), photo, total:p.suggested, mtype:kind, stage:'بانتظار القياس', ms:'waiting', sentBy:sess().u||'', sentAt:new Date().toISOString(), seen:false, msBy:'', msAt:'', ack:false, updatedAt:new Date().toISOString()};
+    const base={cust:c.name, code, phone:c.phone, notes:c.notes, occ:c.occ, due:c.date, summary:summaryText(), photo, total:p.suggested, mtype:kind, stage:'بانتظار القياس', ms:'waiting', meas:null, sentBy:sess().u||'', sentAt:new Date().toISOString(), seen:false, msBy:'', msAt:'', ack:false, updatedAt:new Date().toISOString()};
     if(o){ Object.assign(o,base); }
     else { list.unshift(Object.assign({id:Date.now(), fabric:'', paid:0, size:null, checked:{done:false,date:''}, fitting:{done:false,date:''}, alter:{done:false,fault:'shop',inv:''}}, base)); }
     saveOrders(list);
@@ -40,7 +40,7 @@ async function startOrder(kind,btn){
       sig=''; refresh(true);
     }else{
       toast('الموديل '+code+' جاهز — أدخل المقاسات بنفسك');
-      openId=(o||list[0]).id; sig=''; refresh(true); dr.classList.add('open');
+      openId=(o||list[0]).id; dr.classList.add('open'); sig=''; refresh(true);
       setTimeout(()=>{ const card=document.querySelector('#measList .msCard'); if(card) card.scrollIntoView({behavior:'smooth'}); },350);
     }
   }catch(e){ toast('تعذر الإرسال'); }
