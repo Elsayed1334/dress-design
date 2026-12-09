@@ -1081,15 +1081,16 @@ initAuth();
   function measRows(c){ return measLines(c).map(x=>[x[0],x[1]+' سم']); }
   async function buildSheet(){
     const c=custInfo(), p=priceInfo(); const comp=await window.cmComposite();
-    const g=k=>{const s=SECTIONS.find(x=>x.key===k);const o=s.opts.find(x=>x.v===st[k]);return o?o.t:'';};
+    const g=k=>{const s=SECTIONS.find(x=>x.key===k);const o=s.opts.find(x=>x.v===st[k]);return o?o.t:(st[k]||'—');};
     const modeName={evening:'سهرة',kids:'أطفال',hijabi:'محجبات',abaya:'عباية'}[st.mode]||'سهرة';
     const ex=selExtras().map(e=>e.t).join('، ')||'بدون';
     const secs=[];
-    secs.push(['الزبونة',[['الاسم',c.name],['المناسبة',c.occ],['تاريخ التسليم',c.date]].filter(r=>r[1])]);
-    secs.push(['الفريق',[['المصمم',c.designer],['الخياط',c.tailor],['المرسل',c.sender]].filter(r=>r[1])]);
-    secs.push(['المقاسات',measRows(c)]);
+    const dash=v=>(v===undefined||v===null||String(v).trim()==='')?'—':v;
+    secs.push(['الزبونة',[['الاسم',dash(c.name)],['المناسبة',dash(c.occ)],['تاريخ التسليم',dash(c.date)]]]);
+    secs.push(['الفريق',[['المصمم',dash(c.designer)],['الخياط',dash(c.tailor)],['المرسل',dash(c.sender)]]]);
+    secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—'])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]]]]);
-    if(p.entered) secs.push(['التكلفة',[['الإجمالي',fmt(p.cost)+' '+p.cur],['السعر المقترح',fmt(p.suggested)+' '+p.cur]]]);
+    secs.push(['المبلغ',[['الإجمالي (التكلفة)',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب (السعر المقترح)',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
     const W=1240, colR=1200, colL=700, imgW=620, imgH=1240, top=190, F=26, LH=40;
     const cv=document.createElement('canvas'); cv.width=W; cv.height=1754; let x=cv.getContext('2d');
     function wrap(t,maxW){ const words=String(t).split(/\s+/),lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w; if(x.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;} if(l)lines.push(l); return lines; }
