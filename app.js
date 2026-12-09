@@ -1107,21 +1107,25 @@ initAuth();
     function layout(draw){
       let y=top; x.direction='rtl'; x.textAlign='right';
       for(const [h,rows] of secs){ if(!rows.length) continue;
-        if(draw){ x.fillStyle='#6d28d9'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText(h,colR,y+30); x.fillStyle='#8b5cf6'; x.fillRect(colL,y+42,colR-colL,3); }
+        if(draw){ x.fillStyle='#000'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText(h,colR,y+30); x.fillStyle='#000'; x.fillRect(colL,y+42,colR-colL,3); }
         y+=62;
         for(const [k,v] of rows){ x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(v,colR-colL-190); const hh=Math.max(1,ls.length)*LH;
-          if(draw){ x.fillStyle='#555'; x.font='bold '+F+'px Tahoma,Arial,sans-serif'; x.fillText(k,colR,y+28); x.fillStyle='#111'; x.font=F+'px Tahoma,Arial,sans-serif'; ls.forEach((l,i)=>x.fillText(l,colR-190,y+28+i*LH)); }
+          if(draw){ x.fillStyle='#222'; x.font='bold '+F+'px Tahoma,Arial,sans-serif'; x.fillText(k,colR,y+28); x.fillStyle='#111'; x.font=F+'px Tahoma,Arial,sans-serif'; ls.forEach((l,i)=>x.fillText(l,colR-190,y+28+i*LH)); }
           y+=hh; }
         y+=18; }
-      if(c.notes){ if(draw){ x.fillStyle='#6d28d9'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText('ملاحظات',colR,y+30); x.fillStyle='#8b5cf6'; x.fillRect(colL,y+42,colR-colL,3); } y+=62; x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(c.notes,colR-colL); if(draw){ x.fillStyle='#111'; ls.forEach((l,i)=>x.fillText(l,colR,y+28+i*LH)); } y+=ls.length*LH+10; }
+      if(c.notes){ if(draw){ x.fillStyle='#000'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText('ملاحظات',colR,y+30); x.fillStyle='#000'; x.fillRect(colL,y+42,colR-colL,3); } y+=62; x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(c.notes,colR-colL); if(draw){ x.fillStyle='#111'; ls.forEach((l,i)=>x.fillText(l,colR,y+28+i*LH)); } y+=ls.length*LH+10; }
       return y; }
-    const need=layout(false); const H=Math.max(1754,need+80,top+imgH+90); cv.height=H; x=cv.getContext('2d');
+    const need=layout(false); const sigY=Math.max(need,top+imgH)+50; const H=Math.max(1754,sigY+230); cv.height=H; x=cv.getContext('2d');
     x.fillStyle='#fff'; x.fillRect(0,0,W,H);
-    x.fillStyle='#4c1d95'; x.fillRect(0,0,W,130); x.direction='rtl'; x.textAlign='right'; x.fillStyle='#fff'; x.font='bold 44px Tahoma,Arial,sans-serif';
+    x.fillStyle='#fff'; x.fillRect(0,0,W,130); x.fillStyle='#000'; x.fillRect(0,126,W,4); x.direction='rtl'; x.textAlign='right'; x.fillStyle='#000'; x.font='bold 44px Tahoma,Arial,sans-serif';
     x.fillText('ورقة تصميم فستان'+(shopName()?(' | '+shopName()):''),colR,70);
-    x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#e9d5ff'; x.fillText(new Date().toLocaleDateString('ar-EG')+(st._code?(' | كود: '+st._code):''),colR,108);
-    x.fillStyle='#f3eefc'; x.fillRect(40,top,imgW,imgH); x.drawImage(comp,40,top,imgW,imgH); x.strokeStyle='#c4b5fd'; x.lineWidth=2; x.strokeRect(40,top,imgW,imgH);
+    x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#333'; x.fillText(new Date().toLocaleDateString('ar-EG')+(st._code?(' | كود: '+st._code):''),colR,108);
+    x.fillStyle='#f4f4f4'; x.fillRect(40,top,imgW,imgH); x.drawImage(comp,40,top,imgW,imgH); x.strokeStyle='#000'; x.lineWidth=3; x.strokeRect(40,top,imgW,imgH);
     layout(true);
+    // خانات التوقيع (بخط اليد بعد الطباعة)
+    x.strokeStyle='#000'; x.lineWidth=2; x.fillStyle='#000'; x.textAlign='center'; x.direction='rtl';
+    const blocks=[['توقيع المصمم',c.designer,880],['توقيع الزبونة',c.name,300]];
+    for(const [lb,nm,cx] of blocks){ x.beginPath(); x.moveTo(cx-260,sigY+90); x.lineTo(cx+260,sigY+90); x.stroke(); x.font='bold 28px Tahoma,Arial,sans-serif'; x.fillText(lb,cx,sigY+130); x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#333'; x.fillText(nm||'الاسم: ..........................',cx,sigY+165); x.fillStyle='#000'; x.font='22px Tahoma,Arial,sans-serif'; x.fillText('التاريخ: ____ / ____ / ________',cx,sigY+200); }
     return cv;
   }
   function jpegToPdf(cv){
