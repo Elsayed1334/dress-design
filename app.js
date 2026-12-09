@@ -899,7 +899,7 @@ $('saveCustBtn').onclick = ()=>{
 };
 $('saveBtn').onclick = saveDesign;
 $('pngBtn').onclick = ()=>exportDressPng().catch(()=>toast('تعذر التصدير'));
-$('cardBtn').onclick = ()=>exportCard().catch(()=>toast('تعذر التصدير'));
+// removed: cardBtn
 $('shareBtn').onclick = ()=>shareDesign().catch(()=>toast('تعذرت المشاركة'));
 
 renderPresets();
@@ -1074,7 +1074,7 @@ initAuth();
     const url=location.origin+location.pathname+'#d='+encodeObj(designPayload());
     return `👗 طلب فستان${shopName()?(' - '+shopName()):''}\n${c.name?('الاسم: '+c.name+'\n'):''}${c.designer?('المصمم: '+c.designer+'\n'):''}${c.tailor?('الخياط: '+c.tailor+'\n'):''}${c.sender?('المرسل: '+c.sender+'\n'):''}${c.occ?('المناسبة: '+c.occ+'\n'):''}${c.date?('التسليم: '+c.date+'\n'):''}${summaryText()}\n${m?('المقاسات: '+m+'\n'):''}${p.entered?('السعر المقترح: '+fmt(p.suggested)+' '+p.cur+'\n'):''}${c.notes?('ملاحظات: '+c.notes+'\n'):''}افتح التصميم: ${url}`;
   }
-  $('waBtn').onclick=()=>{
+  window.__waOrder=()=>{
     const n=($('shopWa').value||'').replace(/\D/g,'');
     window.open('https://wa.me/'+n+'?text='+encodeURIComponent(orderText()),'_blank');
   };
@@ -1090,7 +1090,7 @@ initAuth();
     secs.push(['الفريق',[['المصمم',dash(c.designer)],['الخياط',dash(c.tailor)],['المرسل',dash(c.sender)]]]);
     secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—'])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]]]]);
-    secs.push(['المبلغ',[['الإجمالي (التكلفة)',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب (السعر المقترح)',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
+    secs.push(['المبلغ',[['التكلفة',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
     const W=1240, colR=1200, colL=700, imgW=620, imgH=1240, top=190, F=26, LH=40;
     const cv=document.createElement('canvas'); cv.width=W; cv.height=1754; let x=cv.getContext('2d');
     function wrap(t,maxW){ const words=String(t).split(/\s+/),lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w; if(x.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;} if(l)lines.push(l); return lines; }
