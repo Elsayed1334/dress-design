@@ -678,7 +678,6 @@ function renderSaved(){
     const lb = document.createElement('button'); lb.textContent='✏️ فتح وتعديل'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; editId=it.id; syncEditBar(); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم للتعديل. غيّري أي جزء ثم احفظي التعديلات'); };
     const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ setSaved(getSaved().filter(x=>x.id!==it.id)); renderSaved(); };
     bs.appendChild(sb2); bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
-    if(window.custExtra) window.custExtra(cu,d,ds);
     el.appendChild(d);
   });
 }
@@ -723,6 +722,7 @@ function renderCustomers(){
     const db = document.createElement('button'); db.textContent='حذف';
     db.onclick=()=>{ saveCustomers(getCustomers().filter(x=>x.id!==cu.id)); renderCustomers(); };
     bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
+    if(window.custExtra) window.custExtra(cu,d,ds);
     el.appendChild(d);
   });
 }
