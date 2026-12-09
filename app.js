@@ -442,7 +442,7 @@ function setPrice(p){
 function renderPrice(){
   const p = priceInfo();
   $('priceOut').innerHTML = p.entered
-    ? `${p.fabric?('قماش: <b>'+fmt(p.fabric)+'</b> + '):''}${p.work?('إضافات محددة ('+selExtras().length+'): <b>'+fmt(p.work)+'</b> + '):''}الشغل والإضافات: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
+    ? `${p.fabric?('قماش: <b>'+fmt(p.fabric)+'</b> + '):''}${p.work?('إضافات محددة ('+selExtras().length+'): <b>'+fmt(p.work)+'</b> + '):''}الإجمالي: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
     : 'أدخل أجرة الشغل والإضافات ليظهر السعر المقترح';
 }
 ['pLabor','pExtras','pMargin','pCur','pFabPrice','pMeters','pExtraUnit'].forEach(id=>$(id).oninput = renderPrice);
