@@ -113,3 +113,19 @@ main{max-width:560px;margin:0 auto;padding:12px}
 #cmOv img{width:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .cmL{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0;color:#eee}
 .cmL input{flex:1}
+#refView{display:none;justify-content:center}
+#refView img{height:52vh;max-height:480px;max-width:100%;object-fit:contain;border-radius:12px;cursor:zoom-in;background:#fff}
+#previewCard.refon #dressView,#previewCard.refon #cmOv{display:none}
+#previewCard.refon #refView{display:flex}
+#refBar{display:none;align-items:center;justify-content:center;gap:10px;margin-top:8px;color:#d9c8f5;font-size:13px}
+.pphoto img{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;background:#000000e6;display:none;align-items:center;justify-content:center;z-index:300;padding:14px}
+#lightbox.open{display:flex}
+#lbBox{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:96vw}
+#lbImg{max-height:78vh;max-width:96vw;object-fit:contain;border-radius:12px;background:#fff}
+#lbCap{color:#fff;font-weight:700}
+#lbBtns{display:flex;gap:10px}
+#ordFilters{margin:10px 0}
+.custDesigns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cdBtn{display:flex;align-items:center;gap:6px;background:#ffffff14;border:1px solid #ffffff2e;color:#fff;border-radius:10px;padding:3px 8px;font-size:12px;cursor:pointer}
+.cdBtn img{height:34px;border-radius:4px}

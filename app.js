@@ -223,7 +223,7 @@ function renderPresets(){
       const dot = e.target.closest('.cdot');
       const col = dot ? dot.dataset.c : sc.colors[0];
       const cname = COLOR_NAMES[col]||'';
-      applyPreset({t: sc.t + (dot&&cname ? ' — '+cname : ''), st: Object.assign({mode:sc.mode, waist:'natural', color:col}, sc.cfg)});
+      applyPreset({t: sc.t + (dot&&cname ? ' — '+cname : ''), st: Object.assign({mode:sc.mode, waist:'natural', color:col, _ref:sc.id, _refOn:true}, sc.cfg)});
     };
     row.appendChild(d);
   }
@@ -678,6 +678,7 @@ function renderSaved(){
     const lb = document.createElement('button'); lb.textContent='✏️ فتح وتعديل'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; editId=it.id; syncEditBar(); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم للتعديل. غيّري أي جزء ثم احفظي التعديلات'); };
     const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ setSaved(getSaved().filter(x=>x.id!==it.id)); renderSaved(); };
     bs.appendChild(sb2); bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
+    if(window.custExtra) window.custExtra(cu,d,ds);
     el.appendChild(d);
   });
 }
@@ -846,7 +847,7 @@ $('saveOrderBtn').onclick = ()=>{
   toast('تم حفظ الطلب ✅');
 };
 function renderOrders(){
-  const list = getOrders();
+  const list = getOrders().filter(o=>!window.ordMatch||window.ordMatch(o));
   const el = $('ordersList');
   el.innerHTML = list.length ? '' : '<p style="color:#b9a8d8;text-align:center;margin-top:30px">لا توجد طلبات بعد — اضغط "＋ طلب جديد"</p>';
   list.forEach(o=>{
@@ -890,7 +891,7 @@ function renderOrders(){
     const db = document.createElement('button');
     db.textContent = 'حذف';
     db.onclick = ()=>{ saveOrders(getOrders().filter(x=>x.id!==o.id)); renderOrders(); };
-    bs.appendChild(eb); bs.appendChild(db); d.appendChild(bs);
+    bs.appendChild(eb); bs.appendChild(db); if(window.ordExtra) window.ordExtra(o,bs); d.appendChild(bs);
     el.appendChild(d);
   });
 }
