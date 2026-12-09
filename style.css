@@ -141,3 +141,21 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .addModel b{font-size:14px}
 .pstyle{position:relative}
 .mdel{position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.measMore{margin:8px 0;border:1px dashed #7c5cff;border-radius:12px;padding:8px 10px}
+.measMore summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+.measMore label,.measForm label{display:block}
+#measDrawer{position:fixed;inset:0;background:#160d26;z-index:150;padding:16px;display:none;overflow-y:auto}
+#measDrawer.open{display:block}
+#measDrawer input{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#241640;color:#fff;font-size:15px}
+.measForm h4{margin:14px 0 6px;color:#e9d5ff}
+.measForm small{display:block;color:#a99bc8;font-size:11.5px;margin-bottom:3px}
+.msH{margin:16px 0 8px;font-size:16px}
+.msE{color:#b9a8d8;text-align:center;padding:10px}
+.msTop{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start}
+.msTop img{width:110px;border-radius:10px;background:#fff;cursor:zoom-in;flex:none}
+.msInf{flex:1;font-size:13.5px;line-height:1.6}
+#pipeNote{position:fixed;left:12px;right:12px;bottom:14px;z-index:400;background:#2b1a4d;border:1px solid #7c5cff;border-radius:14px;padding:12px;display:none}
+#pipeNote.open{display:block}
+#pipeNote .pb,#msBanner .pb{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#msBanner{display:none;margin:0 0 12px}
+#msBanner .msItem{background:#063a44;border:1px solid #22b8cf;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}

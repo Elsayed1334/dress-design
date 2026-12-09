@@ -8,12 +8,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <header id="topbar">
   <h1>👑 تاج الأناقة</h1>
   <div class="hbtns">
+    <button id="measBtn" class="hbtn" style="display:none">📏 القياس</button>
     <button id="ordersBtn" class="hbtn">📋 الطلبات</button>
     <button id="custBtn" class="hbtn">👥 الزبائن</button>
     <button id="savedBtn" class="hbtn">📁 تصاميمي</button>
@@ -124,7 +125,9 @@
   <section class="csec">
     <h2>🏪 اسم المحل <small style="font-weight:normal;color:#b9a8d8">(يظهر على بطاقة التصميم)</small></h2>
     <div class="form"><label>اسم المحل أو الأتيليه<input id="shopName" placeholder="مثال: أتيليه الأناقة"></label>
-    <label>رقم واتساب المحل (لزر الطلب)<input id="shopWa" type="tel" inputmode="tel" placeholder="مثال: 9665XXXXXXXX بدون + أو 00"></label></div>
+    <label>رقم واتساب المحل (لزر الطلب)<input id="shopWa" type="tel" inputmode="tel" placeholder="مثال: 9665XXXXXXXX بدون + أو 00"></label>
+    <label>واتساب المصمم (إشعار تم أخذ المقاسات)<input id="waDesigner" type="tel" inputmode="tel" placeholder="05XXXXXXXX"></label>
+    <label>واتساب فنية القياس<input id="waTech" type="tel" inputmode="tel" placeholder="05XXXXXXXX"></label></div>
   </section>
 
   <section class="csec">
@@ -148,9 +151,11 @@
         <label>طول الذراع (سم)<input id="mArm" type="number" inputmode="numeric" placeholder="58"></label>
         <label>محيط الرقبة (سم)<input id="mNeck" type="number" inputmode="numeric" placeholder="36"></label>
       </div>
+      <details class="measMore"><summary>📏 مقاسات إضافية (كل اختياري)</summary><div class="grid2" id="measExtra"></div></details>
       <label>فنية القياس<input id="mTech" placeholder="اسم فنية القياس"></label>
       <label>وصف الطلب والملاحظات<textarea id="custNotes" rows="3" placeholder="مثال: الفستان للخطوبة، عايزة شك خفيف على الصدر والذيل متوسط..."></textarea></label>
       <button id="saveCustBtn" class="abtn" style="width:100%">💾 حفظ بيانات الزبونة في السجل</button>
+      <button id="sendMeasBtn" class="btn save" style="width:100%;margin-top:8px">📨 إرسال الموديل للمقاس</button>
     </div>
   </section>
 
@@ -253,6 +258,8 @@
       <label>تاريخ الاستلام المتوقع<input id="oDue" type="date"></label>
       <label>مرحلة الشغل
         <select id="oStage">
+          <option>بانتظار القياس</option>
+          <option>تم أخذ المقاسات</option>
           <option>استلام القماش</option>
           <option>قص</option>
           <option>خياطة</option>
@@ -326,9 +333,10 @@
 <div id="toast"></div>
 
 <script src="parts.js?v=14"></script>
-<script src="qrcode.js?v=40"></script>
-<script src="app.js?v=40"></script>
-<script src="features.js?v=40"></script>
-<script src="i18n.js?v=40"></script>
+<script src="qrcode.js?v=41"></script>
+<script src="app.js?v=41"></script>
+<script src="features.js?v=41"></script>
+<script src="pipeline.js?v=41"></script>
+<script src="i18n.js?v=41"></script>
 </body>
 </html>

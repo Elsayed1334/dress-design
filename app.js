@@ -432,7 +432,18 @@ $('shopName').oninput = e=>localStorage.setItem(SHOP_KEY, e.target.value.trim())
 function shopName(){ return $('shopName').value.trim(); }
 
 /* ---------- بيانات الزبونة ---------- */
-function custInfo(){
+const MEAS_GROUPS = [
+ ['الأساسية',[['bust','الصدر','أعرض نقطة في الصدر'],['underbust','تحت الصدر','الشريط تحت الصدر مباشرة'],['waist','الخصر','أنحف نقطة'],['highHip','الورك العلوي','حوالي 10 سم تحت الخصر'],['hips','الأرداف','أعرض نقطة في الأرداف']]],
+ ['الجزء العلوي',[['shoulder','الكتف','من الرقبة لطرف الكتف'],['backW','عرض الظهر','بين الإبطين من ورا'],['chestW','عرض الصدر','بين الإبطين من قدام'],['neck','محيط الرقبة','حول أصل الرقبة'],['bpt','ارتفاع الصدر','من أعلى الكتف لنقطة الصدر'],['bustDist','المسافة بين الصدرين','بين نقطتي الصدر'],['armhole','محيط الإبط','حول فتحة الذراع']]],
+ ['الذراع',[['arm','طول الذراع','من الكتف للرسغ'],['bicep','الذراع العلوي','أعرض نقطة في العضد'],['elbow','الكوع','حول الكوع'],['wrist','الرسغ','حول الرسغ']]],
+ ['الأطوال',[['backLen','طول الظهر','من عظمة الرقبة للخصر'],['frontLen','طول الأمام','من أعلى الكتف للخصر'],['waistHip','الخصر للأرداف','من الخصر لأعرض الأرداف'],['len','طول الفستان','من الكتف للطول المطلوب'],['waistFloor','الخصر للأرض','بالكعب اللي هتلبسه'],['skirtLen','طول التنورة','من الخصر لآخر التنورة']]],
+ ['الجزء السفلي والعام',[['thigh','الفخذ','أعرض نقطة'],['knee','الركبة','حول الركبة'],['ankle','الكاحل','حول الكاحل'],['height','طول الزبونة','بدون كعب'],['heel','ارتفاع الكعب','الكعب اللي هتلبسه']]]
+];
+const MEAS_ALL = MEAS_GROUPS.reduce((a,g)=>a.concat(g[1]),[]);
+const MEAS_BASE = ['bust','waist','hips','len','shoulder','arm','neck'];
+const MEAS_X = MEAS_ALL.filter(m=>!MEAS_BASE.includes(m[0]));
+(function(){ const h=$('measExtra'); if(!h) return; MEAS_X.forEach(m=>{ const l=document.createElement('label'); l.innerHTML='<span></span><input type="number" inputmode="decimal" step="any">'; l.firstChild.textContent=m[1]+' (سم)'; const i=l.querySelector('input'); i.id='m_'+m[0]; i.placeholder=m[2]; h.appendChild(l); }); })();
+function custInfo0(){
   return {
     name: $('custName').value.trim(), occ: $('custOcc').value.trim(), date: $('custDate').value,
     bust: $('mBust').value, waist: $('mWaist').value, hips: $('mHips').value, len: $('mLen').value,
@@ -441,10 +452,11 @@ function custInfo(){
     phone: $('custPhone').value.trim(), designer: $('custDesigner').value.trim(), tailor: $('custTailor').value.trim(), sender: $('custSender').value.trim(), tech: $('mTech').value.trim()
   };
 }
+function custInfo(){ const o=custInfo0(); MEAS_X.forEach(m=>{ const e=$('m_'+m[0]); o[m[0]]=e?e.value:''; }); return o; }
 function setCust(c){
   $('custName').value=c.name||''; $('custOcc').value=c.occ||''; $('custDate').value=c.date||'';
   $('mBust').value=c.bust||''; $('mWaist').value=c.waist||''; $('mHips').value=c.hips||'';
-  $('mLen').value=c.len||''; $('mShoulder').value=c.shoulder||''; $('mArm').value=c.arm||''; $('mNeck').value=c.neck||'';
+  $('mLen').value=c.len||''; $('mShoulder').value=c.shoulder||''; $('mArm').value=c.arm||''; $('mNeck').value=c.neck||''; MEAS_X.forEach(m=>{ const e=$('m_'+m[0]); if(e) e.value=c[m[0]]||''; });
   $('custNotes').value=c.notes||'';
   $('custPhone').value=c.phone||''; $('custDesigner').value=c.designer||''; $('custTailor').value=c.tailor||''; $('custSender').value=c.sender||''; $('mTech').value=c.tech||'';
 }
@@ -650,6 +662,7 @@ function upsertCustomer(c){
   cu.bust=c.bust||cu.bust||''; cu.waist=c.waist||cu.waist||'';
   cu.hips=c.hips||cu.hips||''; cu.len=c.len||cu.len||'';
   cu.shoulder=c.shoulder||cu.shoulder||''; cu.arm=c.arm||cu.arm||''; cu.neck=c.neck||cu.neck||'';
+  MEAS_X.forEach(m=>{ cu[m[0]]=c[m[0]]||cu[m[0]]||''; });
   if(c.notes) cu.notes = c.notes;
   saveCustomers(list);
   return cu.id;
@@ -760,7 +773,7 @@ const ORD_KEY = 'dress-orders';
 function getOrders(){ try{ return JSON.parse(localStorage.getItem(ORD_KEY))||[]; }catch(e){ return []; } }
 function saveOrders(l){ localStorage.setItem(ORD_KEY, JSON.stringify(l)); }
 let editingOrderId = null;
-const STAGE_COLORS = {'استلام القماش':'#64748b','قص':'#b45309','خياطة':'#1e3a8a','تطريز / شك':'#7b1e3b','تجهيز نهائي':'#0f766e','جاهز للتسليم':'#15803d','تم التسليم':'#475569'};
+const STAGE_COLORS = {'بانتظار القياس':'#c2410c','تم أخذ المقاسات':'#0e7490','استلام القماش':'#64748b','قص':'#b45309','خياطة':'#1e3a8a','تطريز / شك':'#7b1e3b','تجهيز نهائي':'#0f766e','جاهز للتسليم':'#15803d','تم التسليم':'#475569'};
 
 $('ordersBtn').onclick = ()=>{ fillOrderDatalists(); renderOrders(); $('ordersDrawer').classList.add('open'); };
 $('ordersClose').onclick = ()=>$('ordersDrawer').classList.remove('open');
@@ -1108,7 +1121,7 @@ initAuth();
   const _waNorm=v=>{let d=String(v||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); else if(d.startsWith('0')) d='966'+d.slice(1); return d;};
   $('shopWa').value=localStorage.getItem('dress_shop_wa')||'966598646606'; $('shopWa').oninput=e=>localStorage.setItem('dress_shop_wa',_waNorm(e.target.value)); $('shopWa').onchange=e=>{ e.target.value=_waNorm(e.target.value); localStorage.setItem('dress_shop_wa',e.target.value); };
   const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  function measLines(c){ return [['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].filter(x=>x[1]); }
+  function measLines(c){ return MEAS_ALL.map(m=>[m[1],c[m[0]]]).filter(x=>x[1]); }
   function orderText(){
     const c=custInfo(), p=priceInfo(); const m=measLines(c).map(x=>x[0]+': '+x[1]+' سم').join(' | ');
     const url=location.origin+location.pathname+'#d='+encodeObj(designPayload());
@@ -1132,7 +1145,7 @@ initAuth();
     const dash=v=>(v===undefined||v===null||String(v).trim()==='')?'—':v;
     secs.push(['الموديل والزبونة',[['الاسم',dash(c.name)],['رقم الجوال',dash(c.phone)],['كود الموديل',st._code],['المناسبة',dash(c.occ)],['تاريخ التسليم',dash(c.date)]]]);
     secs.push(['الفريق',[['المصمم',dash(c.designer)],['الخياط',dash(c.tailor)],['المرسل',dash(c.sender)]]]);
-    secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—']).concat([['فنية القياس',c.tech||'—']])]);
+    secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—']).concat(MEAS_X.filter(m=>c[m[0]]).map(m=>[m[1],c[m[0]]+' سم'])).concat([['فنية القياس',c.tech||'—']])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]],['لون القماش',colTxt]]]);
     secs.push(['المبلغ',[['التكلفة',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
     if(window.I18N&&I18N.lang==='en'){ for(let i=0;i<secs.length;i++){ secs[i]=[I18N.tr(secs[i][0]),secs[i][1].map(r=>[I18N.tr(r[0]),I18N.tr(String(r[1]))])]; } }

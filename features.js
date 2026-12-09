@@ -27,6 +27,7 @@ const lb=document.createElement('div'); lb.id='lightbox'; lb.innerHTML='<div id=
 document.body.appendChild(lb);
 let lbCard=null;
 function openLb(src,cap,cardEl){ lbCard=cardEl||null; $('lbImg').src=src; $('lbCap').textContent=cap||''; $('lbPick').style.display=cardEl?'':'none'; lb.classList.add('open'); }
+window.openLb=openLb;
 function closeLb(){ lb.classList.remove('open'); }
 $('lbX').onclick=closeLb; lb.addEventListener('click',e=>{ if(e.target===lb) closeLb(); });
 $('lbPick').onclick=()=>{ const c=lbCard; closeLb(); if(c) c.click(); };
@@ -72,7 +73,7 @@ const $=id=>document.getElementById(id);
 const b=document.createElement('button'); b.type='button'; b.className='abtn'; b.style.cssText='width:100%;margin-bottom:10px'; b.textContent='📲 ابعتي المقاسات للمحل (واتساب)';
 const lab=$('mTech').closest('label'); lab.parentNode.insertBefore(b,lab.nextSibling);
 b.onclick=()=>{ const c=custInfo(); const code=st._code||'';
-  const L=[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].filter(r=>r[1]).map(r=>r[0]+': '+r[1]+' سم');
+  const L=MEAS_ALL.map(m=>[m[1],c[m[0]]]).filter(r=>r[1]).map(r=>r[0]+': '+r[1]+' سم');
   if(!L.length){ toast('اكتبي المقاسات الأول'); return; }
   const t='📏 مقاسات'+(code?(' الموديل '+code):'')+(c.name?('\nالزبونة: '+c.name):'')+'\n'+L.join('\n')+(c.tech?('\nفنية القياس: '+c.tech):'');
   const n=($('shopWa').value||'').replace(/\D/g,''); window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank'); };
