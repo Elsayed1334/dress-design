@@ -51,9 +51,13 @@ window.ordExtra=function(o,bs){
     const t='أهلاً '+(o.cust||'')+' 🌸\nفستانك'+(o.code?(' (كود '+o.code+')'):'')+' جاهز للاستلام ✅'+(rem>0?('\nالمتبقي: '+fmt(rem)+' ريال'):'')+'\nنسعد بزيارتك'+(sh?(' — '+sh):'');
     window.open('https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent(t),'_blank'); };
   bs.appendChild(b);
+  const sv=o.code?getSaved().find(x=>x.code===o.code):null;
+  const ob=document.createElement('button'); ob.textContent='🧷 فتح التصميم'; ob.title='فتح التصميم بكود الموديل لإدخال المقاسات';
+  ob.onclick=()=>{ if(!sv){ toast('مفيش تصميم محفوظ بالكود ده على الجهاز ده. افتحي لينك التصميم'); return; } window.openSaved(sv); };
+  bs.appendChild(ob);
 };
 /* ---- سجل الزبونة: تصاميمها بضغطة ---- */
-window.openSaved=function(it){ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; editId=it.id; syncEditBar(); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode)); buildControls(); render(); $('custDrawer').classList.remove('open'); window.scrollTo({top:0,behavior:'smooth'}); toast('تم فتح التصميم '+(it.code||'')); };
+window.openSaved=function(it){ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; editId=it.id; syncEditBar(); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on',x.dataset.mode===st.mode)); buildControls(); render(); $('custDrawer').classList.remove('open'); $('ordersDrawer').classList.remove('open'); window.scrollTo({top:0,behavior:'smooth'}); toast('تم فتح التصميم '+(it.code||'')); };
 window.custExtra=function(cu,d,ds){
   const ords=getOrders().filter(o=>(o.cust||'').trim()===(cu.name||'').trim());
   const w=document.createElement('div'); w.className='custDesigns';
@@ -109,4 +113,16 @@ if(location.hash.startsWith('#b=')){ try{
   $('bkSend').onclick=()=>{ const n=$('bkName').value.trim(),d=$('bkDate').value,t=$('bkTime').value; if(!n||!d||!t){ toast('اكتبي الاسم والتاريخ والساعة'); return; }
     const p=$('bkPhone').value.trim(); window.open('https://wa.me/'+o.wa+'?text='+encodeURIComponent('طلب حجز موعد قياس 📅\nالاسم: '+n+(p?('\nالجوال: '+p):'')+'\nالتاريخ: '+d+'\nالساعة: '+t),'_blank'); };
 }catch(e){} }
+})();
+
+/* ---- إرسال المقاسات للمحل ---- */
+(function(){
+const $=id=>document.getElementById(id);
+const b=document.createElement('button'); b.type='button'; b.className='abtn'; b.style.cssText='width:100%;margin-bottom:10px'; b.textContent='📲 ابعتي المقاسات للمحل (واتساب)';
+const lab=$('mTech').closest('label'); lab.parentNode.insertBefore(b,lab.nextSibling);
+b.onclick=()=>{ const c=custInfo(); const code=st._code||'';
+  const L=[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].filter(r=>r[1]).map(r=>r[0]+': '+r[1]+' سم');
+  if(!L.length){ toast('اكتبي المقاسات الأول'); return; }
+  const t='📏 مقاسات'+(code?(' الموديل '+code):'')+(c.name?('\nالزبونة: '+c.name):'')+'\n'+L.join('\n')+(c.tech?('\nفنية القياس: '+c.tech):'');
+  const n=($('shopWa').value||'').replace(/\D/g,''); window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank'); };
 })();

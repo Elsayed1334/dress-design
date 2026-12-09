@@ -45,6 +45,7 @@ var EX={
 'عربي':'عربي','English':'English'
 };
 var PH=[
+['🧷 فتح التصميم','🧷 Open design'],['📲 ابعتي المقاسات للمحل (واتساب)','📲 Send measurements to the shop (WhatsApp)'],
 ['مواعيد القياس','Fitting appointments'],['حجز موعد قياس','Book a measurement appointment'],['حجز موعد','Book appointment'],['لا توجد مواعيد بعد','No appointments yet'],['تأكيد','Confirm'],['التاريخ','Date'],['الساعة','Time'],['رقم الجوال','Phone'],['اسم الزبونة','Customer name'],['ملاحظة','Note'],['🔗 لينك الحجز للزبونة (بتختار الوقت وتبعتهولك واتساب)','🔗 Booking link for the customer (she picks a time and sends it via WhatsApp)'],['قيد التنفيذ','In progress'],['جاهز','Ready'],['اتسلّم','Delivered'],['اختيار الموديل','Choose model'],['تبديل','Swap'],['بتشوفي: صورة الموديل المختار','Showing: chosen model photo'],['بتشوفي: المنيكان','Showing: mannequin'],
 ['امسحي الكود لفتح التصميم','Scan to open the design'],
 ['فنية القياس','Measurement technician'],['توقيع فنية القياس','Measurement technician signature'],['اسم فنية القياس','Measurement technician name'],
