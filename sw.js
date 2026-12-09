@@ -1,4 +1,4 @@
-const CACHE='dress-v49';
+const CACHE='dress-v50';
 const ASSETS=['./','index.html','style.css?v=44','qrcode.js?v=44','app.js?v=44','features.js?v=44','pipeline.js?v=44','cloud.js?v=44','i18n.js?v=44','parts.js?v=44','models/base-model.jpg','models/base-model-hijab.jpg','manifest.json','img/icon-192.png','img/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

@@ -39,39 +39,11 @@ function cloudGate(){
     if(p.length<6) return lgError('كلمة السر لازم 6 حروف على الأقل');
     lgError(''); btn.disabled=true;
     try{
-      const mgr=await managerExists(true);
-      if(lgRole==='manager' && !mgr){
-        const cred=await auth.createUserWithEmailAndPassword(emailOf(u),p);
-        const uid=cred.user.uid; const b=db.batch();
-        b.set(db.collection('users').doc(uid),{u,role:'manager',createdAt:new Date().toISOString()});
-        b.set(db.collection('meta').doc('init'),{at:new Date().toISOString(),by:u});
-        await b.commit(); mgrCache={at:Date.now(),val:true};
-        AUTH.setSession({u,role:'manager',uid,cloud:true}); applyRole(); startSync();
-        toast('تم إنشاء حساب المدير ✅');
-        return;
-      }
       let cred;
       try{
         cred=await auth.signInWithEmailAndPassword(emailOf(u),p);
       }catch(e){
         const code=String(e&&(e.code||e.message)||'');
-        if(/user-not-found|invalid-credential|INVALID_LOGIN/i.test(code)){
-          const local=AUTH.users().find(x=>x.u===u&&x.p===p&&x.role===lgRole);
-          if(local){
-            try{
-              const j=await restSignUp(emailOf(u),p);
-              cred=await auth.signInWithEmailAndPassword(emailOf(u),p);
-              await db.collection('users').doc(j.localId).set({u,role:local.role,createdAt:new Date().toISOString(),migrated:true});
-              if(local.role==='manager') mgrCache={at:Date.now(),val:true};
-              AUTH.setSession({u,role:local.role,uid:j.localId,cloud:true}); applyRole(); startSync();
-              toast('تم نقل حسابك للسيرفر ✅');
-              return;
-            }catch(e2){
-              if(/EMAIL_EXISTS|email-already/i.test(String(e2&&(e2.code||e2.message)||''))){ lgError('بيانات الدخول غلط أو الدور مش مطابق'); return; }
-              throw e2;
-            }
-          }
-        }
         throw e;
       }
       const uid=cred.user.uid;
@@ -83,17 +55,12 @@ function cloudGate(){
     }catch(e){ lgError(fbErr(e)); }
     finally{ btn.disabled=false; }
   };
-  /* تحديث نص زر أول مدير حسب السيرفر */
+  /* التسجيل الذاتي مقفول: المدير بيضيف الحسابات من لوحة الموظفين بس */
   const oldSet=window.setLgRole;
   window.setLgRole=function(r){
     oldSet(r);
-    if(!window.FB.ready) return;
-    managerExists(true).then(exists=>{
-      if(lgRole!=='manager') return;
-      $('lgFirst').style.display=exists?'none':'block';
-      $('liBtn').textContent=exists?'🔑 دخول':'✅ إنشاء حساب المدير ودخول';
-      if(!exists) $('lgFirst').textContent='أول مرة على السيرفر: اكتب اسم وكلمة سر جداد وهيتعمل بيهم حساب المدير (كلمة السر 6 حروف على الأقل).';
-    });
+    $('lgFirst').style.display='none';
+    if(lgRole!=='guest') $('liBtn').textContent='🔑 دخول';
   };
   window.setLgRole(lgRole);
 }

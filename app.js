@@ -968,10 +968,9 @@ function roleName(r){ return r==='manager'?'👑 مدير':r==='employee'?'🧵 
 function setLgRole(r){
   lgRole=r; lgError('');
   document.querySelectorAll('#lgRoles .rb').forEach(b=>b.classList.toggle('on', b.dataset.r===r));
-  const hasMgr = AUTH.users().some(u=>u.role==='manager');
   $('lgCreds').style.display = r==='guest' ? 'none' : '';
-  $('lgFirst').style.display = (r==='manager' && !hasMgr) ? 'block' : 'none';
-  $('liBtn').textContent = r==='guest' ? '👀 دخول كضيف' : (r==='manager' && !hasMgr) ? '✅ إنشاء حساب المدير ودخول' : '🔑 دخول';
+  $('lgFirst').style.display = 'none';
+  $('liBtn').textContent = r==='guest' ? '👀 دخول كضيف' : '🔑 دخول';
 }
 function showGate(){ setLgRole(lgRole); $('lgSub').textContent='سجّل دخولك للمتابعة'; $('loginGate').classList.add('open'); }
 function applyRole(){
@@ -994,10 +993,6 @@ function initAuth(){
     const u=$('liUser').value.trim(), p=$('liPass').value;
     if(!u || !p) return lgError('اكتب اسم المستخدم وكلمة السر');
     const users=AUTH.users();
-    if(lgRole==='manager' && !users.some(x=>x.role==='manager')){
-      users.push({u, p, role:'manager'}); AUTH.saveUsers(users);
-      AUTH.setSession({u, role:'manager'}); applyRole(); return;
-    }
     const hit = users.find(x=>x.u===u && x.p===p && x.role===lgRole);
     if(!hit) return lgError('بيانات الدخول غلط أو الدور مش مطابق');
     AUTH.setSession({u:hit.u, role:hit.role}); applyRole();
