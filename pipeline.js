@@ -29,7 +29,7 @@ $('sendMeasBtn').onclick=async()=>{
     if(o && o.ms==='waiting'){ toast('الموديل '+code+' مبعوت بالفعل وبانتظار القياس'); btn.disabled=false; return; }
     if(o && o.ms==='done' && !confirm('الموديل ده اتقاس قبل كده. تبعته للقياس تاني؟')){ btn.disabled=false; return; }
     const photo=await photoOf();
-    const base={cust:c.name, code, phone:c.phone, notes:c.notes, occ:c.occ, due:c.date, summary:summaryText(), photo, stage:'بانتظار القياس', ms:'waiting', sentBy:sess().u||'', sentAt:new Date().toISOString(), msBy:'', msAt:'', ack:false, updatedAt:new Date().toISOString()};
+    const base={cust:c.name, code, phone:c.phone, notes:c.notes, occ:c.occ, due:c.date, summary:summaryText(), photo, stage:'بانتظار القياس', ms:'waiting', sentBy:sess().u||'', sentAt:new Date().toISOString(), seen:false, msBy:'', msAt:'', ack:false, updatedAt:new Date().toISOString()};
     if(o){ Object.assign(o,base); }
     else { list.unshift(Object.assign({id:Date.now(), fabric:'', total:p.entered?p.suggested:0, paid:0, size:null, checked:{done:false,date:''}, fitting:{done:false,date:''}, alter:{done:false,fault:'shop',inv:''}}, base)); }
     saveOrders(list);
@@ -61,7 +61,7 @@ function mkForm(o,card){
     if(!n){ toast('اكتبي مقاس واحد على الأقل'); return; }
     const who=f.querySelector('.mtName').value.trim();
     const list=getOrders(); const x=list.find(y=>y.id===o.id); if(!x) return;
-    x.meas=meas; x.ms='done'; x.stage='تم أخذ المقاسات'; x.msBy=who; x.msAt=new Date().toISOString(); x.ack=false; x.updatedAt=x.msAt; saveOrders(list);
+    x.meas=meas; x.ms='done'; x.stage='تم أخذ المقاسات'; x.msBy=who; x.msAt=new Date().toISOString(); x.ack=false; x.seen=true; x.updatedAt=x.msAt; saveOrders(list);
     const sd=getSaved(); const it=sd.find(y=>y.code===x.code);
     if(it){ it.cust=Object.assign({},it.cust,meas,{tech:who}); setSaved(sd); }
     try{ upsertCustomer(Object.assign({name:x.cust},meas)); }catch(e){}
@@ -81,14 +81,16 @@ function renderMeas(){
       const top=document.createElement('div'); top.className='msTop';
       if(o.photo){ const im=document.createElement('img'); im.src=o.photo; im.alt='الموديل'; im.onclick=()=>window.openLb(o.photo,(o.cust||'')+' '+(o.code||''),null); top.appendChild(im); }
       const inf=document.createElement('div'); inf.className='msInf'; inf.innerHTML='<div class="sn"></div><div class="sd"></div>';
-      inf.children[0].textContent='📋 '+(o.cust||'')+' — 🧷 '+(o.code||'');
+      inf.children[0].textContent=(o.ms==='waiting'&&!o.seen?'🆕 ':'')+'📋 '+(o.cust||'')+' — 🧷 '+(o.code||'');
       inf.children[1].textContent=[o.occ&&('المناسبة: '+o.occ), o.due&&('التسليم: '+o.due), o.summary].filter(Boolean).join(' — ')+(o.notes?(' — 📝 '+o.notes):'');
       top.appendChild(inf); d.appendChild(top);
       const tb=document.createElement('button'); tb.type='button'; tb.className='abtn'; tb.style.width='100%'; tb.textContent=openId===o.id?'إخفاء المقاسات':(o.ms==='done'?'✏️ تعديل المقاسات':'📏 إدخال المقاسات');
       tb.onclick=()=>{ openId=openId===o.id?null:o.id; sig=''; renderMeas(); };
       d.appendChild(tb); if(openId===o.id) d.appendChild(mkForm(o,d));
       el.appendChild(d); }); };
+  if(w.some(o=>!o.seen)){ const nb=document.createElement('div'); nb.className='msNew'; nb.textContent='🔔 عندك '+w.filter(o=>!o.seen).length+' طلب قياس جديد'; el.insertBefore(nb,el.firstChild); }
   sec('بانتظار القياس',w); sec('تم أخذ المقاسات',dn);
+  if(w.some(o=>!o.seen)){ setTimeout(()=>{ const ls=getOrders(); ls.forEach(o=>{ if(o.ms==='waiting') o.seen=true; }); saveOrders(ls); },3000); }
 }
 /* ---- 3) إشعار المصمم ---- */
 const bn=document.createElement('div'); bn.id='msBanner'; $('previewCard').parentNode.insertBefore(bn,$('previewCard'));
@@ -103,11 +105,15 @@ function renderBanner(){
     ok.onclick=()=>{ const ls=getOrders(); const x=ls.find(y=>y.id===o.id); if(x){ x.ack=true; saveOrders(ls); } renderBanner(); };
     bs.appendChild(op); bs.appendChild(ok); d.appendChild(t); d.appendChild(bs); bn.appendChild(d); });
 }
+function badge(btn,n){ let b=btn.querySelector('.nb'); if(!n){ if(b) b.remove(); return; } if(!b){ b=document.createElement('span'); b.className='nb'; btn.appendChild(b); } b.textContent=n; }
 function refresh(force){
   const s=JSON.stringify(getOrders().map(o=>[o.id,o.ms,o.msAt,o.ack]))+(openId||'');
   if(!force&&s===sig) return; sig=s;
   if(dr.classList.contains('open')) renderMeas();
   renderBanner();
+  const ls=getOrders(); const r=role();
+  badge($('measBtn'), (r==='tech'||r==='manager')?ls.filter(o=>o.ms==='waiting').length:0);
+  badge($('ordersBtn'), (r==='manager'||r==='employee')?ls.filter(o=>o.ms==='done'&&!o.ack).length:0);
 }
 setInterval(()=>refresh(false),4000);
 window.addEventListener('storage',()=>refresh(true));
