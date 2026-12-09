@@ -478,6 +478,7 @@ function setPrice(p){
   if(!p) return;
   $('pCur').value = p.cur||'ريال';
   renderPrice();
+  if(p.cost>0) $('priceOut').innerHTML='السعر المحفوظ — التكلفة: <b>'+fmt(p.cost)+' '+(p.cur||'ريال')+'</b> — السعر المقترح: <b class="pc">'+fmt(p.suggested)+' '+(p.cur||'ريال')+'</b>';
 }
 function renderPrice(){
   const p = priceInfo();
@@ -1137,6 +1138,16 @@ initAuth();
   async function buildSheet(){
     if(!st._code) st._code=nextCode();
     const c=custInfo(), p=priceInfo(); const comp=await window.cmComposite();
+    /* الورقة لازم تعرض بيانات الطلب المحفوظة حتى لو الحقول فاضية (القياس ممكن يكون اتعمل على جهاز تاني) */
+    try{
+      const ord=getOrders().find(x=>x.code===st._code);
+      if(ord){
+        if(ord.meas){ for(const k in ord.meas){ if((c[k]===undefined||String(c[k]).trim()==='')&&String(ord.meas[k]).trim()!=='') c[k]=ord.meas[k]; } }
+        if(!c.tech&&ord.msBy) c.tech=ord.msBy;
+        if(!p.entered&&ord.total){ p.entered=true; p.suggested=ord.total; p.cost=ord.total; p.cur=p.cur||'ريال'; }
+      }
+      if(!p.entered&&editId){ const sv=getSaved().find(x=>x.id===editId); if(sv&&sv.price&&sv.price.cost>0){ p.entered=true; p.cost=sv.price.cost; p.suggested=sv.price.suggested; p.cur=sv.price.cur||'ريال'; } }
+    }catch(e){}
     const g=k=>{const s=SECTIONS.find(x=>x.key===k);const o=s.opts.find(x=>x.v===st[k]);return o?o.t:(st[k]||'—');};
     const modeName={evening:'سهرة',kids:'أطفال',hijabi:'محجبات',abaya:'عباية'}[st.mode]||'سهرة';
     const ex=selExtras().map(e=>e.t).join('، ')||'بدون';
