@@ -411,7 +411,7 @@ function custInfo(){
     bust: $('mBust').value, waist: $('mWaist').value, hips: $('mHips').value, len: $('mLen').value,
     shoulder: $('mShoulder').value, arm: $('mArm').value, neck: $('mNeck').value,
     notes: $('custNotes').value.trim(),
-    phone: $('custPhone').value.trim(), designer: $('custDesigner').value.trim(), tailor: $('custTailor').value.trim(), sender: $('custSender').value.trim()
+    phone: $('custPhone').value.trim(), designer: $('custDesigner').value.trim(), tailor: $('custTailor').value.trim(), sender: $('custSender').value.trim(), tech: $('mTech').value.trim()
   };
 }
 function setCust(c){
@@ -419,7 +419,7 @@ function setCust(c){
   $('mBust').value=c.bust||''; $('mWaist').value=c.waist||''; $('mHips').value=c.hips||'';
   $('mLen').value=c.len||''; $('mShoulder').value=c.shoulder||''; $('mArm').value=c.arm||''; $('mNeck').value=c.neck||'';
   $('custNotes').value=c.notes||'';
-  $('custPhone').value=c.phone||''; $('custDesigner').value=c.designer||''; $('custTailor').value=c.tailor||''; $('custSender').value=c.sender||'';
+  $('custPhone').value=c.phone||''; $('custDesigner').value=c.designer||''; $('custTailor').value=c.tailor||''; $('custSender').value=c.sender||''; $('mTech').value=c.tech||'';
 }
 
 /* ---------- حساب السعر ---------- */
@@ -1099,7 +1099,7 @@ initAuth();
     const dash=v=>(v===undefined||v===null||String(v).trim()==='')?'—':v;
     secs.push(['الموديل والزبونة',[['الاسم',dash(c.name)],['رقم الجوال',dash(c.phone)],['كود الموديل',st._code],['المناسبة',dash(c.occ)],['تاريخ التسليم',dash(c.date)]]]);
     secs.push(['الفريق',[['المصمم',dash(c.designer)],['الخياط',dash(c.tailor)],['المرسل',dash(c.sender)]]]);
-    secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—'])]);
+    secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—']).concat([['فنية المقاس',c.tech||'—']])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]],['لون القماش',colTxt]]]);
     secs.push(['المبلغ',[['التكلفة',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
     if(window.I18N&&I18N.lang==='en'){ for(let i=0;i<secs.length;i++){ secs[i]=[I18N.tr(secs[i][0]),secs[i][1].map(r=>[I18N.tr(r[0]),I18N.tr(String(r[1]))])]; } }
@@ -1131,8 +1131,8 @@ initAuth();
     layout(true);
     // خانات التوقيع (بخط اليد بعد الطباعة)
     x.strokeStyle='#000'; x.lineWidth=2; x.fillStyle='#000'; x.textAlign='center'; x.direction='rtl';
-    const blocks=[['توقيع المصمم',c.designer,880],['توقيع الزبونة',c.name,300]];
-    for(const [lb,nm,cx] of blocks){ x.beginPath(); x.moveTo(cx-260,sigY+90); x.lineTo(cx+260,sigY+90); x.stroke(); x.font='bold 28px Tahoma,Arial,sans-serif'; x.fillText(lb,cx,sigY+130); x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#333'; x.fillText(nm||'الاسم: ..........................',cx,sigY+165); x.fillStyle='#000'; x.font='22px Tahoma,Arial,sans-serif'; x.fillText('التاريخ: ____ / ____ / ________',cx,sigY+200); }
+    const blocks=[['توقيع المصمم',1030],['توقيع فنية المقاس',620],['توقيع الزبونة',210]];
+    for(const [lb,cx] of blocks){ x.beginPath(); x.moveTo(cx-185,sigY+90); x.lineTo(cx+185,sigY+90); x.stroke(); x.font='bold 28px Tahoma,Arial,sans-serif'; x.fillText(lb,cx,sigY+130); }
     return cv;
   }
   function jpegToPdf(cv){
