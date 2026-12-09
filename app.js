@@ -426,13 +426,12 @@ function priceInfo(){
   const labor  = parseFloat($('pLabor').value)||0;
   const extras = parseFloat($('pExtras').value)||0;
   const margin = parseFloat($('pMargin').value)||0;
-  const fabP = parseFloat($('pFabPrice').value)||0, meters = parseFloat($('pMeters').value)||0;
   const unit = parseFloat($('pExtraUnit').value)||0;
-  const fabric = fabP*meters, work = unit*selExtras().length;
+  const fabric = 0, work = unit*selExtras().length;
   const cur = $('pCur').value.trim() || 'ريال';
   const cost = labor + extras + fabric + work;
   const suggested = cost * (1 + margin/100);
-  return {labor, extras, margin, cur, cost, suggested, fabric, work, meters, fabP, unit, entered: cost>0};
+  return {labor, extras, margin, cur, cost, suggested, fabric, work, unit, entered: cost>0};
 }
 function setPrice(p){
   if(!p) return;
@@ -442,10 +441,10 @@ function setPrice(p){
 function renderPrice(){
   const p = priceInfo();
   $('priceOut').innerHTML = p.entered
-    ? `${p.fabric?('قماش: <b>'+fmt(p.fabric)+'</b> + '):''}${p.work?('إضافات محددة ('+selExtras().length+'): <b>'+fmt(p.work)+'</b> + '):''}الإجمالي: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
+    ? `${p.work?('إضافات محددة ('+selExtras().length+'): <b>'+fmt(p.work)+'</b> + '):''}الإجمالي: <b>${fmt(p.cost)} ${p.cur}</b> — السعر المقترح: <b class="pc">${fmt(p.suggested)} ${p.cur}</b>`
     : 'أدخل أجرة الشغل والإضافات ليظهر السعر المقترح';
 }
-['pLabor','pExtras','pMargin','pCur','pFabPrice','pMeters','pExtraUnit'].forEach(id=>$(id).oninput = renderPrice);
+['pLabor','pExtras','pMargin','pCur','pExtraUnit'].forEach(id=>$(id).oninput = renderPrice);
 
 function summaryText(){
   const g = id => { const s = SECTIONS.find(x=>x.key===id); const o = s.opts.find(x=>x.v===st[id]); return o?o.t:''; };
@@ -980,7 +979,7 @@ initAuth();
 
 /* ---------- صورة موديل الزبونة فوق المنيكان ---------- */
 (function(){
-  const card=$('previewCard'); let ov=null, img=null, srcUrl='', origUrl='', noBg=false;
+  const card=$('previewCard'); let ov=null, img=null, srcUrl='', origUrl='', noBg=false, seed=null, picking=false, baseCv=null;
   const S={x:.5,y:.5,w:.7,rot:0,op:1};
   function box(){ const sv=$('dressView').querySelector('svg'); const c=card.getBoundingClientRect(); if(!sv) return null; const r=sv.getBoundingClientRect(); return {l:r.left-c.left,t:r.top-c.top,w:r.width,h:r.height}; }
   function place(){
@@ -995,7 +994,7 @@ initAuth();
     if(!ov){
       ov=document.createElement('div'); ov.id='cmOv'; img=new Image(); ov.appendChild(img); card.appendChild(ov);
       let d=null;
-      ov.addEventListener('pointerdown',e=>{ e.stopPropagation(); ov.setPointerCapture(e.pointerId); d={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y}; ov.style.cursor='grabbing'; });
+      ov.addEventListener('pointerdown',e=>{ if(picking){ e.stopPropagation(); e.preventDefault(); pickAt(e); return; } e.stopPropagation(); ov.setPointerCapture(e.pointerId); d={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y}; ov.style.cursor='grabbing'; });
       ov.addEventListener('pointermove',e=>{ if(!d) return; const b=box(); S.x=Math.min(1.2,Math.max(-.2,d.sx+(e.clientX-d.x)/b.w)); S.y=Math.min(1.2,Math.max(-.2,d.sy+(e.clientY-d.y)/b.h)); place(); });
       ov.addEventListener('pointerup',()=>{d=null;ov.style.cursor='grab';});
       ov.addEventListener('pointerdown',e=>e.preventDefault());
@@ -1007,11 +1006,41 @@ initAuth();
   }
   $('cmBtn').onclick=()=>$('cmInput').click();
   $('cmInput').onchange=e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
-    const fr=new FileReader(); fr.onload=()=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); const m=Math.min(1,1200/Math.max(i.width,i.height)); c.width=i.width*m; c.height=i.height*m; c.getContext('2d').drawImage(i,0,0,c.width,c.height); origUrl=c.toDataURL('image/jpeg',.9); noBg=false; $('cmBg').classList.remove('on'); Object.assign(S,{x:.5,y:.5,w:.7,rot:0,op:1}); $('cmScale').value=70;$('cmRot').value=0;$('cmOp').value=100; setSrc(origUrl); toast('تم وضع الموديل على المنيكان. اسحبيه لضبط المكان'); }; i.src=fr.result; }; fr.readAsDataURL(f); };
+    const fr=new FileReader(); fr.onload=()=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); const m=Math.min(1,1200/Math.max(i.width,i.height)); c.width=i.width*m; c.height=i.height*m; c.getContext('2d').drawImage(i,0,0,c.width,c.height); origUrl=c.toDataURL('image/jpeg',.9); noBg=false; seed=null; picking=false; $('cmRecTools').style.display='none'; $('cmPick').classList.remove('on'); $('cmBg').classList.remove('on'); Object.assign(S,{x:.5,y:.5,w:.7,rot:0,op:1}); $('cmScale').value=70;$('cmRot').value=0;$('cmOp').value=100; setSrc(origUrl); toast('تم وضع الموديل على المنيكان. اسحبيه لضبط المكان'); }; i.src=fr.result; }; fr.readAsDataURL(f); };
+
+  const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+  async function refresh(){
+    const url = noBg ? await whiteOut(origUrl) : origUrl;
+    const i = await loadImg(url); const m=Math.min(1,900/Math.max(i.width,i.height));
+    baseCv=document.createElement('canvas'); baseCv.width=Math.round(i.width*m); baseCv.height=Math.round(i.height*m); baseCv.getContext('2d').drawImage(i,0,0,baseCv.width,baseCv.height);
+    if(!seed){ setSrc(url); return; }
+    const w=baseCv.width,h=baseCv.height,x=baseCv.getContext('2d'); const d=x.getImageData(0,0,w,h),p=d.data;
+    const col=$('cmColor').value, tr=parseInt(col.slice(1,3),16), tg=parseInt(col.slice(3,5),16), tb=parseInt(col.slice(5,7),16);
+    const T=+$('cmTol').value, I=$('cmInt').value/100; const Ls=Math.max(30,0.299*seed[0]+0.587*seed[1]+0.114*seed[2]);
+    for(let k=0;k<p.length;k+=4){ if(p[k+3]<10) continue;
+      const dr=p[k]-seed[0],dg=p[k+1]-seed[1],db=p[k+2]-seed[2]; const dist=Math.sqrt(dr*dr+dg*dg+db*db);
+      let wt = dist<=T*0.7?1:(dist>=T?0:(T-dist)/(T*0.3)); if(wt<=0) continue; wt*=I;
+      const L=0.299*p[k]+0.587*p[k+1]+0.114*p[k+2]; const f=Math.min(2.2,Math.max(0.15,L/Ls));
+      p[k]=Math.min(255,p[k]*(1-wt)+tr*f*wt); p[k+1]=Math.min(255,p[k+1]*(1-wt)+tg*f*wt); p[k+2]=Math.min(255,p[k+2]*(1-wt)+tb*f*wt); }
+    x.putImageData(d,0,0); setSrc(baseCv.toDataURL('image/png'));
+  }
+  function pickAt(e){
+    const r=img.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2; const a=-S.rot*Math.PI/180;
+    const dx=e.clientX-cx, dy=e.clientY-cy; const ux=dx*Math.cos(a)-dy*Math.sin(a), uy=dx*Math.sin(a)+dy*Math.cos(a);
+    const w=ov.offsetWidth, h=ov.offsetHeight; const px=Math.round((ux/w+.5)*baseCv.width), py=Math.round((uy/h+.5)*baseCv.height);
+    if(px<0||py<0||px>=baseCv.width||py>=baseCv.height) return;
+    const d=baseCv.getContext('2d').getImageData(Math.max(0,px-2),Math.max(0,py-2),5,5).data; let R=0,G=0,B=0,n=0;
+    for(let k=0;k<d.length;k+=4){ if(d[k+3]>10){R+=d[k];G+=d[k+1];B+=d[k+2];n++;} }
+    if(!n){ toast('اضغطي على جزء من الفستان'); return; }
+    seed=[R/n,G/n,B/n]; picking=false; $('cmPick').classList.remove('on'); ov.style.cursor='grab'; $('cmRecTools').style.display=''; refresh(); toast('تم اختيار قماش الفستان، غيّري اللون من المنتقي');
+  }
+  $('cmPick').onclick=async()=>{ if(!origUrl) return; if(!baseCv) await refresh(); picking=!picking; $('cmPick').classList.toggle('on',picking); if(ov) ov.style.cursor=picking?'crosshair':'grab'; if(picking) toast('اضغطي على الفستان في الصورة اللي فوق'); };
+  ['cmColor','cmInt','cmTol'].forEach(id=>$(id).oninput=()=>{ if(seed) refresh(); });
+  $('cmRecOff').onclick=()=>{ seed=null; $('cmRecTools').style.display='none'; refresh(); };
   $('cmScale').oninput=e=>{S.w=e.target.value/100;place();};
   $('cmRot').oninput=e=>{S.rot=+e.target.value;place();};
   $('cmOp').oninput=e=>{S.op=e.target.value/100;place();};
-  $('cmBg').onclick=async()=>{ noBg=!noBg; $('cmBg').classList.toggle('on',noBg); setSrc(noBg?await whiteOut(origUrl):origUrl); };
+  $('cmBg').onclick=async()=>{ noBg=!noBg; $('cmBg').classList.toggle('on',noBg); refresh(); };
   $('cmReset').onclick=()=>{ Object.assign(S,{x:.5,y:.5,w:.7,rot:0,op:1}); $('cmScale').value=70;$('cmRot').value=0;$('cmOp').value=100; place(); };
   $('cmDel').onclick=()=>{ if(ov){ov.remove();ov=null;img=null;} $('cmTools').style.display='none'; };
   $('cmSave').onclick=async()=>{
@@ -1050,7 +1079,7 @@ initAuth();
 <h2>الزبونة</h2><table><tr><td>الاسم</td><td>${esc(c.name)}</td></tr><tr><td>المناسبة</td><td>${esc(c.occ)}</td></tr><tr><td>تاريخ التسليم</td><td>${esc(c.date)}</td></tr></table>
 <div class="imgs">${f}${b}</div>
 <div class="cols"><div><h2>المقاسات</h2><table>${rows}</table></div><div><h2>تفاصيل التصميم</h2><table>${det}<tr><td>الإضافات</td><td>${esc(ex)}</td></tr><tr><td>القماش</td><td>${esc(FABRIC_NAMES[st.fabric])}</td></tr></table></div></div>
-${p.entered?`<h2>التكلفة</h2><table>${p.fabric?`<tr><td>القماش (${p.meters} م)</td><td>${fmt(p.fabric)} ${p.cur}</td></tr>`:''}<tr><td>الإجمالي</td><td>${fmt(p.cost)} ${p.cur}</td></tr><tr><td>السعر المقترح</td><td>${fmt(p.suggested)} ${p.cur}</td></tr></table>`:''}
+${p.entered?`<h2>التكلفة</h2><table><tr><td>الإجمالي</td><td>${fmt(p.cost)} ${p.cur}</td></tr><tr><td>السعر المقترح</td><td>${fmt(p.suggested)} ${p.cur}</td></tr></table>`:''}
 ${c.notes?`<h2>ملاحظات</h2><p style="font-size:14px">${esc(c.notes)}</p>`:''}</html>`;
     const fr=document.createElement('iframe'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
     fr.onload=()=>{ setTimeout(()=>{ try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){} setTimeout(()=>fr.remove(),60000); },400); };

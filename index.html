@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <header id="topbar">
@@ -60,6 +60,16 @@
       <label class="cmL">الحجم <input type="range" id="cmScale" min="20" max="160" value="70"></label>
       <label class="cmL">الدوران <input type="range" id="cmRot" min="-30" max="30" value="0"></label>
       <label class="cmL">الشفافية <input type="range" id="cmOp" min="25" max="100" value="100"></label>
+      <div id="cmRec" style="margin-top:8px;padding-top:8px;border-top:1px dashed #ffffff33">
+        <b style="font-size:14px">🎨 تغيير لون القماش على الصورة</b>
+        <div class="opts"><button class="opt" id="cmPick" type="button">👆 اضغطي على الفستان في الصورة</button></div>
+        <div id="cmRecTools" style="display:none">
+          <label class="cmL">اللون الجديد <input type="color" id="cmColor" value="#c2185b" style="flex:0 0 56px;height:34px"></label>
+          <label class="cmL">القوة <input type="range" id="cmInt" min="10" max="100" value="100"></label>
+          <label class="cmL">دقة اختيار القماش <input type="range" id="cmTol" min="15" max="140" value="60"></label>
+          <button class="opt" id="cmRecOff" type="button">↩️ رجوع للون الأصلي</button>
+        </div>
+      </div>
       <div class="opts">
         <button class="opt" id="cmBg" type="button">إزالة الخلفية البيضاء</button>
         <button class="opt" id="cmReset" type="button">إعادة الضبط</button>
@@ -135,8 +145,6 @@
     <h2>💰 حساب السعر</h2>
     <div class="form">
       <div class="grid2">
-        <label>سعر متر القماش<input id="pFabPrice" type="number" inputmode="decimal" placeholder="40"></label>
-        <label>عدد الأمتار<input id="pMeters" type="number" inputmode="decimal" placeholder="4"></label>
         <label>سعر كل إضافة محددة<input id="pExtraUnit" type="number" inputmode="decimal" placeholder="50"></label>
         <label>تكلفة الشغل (خياطة)<input id="pLabor" type="number" inputmode="decimal" placeholder="300"></label>
         <label>تكاليف إضافية (شك/بطانة...)<input id="pExtras" type="number" inputmode="decimal" placeholder="0"></label>
@@ -305,6 +313,6 @@
 <div id="toast"></div>
 
 <script src="parts.js?v=14"></script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
