@@ -922,42 +922,46 @@ const AUTH = {
   setSession(s){ s ? localStorage.setItem('dress_session', JSON.stringify(s)) : localStorage.removeItem('dress_session'); }
 };
 function lgError(m){ $('lgErr').textContent = m||''; }
-function showGate(){
+let lgRole='manager';
+function roleName(r){ return r==='manager'?'👑 مدير':r==='employee'?'🧵 موظف':r==='tech'?'📏 فنية القياس':'👀 ضيف'; }
+function setLgRole(r){
+  lgRole=r; lgError('');
+  document.querySelectorAll('#lgRoles .rb').forEach(b=>b.classList.toggle('on', b.dataset.r===r));
   const hasMgr = AUTH.users().some(u=>u.role==='manager');
-  $('lgSetup').style.display = hasMgr ? 'none' : 'block';
-  $('lgLogin').style.display = hasMgr ? 'block' : 'none';
-  $('lgSub').textContent = hasMgr ? 'سجّل دخولك للمتابعة' : 'إعداد أول استخدام';
-  $('loginGate').classList.add('open');
+  $('lgCreds').style.display = r==='guest' ? 'none' : '';
+  $('lgFirst').style.display = (r==='manager' && !hasMgr) ? 'block' : 'none';
+  $('liBtn').textContent = r==='guest' ? '👀 دخول كضيف' : (r==='manager' && !hasMgr) ? '✅ إنشاء حساب المدير ودخول' : '🔑 دخول';
 }
+function showGate(){ setLgRole(lgRole); $('lgSub').textContent='سجّل دخولك للمتابعة'; $('loginGate').classList.add('open'); }
 function applyRole(){
   const s = AUTH.session(); if(!s) return;
-  const mgr = s.role==='manager', emp = s.role==='employee', guest = s.role==='guest';
+  const mgr = s.role==='manager', emp = s.role==='employee'||s.role==='tech', guest = s.role==='guest';
   $('ordersBtn').style.display = (mgr||emp) ? '' : 'none';
   $('custBtn').style.display   = (mgr||emp) ? '' : 'none';
   $('savedBtn').style.display  = mgr ? '' : 'none';
   $('empBtn').style.display    = mgr ? '' : 'none';
-  $('roleBadge').textContent   = mgr ? '👑 مدير' : emp ? '🧵 موظف' : '👀 ضيف';
+  $('roleBadge').textContent   = roleName(s.role);
   $('logoutBtn').style.display = '';
   $('loginGate').classList.remove('open');
 }
 function initAuth(){
   const s = AUTH.session();
   if(s){ applyRole(); } else { showGate(); }
-  $('suBtn').onclick = ()=>{
-    const u=$('suUser').value.trim(), p=$('suPass').value, p2=$('suPass2').value;
-    if(!u || !p) return lgError('اكتب اسم المستخدم وكلمة السر');
-    if(p!==p2) return lgError('كلمة السر مش متطابقة');
-    AUTH.saveUsers([{u, p, role:'manager'}]);
-    AUTH.setSession({u, role:'manager'}); applyRole();
-  };
+  document.querySelectorAll('#lgRoles .rb').forEach(b=>b.onclick=()=>setLgRole(b.dataset.r));
   $('liBtn').onclick = ()=>{
+    if(lgRole==='guest'){ AUTH.setSession({u:'ضيف', role:'guest'}); applyRole(); return; }
     const u=$('liUser').value.trim(), p=$('liPass').value;
-    const hit = AUTH.users().find(x=>x.u===u && x.p===p);
-    if(!hit) return lgError('بيانات الدخول غلط');
+    if(!u || !p) return lgError('اكتب اسم المستخدم وكلمة السر');
+    const users=AUTH.users();
+    if(lgRole==='manager' && !users.some(x=>x.role==='manager')){
+      users.push({u, p, role:'manager'}); AUTH.saveUsers(users);
+      AUTH.setSession({u, role:'manager'}); applyRole(); return;
+    }
+    const hit = users.find(x=>x.u===u && x.p===p && x.role===lgRole);
+    if(!hit) return lgError('بيانات الدخول غلط أو الدور مش مطابق');
     AUTH.setSession({u:hit.u, role:hit.role}); applyRole();
   };
   $('liPass').addEventListener('keydown', e=>{ if(e.key==='Enter') $('liBtn').click(); });
-  $('guestBtn').onclick = ()=>{ AUTH.setSession({u:'ضيف', role:'guest'}); applyRole(); };
   $('logoutBtn').onclick = ()=>{ AUTH.setSession(null); location.reload(); };
   $('empBtn').onclick = ()=>{ renderEmps(); $('empDrawer').classList.add('open'); };
   $('empClose').onclick = ()=>$('empDrawer').classList.remove('open');
@@ -966,7 +970,7 @@ function initAuth(){
     if(!u || !p) return;
     const users = AUTH.users();
     if(users.some(x=>x.u===u)){ $('eUser').value=''; return; }
-    users.push({u, p, role:'employee'}); AUTH.saveUsers(users);
+    users.push({u, p, role:$('eRole').value}); AUTH.saveUsers(users);
     $('eUser').value=''; $('ePass').value=''; renderEmps();
   };
 }
@@ -976,7 +980,7 @@ function renderEmps(){
     const d = document.createElement('div'); d.className='empRow';
     d.innerHTML = '<div><div class="nm"></div><div class="rl"></div></div>';
     d.querySelector('.nm').textContent = x.u;
-    d.querySelector('.rl').textContent = x.role==='manager' ? '👑 مدير' : '🧵 موظف';
+    d.querySelector('.rl').textContent = roleName(x.role);
     if(x.role!=='manager'){
       const b = document.createElement('button'); b.textContent='حذف';
       b.onclick = ()=>{ const us=AUTH.users(); us.splice(i,1); AUTH.saveUsers(us); renderEmps(); };

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <header id="topbar">
@@ -282,18 +282,19 @@
     <div class="lgLogo">👑</div>
     <h2>تاج الأناقة</h2>
     <p class="lgSub" id="lgSub">سجّل دخولك للمتابعة</p>
-    <div id="lgSetup" style="display:none">
-      <p class="lgNote">أول استخدام على الجهاز ده — أنشئ حساب <b>المدير</b> (صاحب كل الصلاحيات):</p>
-      <input id="suUser" placeholder="اسم المستخدم" autocomplete="off">
-      <input id="suPass" type="password" placeholder="كلمة السر">
-      <input id="suPass2" type="password" placeholder="تأكيد كلمة السر">
-      <button class="btn save" id="suBtn" style="width:100%">✅ إنشاء حساب المدير</button>
+    <div class="lgRoles" id="lgRoles">
+      <button class="rb on" data-r="manager">👑 مدير</button>
+      <button class="rb" data-r="employee">🧵 موظف</button>
+      <button class="rb" data-r="tech">📏 فنية القياس</button>
+      <button class="rb" data-r="guest">👀 ضيف</button>
     </div>
-    <div id="lgLogin" style="display:none">
-      <input id="liUser" placeholder="اسم المستخدم" autocomplete="off">
-      <input id="liPass" type="password" placeholder="كلمة السر">
+    <div id="lgLogin">
+      <p class="lgNote" id="lgFirst" style="display:none">أول مرة على الجهاز ده: اكتب اسم وكلمة سر جداد وهيتعمل بيهم حساب المدير.</p>
+      <div id="lgCreds">
+        <input id="liUser" placeholder="اسم المستخدم" autocomplete="off">
+        <input id="liPass" type="password" placeholder="كلمة السر">
+      </div>
       <button class="btn save" id="liBtn" style="width:100%">🔑 دخول</button>
-      <button class="btn" id="guestBtn" style="width:100%;margin-top:8px">👀 دخول كضيف (تصفح وتصميم فقط)</button>
     </div>
     <div id="lgErr"></div>
   </div>
@@ -308,6 +309,7 @@
     <div class="form">
       <label>اسم مستخدم الموظف<input id="eUser" placeholder="مثال: mona"></label>
       <label>كلمة السر<input id="ePass" placeholder="كلمة سر للموظف"></label>
+      <label>الدور<select id="eRole"><option value="employee">🧵 موظف</option><option value="tech">📏 فنية القياس</option></select></label>
       <button class="btn save" id="addEmpBtn">＋ إضافة موظف</button>
     </div>
   </div>
@@ -318,9 +320,9 @@
 <div id="toast"></div>
 
 <script src="parts.js?v=14"></script>
-<script src="qrcode.js?v=38"></script>
-<script src="app.js?v=38"></script>
-<script src="features.js?v=38"></script>
-<script src="i18n.js?v=38"></script>
+<script src="qrcode.js?v=39"></script>
+<script src="app.js?v=39"></script>
+<script src="features.js?v=39"></script>
+<script src="i18n.js?v=39"></script>
 </body>
 </html>
