@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 <header id="topbar">
@@ -155,7 +155,11 @@
       <label>فنية القياس<input id="mTech" placeholder="اسم فنية القياس"></label>
       <label>وصف الطلب والملاحظات<textarea id="custNotes" rows="3" placeholder="مثال: الفستان للخطوبة، عايزة شك خفيف على الصدر والذيل متوسط..."></textarea></label>
       <button id="saveCustBtn" class="abtn" style="width:100%">💾 حفظ بيانات الزبونة في السجل</button>
-      <button id="sendMeasBtn" class="btn save" style="width:100%;margin-top:8px">📨 إرسال الموديل للمقاس</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="sendExtBtn" class="abtn" style="flex:1">📏 مقاسات خارجية</button>
+        <button id="sendMeasBtn" class="btn save" style="flex:1;margin-top:0">📨 مقاسات داخلية</button>
+      </div>
+      <small style="color:#b9a8d8;display:block;margin-top:4px">خارجية: المصمم يدخل المقاسات بنفسه — داخلية: بتبعت إشعار لفنية القياس. لازم يتكتب السعر في قسم حساب السعر الأول.</small>
     </div>
   </section>
 
@@ -321,22 +325,28 @@
   <div class="csec">
     <div class="form">
       <label>اسم مستخدم الموظف<input id="eUser" placeholder="مثال: mona"></label>
-      <label>كلمة السر<input id="ePass" placeholder="كلمة سر للموظف"></label>
+      <label>كلمة السر<input id="ePass" placeholder="كلمة سر للموظف (6 حروف على الأقل)"></label>
       <label>الدور<select id="eRole"><option value="employee">🧵 موظف</option><option value="tech">📏 فنية القياس</option></select></label>
       <button class="btn save" id="addEmpBtn">＋ إضافة موظف</button>
     </div>
   </div>
   <p style="color:#b9a8d8;font-size:12.5px;margin:10px 0">الموظف يشوف الطلبات والزبائن بس. المدير يشوف كل حاجة.</p>
   <div id="empList"></div>
+  <div class="csec" id="cloudSec" style="margin-top:12px">
+    <div id="cloudStatus" style="font-size:13px;color:#b9a8d8;margin-bottom:8px">☁️ السيرفر: جاري الفحص…</div>
+    <button class="abtn" id="migrateBtn" style="width:100%">⬆️ نقل بيانات الجهاز للسيرفر (بعد نسخة احتياطية)</button>
+    <small style="color:#b9a8d8;display:block;margin-top:4px">بيحمّل نسخة احتياطية JSON الأول، بعدين يرفع الطلبات والتصاميم والزبائن للسيرفر. اعمله مرة واحدة بعد ما تجرب المزامنة.</small>
+  </div>
 </div>
 
 <div id="toast"></div>
 
-<script src="parts.js?v=14"></script>
-<script src="qrcode.js?v=43"></script>
-<script src="app.js?v=43"></script>
-<script src="features.js?v=43"></script>
-<script src="pipeline.js?v=43"></script>
-<script src="i18n.js?v=43"></script>
+<script src="parts.js?v=44"></script>
+<script src="qrcode.js?v=44"></script>
+<script src="app.js?v=44"></script>
+<script src="features.js?v=44"></script>
+<script src="pipeline.js?v=44"></script>
+<script src="cloud.js?v=44"></script>
+<script src="i18n.js?v=44"></script>
 </body>
 </html>
