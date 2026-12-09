@@ -411,7 +411,7 @@ function custInfo(){
     bust: $('mBust').value, waist: $('mWaist').value, hips: $('mHips').value, len: $('mLen').value,
     shoulder: $('mShoulder').value, arm: $('mArm').value, neck: $('mNeck').value,
     notes: $('custNotes').value.trim(),
-    designer: $('custDesigner').value.trim(), tailor: $('custTailor').value.trim(), sender: $('custSender').value.trim()
+    phone: $('custPhone').value.trim(), designer: $('custDesigner').value.trim(), tailor: $('custTailor').value.trim(), sender: $('custSender').value.trim()
   };
 }
 function setCust(c){
@@ -419,7 +419,7 @@ function setCust(c){
   $('mBust').value=c.bust||''; $('mWaist').value=c.waist||''; $('mHips').value=c.hips||'';
   $('mLen').value=c.len||''; $('mShoulder').value=c.shoulder||''; $('mArm').value=c.arm||''; $('mNeck').value=c.neck||'';
   $('custNotes').value=c.notes||'';
-  $('custDesigner').value=c.designer||''; $('custTailor').value=c.tailor||''; $('custSender').value=c.sender||'';
+  $('custPhone').value=c.phone||''; $('custDesigner').value=c.designer||''; $('custTailor').value=c.tailor||''; $('custSender').value=c.sender||'';
 }
 
 /* ---------- حساب السعر ---------- */
@@ -650,7 +650,7 @@ async function saveDesign(){
   const svg = buildDress(st);
   const {canvas} = await svgToPng(svg, 160, 320);
   const ex = editId ? list.find(x=>x.id===editId) : null;
-  const code = ex ? ex.code : nextCode();
+  const code = ex ? ex.code : (st._code || nextCode());
   const item = {id:Date.now(), code, at:new Date().toISOString(), st:JSON.parse(JSON.stringify(st)), cust:c,
     custId, price: priceInfo().entered ? {cost:priceInfo().cost, suggested:priceInfo().suggested, cur:priceInfo().cur} : null,
     gallery:false,
@@ -1089,6 +1089,7 @@ initAuth();
   const PAL=[['أسود','#111111'],['أبيض','#ffffff'],['رمادي','#808080'],['فضي','#c0c0c0'],['أحمر','#c0182d'],['عنابي','#7b1e3b'],['بوردو','#5a0f2e'],['وردي','#f19cbb'],['فوشيا','#c2185b'],['برتقالي','#ea7a1a'],['نحاسي','#b45309'],['ذهبي','#c9a227'],['أصفر','#f2d21b'],['بيج','#e8d8c0'],['كريمي','#f6efdf'],['بني','#6b3f1d'],['أخضر','#2e8b3d'],['زمردي','#0f766e'],['تركواز','#17a6a0'],['زيتي','#6b6b1f'],['سماوي','#6ec3e8'],['أزرق','#2a64c5'],['كحلي','#1e2f6b'],['بنفسجي','#6b21a8'],['لافندر','#b79be0'],['موف','#8e4a8f']];
   function colorNameAr(hex){ if(typeof COLOR_NAMES!=='undefined'&&COLOR_NAMES[hex]) return COLOR_NAMES[hex]; const h=(hex||'#000000').replace('#',''); const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16); let best='',bd=1e9; for(const [n,c] of PAL){ const cr=parseInt(c.slice(1,3),16),cg=parseInt(c.slice(3,5),16),cb=parseInt(c.slice(5,7),16); const d=(r-cr)**2+(g-cg)**2+(b-cb)**2; if(d<bd){bd=d;best=n;} } return best; }
   async function buildSheet(){
+    if(!st._code) st._code=nextCode();
     const c=custInfo(), p=priceInfo(); const comp=await window.cmComposite();
     const g=k=>{const s=SECTIONS.find(x=>x.key===k);const o=s.opts.find(x=>x.v===st[k]);return o?o.t:(st[k]||'—');};
     const modeName={evening:'سهرة',kids:'أطفال',hijabi:'محجبات',abaya:'عباية'}[st.mode]||'سهرة';
@@ -1096,7 +1097,7 @@ initAuth();
     const colHex=(window.cmRecolorHex&&window.cmRecolorHex())||st.color; const colTxt=colorNameAr(colHex)+' ('+colHex+')';
     const secs=[];
     const dash=v=>(v===undefined||v===null||String(v).trim()==='')?'—':v;
-    secs.push(['الزبونة',[['الاسم',dash(c.name)],['المناسبة',dash(c.occ)],['تاريخ التسليم',dash(c.date)]]]);
+    secs.push(['الموديل والزبونة',[['كود الموديل',st._code],['الاسم',dash(c.name)],['رقم الجوال',dash(c.phone)],['المناسبة',dash(c.occ)],['تاريخ التسليم',dash(c.date)]]]);
     secs.push(['الفريق',[['المصمم',dash(c.designer)],['الخياط',dash(c.tailor)],['المرسل',dash(c.sender)]]]);
     secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—'])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]],['لون القماش',colTxt]]]);
@@ -1120,6 +1121,7 @@ initAuth();
     x.fillStyle='#fff'; x.fillRect(0,0,W,130); x.fillStyle='#000'; x.fillRect(0,126,W,4); x.direction='rtl'; x.textAlign='right'; x.fillStyle='#000'; x.font='bold 44px Tahoma,Arial,sans-serif';
     x.fillText('ورقة تصميم فستان'+(shopName()?(' | '+shopName()):''),colR,70);
     x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#333'; x.fillText(new Date().toLocaleDateString('ar-EG')+(st._code?(' | كود: '+st._code):''),colR,108);
+    x.textAlign='left'; x.direction='ltr'; x.fillStyle='#000'; x.font='bold 46px Tahoma,Arial,sans-serif'; x.fillText(st._code||'',40,80); x.font='22px Tahoma,Arial,sans-serif'; x.fillText('كود الموديل',40,110); x.textAlign='right'; x.direction='rtl';
     x.fillStyle='#f4f4f4'; x.fillRect(40,top,imgW,imgH); x.drawImage(comp,40,top,imgW,imgH); x.strokeStyle='#000'; x.lineWidth=3; x.strokeRect(40,top,imgW,imgH);
     layout(true);
     // خانات التوقيع (بخط اليد بعد الطباعة)
