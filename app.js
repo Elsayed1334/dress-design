@@ -76,7 +76,7 @@ function loadDefault(){
 }
 
 const $ = id => document.getElementById(id);
-const fmt = n => Number(n||0).toLocaleString('ar-EG', {maximumFractionDigits:2});
+const fmt = n => Number(n||0).toLocaleString((window.I18N&&I18N.lang==='en'?'en-US':'ar-EG'), {maximumFractionDigits:2});
 
 /* ---------- بناء واجهة الاختيارات ---------- */
 function buildControls(){
@@ -671,7 +671,7 @@ function renderSaved(){
     d.className = 'sitem';
     const dt = new Date(it.at);
     d.innerHTML = `<img src="${it.thumb}"><div class="si"><div class="sn">${it.code?('🧷 '+it.code+' — '):''}${it.cust&&it.cust.name?it.cust.name:'تصميم بدون اسم'}</div>
-      <div class="sd">${dt.toLocaleDateString('ar-EG')} ${dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}${it.price?(' — '+fmt(it.price.suggested)+' '+it.price.cur):''}</div></div>`;
+      <div class="sd">${dt.toLocaleDateString((window.I18N&&I18N.lang==='en'?'en-US':'ar-EG'))} ${dt.toLocaleTimeString((window.I18N&&I18N.lang==='en'?'en-US':'ar-EG'),{hour:'2-digit',minute:'2-digit'})}${it.price?(' — '+fmt(it.price.suggested)+' '+it.price.cur):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
     const sb2 = document.createElement('button'); sb2.textContent = '⭐'; sb2.className = 'star'+(it.gallery?' on':''); sb2.title='أضف للمعرض';
     sb2.onclick = ()=>{ const l=getSaved(); const x=l.find(y=>y.id===it.id); x.gallery=!x.gallery; setSaved(l); sb2.classList.toggle('on', x.gallery); };
@@ -1102,6 +1102,8 @@ initAuth();
     secs.push(['المقاسات',[['الصدر',c.bust],['الخصر',c.waist],['الأرداف',c.hips],['الطول',c.len],['الكتف',c.shoulder],['طول الذراع',c.arm],['محيط الرقبة',c.neck]].map(r=>[r[0],r[1]?(r[1]+' سم'):'—'])]);
     secs.push(['تفاصيل التصميم',[['النوع',modeName],['الياقة',g('neck')],['الصدر',g('bodice')],['الأكمام',g('sleeves')],['الخصر',g('waist')],['التنورة',g('skirt')],['الظهر',g('back')],['الذيل',g('train')],['الإضافات',ex],['نوع القماش',FABRIC_NAMES[st.fabric]],['لون القماش',colTxt]]]);
     secs.push(['المبلغ',[['التكلفة',p.entered?(fmt(p.cost)+' '+p.cur):'—'],['المبلغ المطلوب',p.entered?(fmt(p.suggested)+' '+p.cur):'—']]]);
+    if(window.I18N&&I18N.lang==='en'){ for(let i=0;i<secs.length;i++){ secs[i]=[I18N.tr(secs[i][0]),secs[i][1].map(r=>[I18N.tr(r[0]),I18N.tr(String(r[1]))])]; } }
+    const EN=!!(window.I18N&&I18N.lang==='en');
     const W=1240, colR=1200, colL=700, imgW=620, imgH=1240, top=190, F=26, LH=40;
     const cv=document.createElement('canvas'); cv.width=W; cv.height=1754; let x=cv.getContext('2d');
     function wrap(t,maxW){ const words=String(t).split(/\s+/),lines=[];let l='';for(const w of words){const tt=l?l+' '+w:w; if(x.measureText(tt).width>maxW&&l){lines.push(l);l=w;}else l=tt;} if(l)lines.push(l); return lines; }
@@ -1117,10 +1119,13 @@ initAuth();
       if(c.notes){ if(draw){ x.fillStyle='#000'; x.font='bold 30px Tahoma,Arial,sans-serif'; x.fillText('ملاحظات',colR,y+30); x.fillStyle='#000'; x.fillRect(colL,y+42,colR-colL,3); } y+=62; x.font=F+'px Tahoma,Arial,sans-serif'; const ls=wrap(c.notes,colR-colL); if(draw){ x.fillStyle='#111'; ls.forEach((l,i)=>x.fillText(l,colR,y+28+i*LH)); } y+=ls.length*LH+10; }
       return y; }
     const need=layout(false); const sigY=Math.max(need,top+imgH)+50; const H=Math.max(1754,sigY+230); cv.height=H; x=cv.getContext('2d');
+    if(EN){ const _ft=x.fillText.bind(x), _di=x.drawImage.bind(x); x.setTransform(-1,0,0,1,W,0);
+      x.fillText=function(t,px,py){ t=I18N.tr(String(t)); const al=x.textAlign; const a2=al==='right'?'left':al==='left'?'right':al; x.save(); x.setTransform(1,0,0,1,0,0); x.direction='ltr'; x.textAlign=a2; _ft(t,W-px,py); x.restore(); };
+      x.drawImage=function(im,dx,dy,dw,dh){ x.save(); x.setTransform(1,0,0,1,0,0); _di(im,W-dx-dw,dy,dw,dh); x.restore(); }; }
     x.fillStyle='#fff'; x.fillRect(0,0,W,H);
     x.fillStyle='#fff'; x.fillRect(0,0,W,130); x.fillStyle='#000'; x.fillRect(0,126,W,4); x.direction='rtl'; x.textAlign='right'; x.fillStyle='#000'; x.font='bold 44px Tahoma,Arial,sans-serif';
     x.fillText('ورقة تصميم فستان'+(shopName()?(' | '+shopName()):''),colR,70);
-    x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#333'; x.fillText(new Date().toLocaleDateString('ar-EG')+(st._code?(' | كود: '+st._code):''),colR,108);
+    x.font='24px Tahoma,Arial,sans-serif'; x.fillStyle='#333'; x.fillText(new Date().toLocaleDateString((window.I18N&&I18N.lang==='en'?'en-US':'ar-EG'))+(st._code?(' | '+(EN?'Code: ':'كود: ')+st._code):''),colR,108);
     x.textAlign='left'; x.direction='ltr'; x.fillStyle='#000'; x.font='bold 46px Tahoma,Arial,sans-serif'; x.fillText(st._code||'',40,80); x.font='22px Tahoma,Arial,sans-serif'; x.fillText('كود الموديل',40,110); x.textAlign='right'; x.direction='rtl';
     x.fillStyle='#f4f4f4'; x.fillRect(40,top,imgW,imgH); x.drawImage(comp,40,top,imgW,imgH); x.strokeStyle='#000'; x.lineWidth=3; x.strokeRect(40,top,imgW,imgH);
     layout(true);
