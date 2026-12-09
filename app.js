@@ -410,7 +410,8 @@ function custInfo(){
     name: $('custName').value.trim(), occ: $('custOcc').value.trim(), date: $('custDate').value,
     bust: $('mBust').value, waist: $('mWaist').value, hips: $('mHips').value, len: $('mLen').value,
     shoulder: $('mShoulder').value, arm: $('mArm').value, neck: $('mNeck').value,
-    notes: $('custNotes').value.trim()
+    notes: $('custNotes').value.trim(),
+    designer: $('custDesigner').value.trim(), tailor: $('custTailor').value.trim(), sender: $('custSender').value.trim()
   };
 }
 function setCust(c){
@@ -418,6 +419,7 @@ function setCust(c){
   $('mBust').value=c.bust||''; $('mWaist').value=c.waist||''; $('mHips').value=c.hips||'';
   $('mLen').value=c.len||''; $('mShoulder').value=c.shoulder||''; $('mArm').value=c.arm||''; $('mNeck').value=c.neck||'';
   $('custNotes').value=c.notes||'';
+  $('custDesigner').value=c.designer||''; $('custTailor').value=c.tailor||''; $('custSender').value=c.sender||'';
 }
 
 /* ---------- حساب السعر ---------- */
@@ -515,6 +517,7 @@ async function exportCard(){
   ctx.fillStyle = '#e9d5ff';
   line(c.name ? `👤 الزبونة: ${c.name}` : '');
   line(c.occ ? `🎉 المناسبة: ${c.occ}` : '');
+  line(c.designer ? `✏️ المصمم: ${c.designer}` : ''); line(c.tailor ? `🧵 الخياط: ${c.tailor}` : ''); line(c.sender ? `📤 المرسل: ${c.sender}` : '');
   line(c.date ? `📅 التسليم: ${c.date}` : '');
   const ms = [c.bust&&`صدر ${c.bust}`, c.waist&&`خصر ${c.waist}`, c.hips&&`أرداف ${c.hips}`, c.len&&`طول ${c.len}`].filter(Boolean).join(' | ');
   line(ms ? `📏 المقاسات: ${ms} سم` : '');
@@ -1062,7 +1065,7 @@ initAuth();
   function orderText(){
     const c=custInfo(), p=priceInfo(); const m=measLines(c).map(x=>x[0]+': '+x[1]+' سم').join(' | ');
     const url=location.origin+location.pathname+'#d='+encodeObj(designPayload());
-    return `👗 طلب فستان${shopName()?(' - '+shopName()):''}\n${c.name?('الاسم: '+c.name+'\n'):''}${c.occ?('المناسبة: '+c.occ+'\n'):''}${c.date?('التسليم: '+c.date+'\n'):''}${summaryText()}\n${m?('المقاسات: '+m+'\n'):''}${p.entered?('السعر المقترح: '+fmt(p.suggested)+' '+p.cur+'\n'):''}${c.notes?('ملاحظات: '+c.notes+'\n'):''}افتح التصميم: ${url}`;
+    return `👗 طلب فستان${shopName()?(' - '+shopName()):''}\n${c.name?('الاسم: '+c.name+'\n'):''}${c.designer?('المصمم: '+c.designer+'\n'):''}${c.tailor?('الخياط: '+c.tailor+'\n'):''}${c.sender?('المرسل: '+c.sender+'\n'):''}${c.occ?('المناسبة: '+c.occ+'\n'):''}${c.date?('التسليم: '+c.date+'\n'):''}${summaryText()}\n${m?('المقاسات: '+m+'\n'):''}${p.entered?('السعر المقترح: '+fmt(p.suggested)+' '+p.cur+'\n'):''}${c.notes?('ملاحظات: '+c.notes+'\n'):''}افتح التصميم: ${url}`;
   }
   $('waBtn').onclick=()=>{
     const n=($('shopWa').value||'').replace(/\D/g,'');
@@ -1076,7 +1079,7 @@ initAuth();
     const det=[['الياقة','neck'],['الصدر','bodice'],['الأكمام','sleeves'],['الخصر','waist'],['التنورة','skirt'],['الظهر','back'],['الذيل','train']].map(x=>`<tr><td>${x[0]}</td><td>${esc(g(x[1]))}</td></tr>`).join('');
     const ex=selExtras().map(e=>e.t).join('، ')||'بدون';
     const html=`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>ورقة شغل</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:18px;color:#111}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;border-bottom:2px solid #8b5cf6;padding-bottom:3px;margin:14px 0 6px}table{border-collapse:collapse;width:100%}td{border:1px solid #bbb;padding:5px 8px;font-size:14px}td:first-child{background:#f3eefc;width:35%;font-weight:bold}.imgs{display:flex;gap:10px;justify-content:center}.imgs svg{height:330px;width:auto}.cols{display:flex;gap:14px}.cols>div{flex:1}small{color:#555}</style><h1>ورقة شغل للخياطة${shopName()?(' | '+esc(shopName())):''}</h1><small>${new Date().toLocaleDateString('ar-EG')}${st._code?(' | كود: '+esc(st._code)):''}</small>
-<h2>الزبونة</h2><table><tr><td>الاسم</td><td>${esc(c.name)}</td></tr><tr><td>المناسبة</td><td>${esc(c.occ)}</td></tr><tr><td>تاريخ التسليم</td><td>${esc(c.date)}</td></tr></table>
+<h2>الزبونة</h2><table><tr><td>الاسم</td><td>${esc(c.name)}</td></tr><tr><td>المناسبة</td><td>${esc(c.occ)}</td></tr><tr><td>تاريخ التسليم</td><td>${esc(c.date)}</td></tr><tr><td>المصمم</td><td>${esc(c.designer)}</td></tr><tr><td>الخياط</td><td>${esc(c.tailor)}</td></tr><tr><td>المرسل</td><td>${esc(c.sender)}</td></tr></table>
 <div class="imgs">${f}${b}</div>
 <div class="cols"><div><h2>المقاسات</h2><table>${rows}</table></div><div><h2>تفاصيل التصميم</h2><table>${det}<tr><td>الإضافات</td><td>${esc(ex)}</td></tr><tr><td>القماش</td><td>${esc(FABRIC_NAMES[st.fabric])}</td></tr></table></div></div>
 ${p.entered?`<h2>التكلفة</h2><table><tr><td>الإجمالي</td><td>${fmt(p.cost)} ${p.cur}</td></tr><tr><td>السعر المقترح</td><td>${fmt(p.suggested)} ${p.cur}</td></tr></table>`:''}
