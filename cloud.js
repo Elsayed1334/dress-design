@@ -50,7 +50,30 @@ function cloudGate(){
         toast('تم إنشاء حساب المدير ✅');
         return;
       }
-      const cred=await auth.signInWithEmailAndPassword(emailOf(u),p);
+      let cred;
+      try{
+        cred=await auth.signInWithEmailAndPassword(emailOf(u),p);
+      }catch(e){
+        const code=String(e&&(e.code||e.message)||'');
+        if(/user-not-found|invalid-credential|INVALID_LOGIN/i.test(code)){
+          const local=AUTH.users().find(x=>x.u===u&&x.p===p&&x.role===lgRole);
+          if(local){
+            try{
+              const j=await restSignUp(emailOf(u),p);
+              cred=await auth.signInWithEmailAndPassword(emailOf(u),p);
+              await db.collection('users').doc(j.localId).set({u,role:local.role,createdAt:new Date().toISOString(),migrated:true});
+              if(local.role==='manager') mgrCache={at:Date.now(),val:true};
+              AUTH.setSession({u,role:local.role,uid:j.localId,cloud:true}); applyRole(); startSync();
+              toast('تم نقل حسابك للسيرفر ✅');
+              return;
+            }catch(e2){
+              if(/EMAIL_EXISTS|email-already/i.test(String(e2&&(e2.code||e2.message)||''))){ lgError('بيانات الدخول غلط أو الدور مش مطابق'); return; }
+              throw e2;
+            }
+          }
+        }
+        throw e;
+      }
       const uid=cred.user.uid;
       const doc=await db.collection('users').doc(uid).get();
       if(!doc.exists){ await auth.signOut(); lgError('الحساب ده مش متسجل في المحل'); return; }
