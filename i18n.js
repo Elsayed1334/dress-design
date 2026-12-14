@@ -1,6 +1,10 @@
 /* عربي / English: قاموس + مترجم DOM */
 (function(){
 var EX={
+'لا توجد زبائن محفوظات بعد — احفظ أي تصميم باسم الزبونة وستُضاف تلقائيًا':'No saved customers yet — save any design with the customer name and she is added automatically',
+'لا توجد طلبات بعد — اضغط "＋ طلب جديد"':'No orders yet — tap "＋ New order"',
+'أول مرة على الجهاز ده: اكتب اسم وكلمة سر جداد وهيتعمل بيهم حساب المدير.':'First time on this device: type a new username and password and a manager account is created with them.',
+'لا توجد زبائن محفوظات بعد — احفظ أي تصميم باسم الزبونة وستُضاف تلقائيًا.':'No saved customers yet — save any design with the customer name and she is added automatically',
 'خارجية: المصمم يدخل المقاسات بنفسه — داخلية: بتبعت إشعار لفنية القياس. لازم يتكتب السعر في قسم حساب السعر الأول.':'External: the designer enters the measurements himself — in-house: the measurement technician gets a notice. The price must be entered in the Pricing section first.',
 'بيحمّل نسخة احتياطية JSON الأول، بعدين يرفع الطلبات والتصاميم والزبائن للسيرفر. اعمله مرة واحدة بعد ما تجرب المزامنة.':'Downloads a JSON backup first, then uploads the orders, designs and customers to the server. Do it once, after you have tested the sync.',
 '👑 تاج الأناقة':'Elegance Crown',
