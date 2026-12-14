@@ -1,6 +1,8 @@
 /* عربي / English: قاموس + مترجم DOM */
 (function(){
 var EX={
+'خارجية: المصمم يدخل المقاسات بنفسه — داخلية: بتبعت إشعار لفنية القياس. لازم يتكتب السعر في قسم حساب السعر الأول.':'External: the designer enters the measurements himself — in-house: the measurement technician gets a notice. The price must be entered in the Pricing section first.',
+'بيحمّل نسخة احتياطية JSON الأول، بعدين يرفع الطلبات والتصاميم والزبائن للسيرفر. اعمله مرة واحدة بعد ما تجرب المزامنة.':'Downloads a JSON backup first, then uploads the orders, designs and customers to the server. Do it once, after you have tested the sync.',
 '👑 تاج الأناقة':'Elegance Crown',
 '📏 القياس':'Measurements',
 '📋 الطلبات':'Orders',
