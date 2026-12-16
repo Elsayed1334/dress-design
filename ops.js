@@ -16,7 +16,7 @@ const tst=t=>{ if(window.toast) return window.toast(t); };
 /* ---------- سجل التعديلات ---------- */
 function audit(coll,action,label,changes){
   const a=J(K.audit,[]), s=sess();
-  a.unshift({at:new Date().toISOString(),u:s.u||'—',role:s.role||'—',coll,action,label:label||'',changes:changes||''});
+  a.unshift({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),u:s.u||'—',role:s.role||'—',coll,action,label:label||'',changes:changes||''});
   S(K.audit,a.slice(0,600));
 }
 window.__audit=audit;
@@ -217,7 +217,9 @@ function viewArrears(b){
     const b1=document.createElement('button'); b1.className='miniBtn'; b1.textContent='📲 تذكير'; b1.onclick=()=>waSend(o,'pay');
     const b2=document.createElement('button'); b2.className='miniBtn pri'; b2.textContent='✓ سدّد';
     b2.onclick=()=>{ if(!confirm('تسجيل سداد كامل المتبقي ('+fmt(rem(o))+')؟')) return; const l=ORD(); const i=l.findIndex(x=>x.id===o.id); if(i<0) return; l[i]=Object.assign({},l[i],{paid:l[i].total||0,updatedAt:new Date().toISOString()}); saveOrders(l); openOps('arrears'); tst('تم تسجيل السداد ✅'); };
-    bs.appendChild(b1); bs.appendChild(b2); row.appendChild(bs); L.appendChild(row);
+    bs.appendChild(b1);
+    const s0=sess(); if(s0.role==='manager'||s0.role==='employee') bs.appendChild(b2);
+    row.appendChild(bs); L.appendChild(row);
   });
 }
 /* ---------- 🗂️ السجل ---------- */

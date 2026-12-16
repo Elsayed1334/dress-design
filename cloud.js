@@ -112,7 +112,8 @@ const KNOWN={}; let pushT={};
 function collAllowed(c,write){
   const r=FB.role;
   if(r==='manager'||r==='employee') return true;
-  if(r==='tech') return c==='orders';
+  if(r==='accountant') return !write && (c==='orders'||c==='customers');
+  if(r==='tech') return c==='orders' || (!write && c==='customers');
   return false;
 }
 function serialize(c,item){
