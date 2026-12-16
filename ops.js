@@ -195,7 +195,7 @@ function viewStats(b){
     kpi(os.length,'طلب')+kpi(cs.length,'زبونة')+kpi(fmt(total)+' ر.س','إجمالي الطلبات')+
     kpi(fmt(paid)+' ر.س','المحصّل','ok')+kpi(fmt(total-paid)+' ر.س','المتبقي',total-paid?'warn':'ok')+kpi(fmt(avg)+' ر.س','متوسط الطلب')+
   '</div></div><div class="opsCard"><h3>المبيعات آخر '+keys.length+' شهور</h3><div class="bars">'+
-    (keys.length?keys.map(k=>'<div class="bar" style="height:'+Math.max(4,Math.round(months[k]/max*100))+'%" title="'+k+'"><span>'+k.slice(5)+'</span></div>').join(''):'<div style="color:#b9a8d8">مفيش بيانات كفاية</div>')+
+    (keys.length?keys.map(k=>{ const d2=new Date(k+'-01T00:00:00'); const lab=isNaN(d2)?k:d2.toLocaleDateString('ar-EG',{month:'short'}); return '<div class="bar" style="height:'+Math.max(4,Math.round(months[k]/max*100))+'%" title="'+k+'"><span>'+lab+'</span></div>'; }).join(''):'<div style="color:#b9a8d8">مفيش بيانات كفاية</div>')+
   '</div><div style="height:20px"></div></div><div class="opsCard"><h3>توزيع المراحل</h3><div class="opsList">'+
     Object.entries(stages).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="oi"><div>'+esc(k)+'</div><b>'+v+'</b></div>').join('')+'</div></div>'+
   '<div class="opsCard"><h3>أكثر الأقمشة</h3><div class="opsList">'+(topF.length?topF.map(([k,v])=>'<div class="oi"><div>'+esc(k)+'</div><b>'+v+'</b></div>').join(''):'<div class="oi">مفيش</div>')+'</div></div>'+
@@ -478,9 +478,11 @@ function orderCard(o){
   let y=170; const row=(k,v)=>{ x.textAlign='right'; x.direction='rtl'; x.font='bold 26px Tahoma'; x.fillStyle='#444'; x.fillText(k,W-40,y); x.font='28px Tahoma'; x.fillStyle='#111'; x.textAlign='left'; x.direction='ltr'; x.fillText(String(v==null?'':v),40,y); x.strokeStyle='#e5e7eb'; x.beginPath(); x.moveTo(40,y+12); x.lineTo(W-40,y+12); x.stroke(); y+=54; };
   row('الزبونة',o.cust||'—'); row('الجوال',o.phone||'—'); row('الاستلام',o.due||'—'); row('القماش',o.fabric||'—');
   row('الإجمالي',fmt(o.total)); row('المدفوع',fmt(o.paid)); row('المتبقي',fmt(rem(o)));
-  if(o.size&&o.size.meas){ const m=o.size.meas; row('المقاسات',['bust','waist','hips','len','shoulder','arm','neck'].map(k=>m[k]?k+' '+m[k]:'').filter(Boolean).join(' / ')); }
+  if(o.size&&o.size.meas){ const m=o.size.meas, LN={bust:'صدر',waist:'خصر',hips:'أرداف',len:'طول',shoulder:'كتف',arm:'ذراع',neck:'رقبة'}; row('المقاسات',['bust','waist','hips','len','shoulder','arm','neck'].map(k=>m[k]?(LN[k]+' '+m[k]):'').filter(Boolean).join(' / ')); }
+  if(o.size&&o.size.type==='ready'){ row('المقاس',o.size.ready||'—'); }
   if(o.notes){ x.textAlign='right'; x.direction='rtl'; x.font='bold 26px Tahoma'; x.fillStyle='#444'; x.fillText('ملاحظات',W-40,y); y+=36; x.font='24px Tahoma'; x.fillStyle='#111'; const words=String(o.notes).split(/\s+/); let line=''; words.forEach(w=>{ const t=line?line+' '+w:w; if(x.measureText(t).width>W-90){ x.fillText(line,W-40,y); y+=34; line=w; } else line=t; }); if(line){ x.fillText(line,W-40,y); y+=40; } }
   try{ if(window.JsBarcode&&o.code){ const bc=document.createElement('canvas'); JsBarcode(bc,o.code,{format:'CODE128',displayValue:true,fontSize:20,margin:6,height:80,width:2}); const bw=Math.min(600,bc.width); x.drawImage(bc,(W-bw)/2,Math.min(H-260,y+30),bw,bc.height*bw/bc.width); } }catch(e){}
+  x.font='20px Tahoma'; x.fillStyle='#6b7280'; x.textAlign='center'; x.direction='rtl'; x.fillText('كارت داخلي — برجاء إحضاره وقت الاستلام',W/2,H-170);
   x.strokeStyle='#111'; x.beginPath(); x.moveTo(60,H-90); x.lineTo(360,H-90); x.stroke();
   x.font='22px Tahoma'; x.fillStyle='#111'; x.textAlign='center'; x.direction='rtl'; x.fillText('توقيع الاستلام',210,H-60);
   return cv;
