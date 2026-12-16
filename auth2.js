@@ -162,6 +162,7 @@ async function bioUnlock(){
   return !!a;
 }
 window.__lockMaybe=function(){
+  if(unlocked){ const m0=$('pinLock'); if(m0) m0.classList.remove('open'); return; }
   const s=AUTH.session(); const p=pinGet();
   if(!s||!p){ const m=$('pinLock'); if(m) m.classList.remove('open'); return; }
   const m=lockEl(); buf=''; dots(); msg('');
