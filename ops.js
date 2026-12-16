@@ -149,7 +149,7 @@ function viewToday(b){
   '<div class="opsCard"><h3>🕒 حضور النهارده</h3><div class="opsList" id="tdAtt"></div></div>'+
   '<div class="opsCard"><h3>⚠️ تنبيهات</h3><div class="opsList" id="tdAlert"></div></div>';
   const L=$('tdList');
-  const work=[...late,...dueToday,...ready,...meas].slice(0,14);
+  const seen={}, work=[...late,...dueToday,...ready,...meas].filter(o=>{ if(seen[o.id]) return false; seen[o.id]=1; return true; }).slice(0,14);
   if(!work.length) L.innerHTML='<div class="oi">مفيش شغل مستحق النهارده 👌</div>';
   work.forEach(o=>{
     const dl=daysLate(o);
