@@ -10,7 +10,7 @@ const PERM={
   tech:['orders','dashboard'],
   guest:[]
 };
-window.can=function(f){ const s=window.AUTH&&AUTH.session(); const r=(s&&s.role)||'guest'; return (PERM[r]||[]).includes(f); };
+window.can=function(f){ const s=(typeof AUTH!=='undefined'&&AUTH.session()); const r=(s&&s.role)||'guest'; return (PERM[r]||[]).includes(f); };
 window.PERM=PERM;
 function err(t){ const e=$('lgErr'); if(e) e.textContent=t||''; }
 function emailOf(u){
@@ -53,7 +53,7 @@ function setRole(r){
 window.setLgRole=setRole;
 /* ---------- الصلاحيات على الواجهة ---------- */
 window.applyRole=function(){
-  const s=window.AUTH&&AUTH.session(); if(!s) return;
+  const s=(typeof AUTH!=='undefined'&&AUTH.session()); if(!s) return;
   const r=s.role||'guest', m=r==='manager', staff=r!=='guest';
   const show=(id,on)=>{ const e=$(id); if(e) e.style.display=on?'':'none'; };
   show('ordersBtn',staff); show('custBtn',staff); show('savedBtn',r!=='guest');

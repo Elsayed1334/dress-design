@@ -8,7 +8,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const fmt=n=>Number(n||0).toLocaleString('ar-EG',{maximumFractionDigits:2});
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ORD=()=>getOrders(), CUS=()=>getCustomers();
-const sess=()=>(window.AUTH&&AUTH.session())||{};
+const sess=()=>((typeof AUTH!=='undefined'&&AUTH.session()))||{};
 const dstr=d=>{ if(!d) return ''; const t=new Date(d+'T00:00:00'); return isNaN(t)?d:t.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'}); };
 const daysLate=o=>{ if(!o.due) return 0; const d=new Date(o.due+'T00:00:00'); if(isNaN(d)) return 0; return Math.floor((new Date(today()+'T00:00:00')-d)/86400000); };
 const rem=o=>Math.max(0,(o.total||0)-(o.paid||0));
