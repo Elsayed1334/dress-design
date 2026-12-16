@@ -231,7 +231,7 @@ function logoutWrap(){
     firebase.initializeApp(CFG);
     auth=firebase.auth(); db=firebase.firestore();
     FB.auth=auth; FB.db=db; FB.ready=true;
-    cloudGate(); cloudEmps(); bindMigrate(); logoutWrap();
+    if(!window.__authLogin) cloudGate(); cloudEmps(); bindMigrate(); logoutWrap();
     const s=AUTH.session();
     if(s&&s.cloud){
       auth.onAuthStateChanged(u=>{
