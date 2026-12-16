@@ -85,6 +85,7 @@ async function doLogin(){
     if(!doc||!doc.exists){ await FB.auth.signOut(); throw new Error('NO_PROFILE'); }
     const data=doc.data();
     if(data.role!==curRole){ await FB.auth.signOut(); throw new Error('ROLE_MISMATCH'); }
+    unlocked=false;
     AUTH.setSession({u:data.u||u,role:data.role,uid,cloud:true,at:Date.now()});
     try{ FB.startSync(); }catch(e){}
     window.applyRole();
@@ -122,14 +123,14 @@ function lockEl(){
     b.onclick=()=>press(k);
     pad.appendChild(b);
   });
-  m.querySelector('#plPass').onclick=()=>{ localStorage.removeItem('dress_pin'); m.classList.remove('open'); showGate(true); };
+  m.querySelector('#plPass').onclick=()=>{ localStorage.removeItem('dress_pin'); unlocked=true; m.classList.remove('open'); showGate(true); };
   m.querySelector('#plBio').onclick=async()=>{
     try{ if(await bioUnlock()){ unlockNow(); } else msg('مقدرناش نتحقق من البصمة — جرب الـPIN'); }
     catch(e){ msg('البصمة مش متاحة على الجهاز ده — استخدم الـPIN'); }
   };
   return m;
 }
-let buf='', busy=false;
+let buf='', busy=false, unlocked=false;
 function msg(t){ const e=$('plMsg'); if(e) e.textContent=t||''; }
 function dots(){ const e=$('plDots'); if(!e) return; const p=pinGet(); const n=(p&&p.len)||4; e.innerHTML=Array.from({length:n},(_,i)=>'<span class="'+(i<buf.length?'on':'')+'"></span>').join(''); }
 async function press(k){
@@ -150,7 +151,7 @@ async function check(){
   busy=false;
 }
 function unlockNow(){
-  buf=''; dots(); msg('');
+  buf=''; dots(); msg(''); unlocked=true;
   const m=$('pinLock'); if(m) m.classList.remove('open');
   const s=AUTH.session(); if(s){ window.applyRole(); try{ FB.startSync&&FB.startSync(); }catch(e){} }
 }
