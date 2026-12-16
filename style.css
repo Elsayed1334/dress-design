@@ -218,3 +218,5 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .mgTxt b{color:#fde68a}
 .barcode{display:block;height:44px}
 .bcWrap{background:#fff;border-radius:6px;padding:3px 4px;display:inline-block}
+.btn.save{width:100%;background:linear-gradient(135deg,#8b5cf6,#6d28d9);border:0;color:#fff;border-radius:13px;padding:12px;font-size:15px;font-family:Tahoma;font-weight:700;cursor:pointer}
+.btn.save:active{transform:scale(.98)}
