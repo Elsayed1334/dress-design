@@ -227,3 +227,11 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .wmList{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .wmList button{background:#ffffff10;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:11px;font-size:14px;font-family:Tahoma;cursor:pointer;text-align:right}
 .wmList button:active{transform:scale(.98)}
+/* ---------- شارة حالة المزامنة ---------- */
+.syncBadge{background:#ffffff18;border:1px solid #ffffff2e;color:#e9d5ff;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.syncBadge[data-s="ok"]{background:#14532d33;border-color:#22c55e66;color:#86efac}
+.syncBadge[data-s="busy"]{background:#1e3a8a33;border-color:#60a5fa66;color:#bfdbfe}
+.syncBadge[data-s="local"]{background:#78350f33;border-color:#f59e0b66;color:#fcd34d}
+.syncGateLine{margin-top:14px;padding-top:10px;border-top:1px solid #ffffff1a;font-size:11.5px;color:#b9a8d8;display:flex;align-items:center;justify-content:center;gap:6px}
+.syncGateLine .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block}
+.syncGateLine .dot.ok{background:#22c55e}

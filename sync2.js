@@ -22,9 +22,61 @@ function status(msg,bad){ const e=document.getElementById('cloudStatus'); if(e){
 function kill(coll,e){
   dead[coll]=1;
   const c=(e&&(e.code||e.message))||'';
+  markFail(/permission|insufficient|PERMISSION_DENIED/i.test(c)?'القواعد رفضت الكتابة ('+coll+')':'مشكلة اتصال ('+coll+')');
   if(/permission|insufficient|PERMISSION_DENIED/i.test(c)){
     if(!warned){ warned=true; status('☁️ البيانات الجديدة محفوظة على الجهاز — المزامنة السحابية بانتظار القواعد',true); }
   }
+}
+/* ---------- شارة حالة المزامنة ---------- */
+const LK='dress_sync_last';
+const lastOK=()=>{ try{ return JSON.parse(localStorage.getItem(LK)||'null'); }catch(e){ return null; } };
+const fmtT=t=>{ if(!t) return ''; const d=new Date(t); return d.toLocaleDateString('ar-EG',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); };
+let badgeState='local', badgeNote='';
+function paint(){
+  const b=document.getElementById('syncBadge'), g=document.getElementById('syncGateLine'), l=lastOK();
+  if(b){
+    b.dataset.s=badgeState;
+    b.textContent = badgeState==='ok' ? 'متزامن ✓' : badgeState==='busy' ? 'بيزامن…' : 'على الجهاز بس';
+    b.title = (badgeState==='local' ? (badgeNote||'المزامنة السحابية مش شغالة') + ' — ' : '') + (l?('آخر نجاح: '+fmtT(l.at)):'لسه ماحصلش رفع ناجح');
+  }
+  if(g) g.innerHTML = l ? ('<span class="dot ok"></span> آخر مزامنة على الجهاز ده: '+fmtT(l.at)) : ('<span class="dot"></span> لسه ماحصلتش مزامنة على الجهاز ده');
+}
+function mountBadges(){
+  const hb=document.querySelector('.hbtns');
+  if(hb&&!document.getElementById('syncBadge')){
+    const b=document.createElement('span'); b.id='syncBadge'; b.className='syncBadge'; b.onclick=panel;
+    const rb=document.getElementById('roleBadge');
+    if(rb&&rb.parentNode===hb) hb.insertBefore(b,rb); else hb.appendChild(b);
+  }
+  const card=document.querySelector('#loginGate .lgCard');
+  if(card&&!document.getElementById('syncGateLine')){
+    const d=document.createElement('div'); d.id='syncGateLine'; d.className='syncGateLine';
+    card.appendChild(d);
+  }
+  paint();
+}
+function setState(s,note){ badgeState=s; badgeNote=note||''; paint(); }
+function markOK(){
+  const l=lastOK();
+  if(!l||Date.now()-new Date(l.at).getTime()>20000) localStorage.setItem(LK,JSON.stringify({at:new Date().toISOString()}));
+  setState('ok');
+}
+function markFail(r){ setState('local',r||'فشل الرفع'); }
+function panel(){
+  let m=document.getElementById('syncPanel');
+  if(m) m.remove();
+  m=document.createElement('div'); m.id='syncPanel'; m.className='waMenu';
+  const l=lastOK();
+  const st={ok:'متزامن ✓',busy:'بيزامن…',local:'على الجهاز بس'}[badgeState]||badgeState;
+  m.innerHTML='<div class="wmCard"><h4>☁️ حالة المزامنة</h4>'+
+    '<div class="opsList"><div class="oi"><div>الحالة</div><b>'+st+'</b></div>'+
+    '<div class="oi"><div>آخر مزامنة ناجحة</div><b>'+(l?fmtT(l.at):'لسه ماحصلتش')+'</b></div>'+
+    (badgeNote?('<div class="oi"><div>السبب</div><b style="font-size:12px;max-width:60%;text-align:left">'+badgeNote.replace(/[<>]/g,'')+'</b></div>'):'')+
+    '</div><div class="wmList"><button type="button" id="spNow">🔄 جرّب المزامنة دلوقتي</button><button type="button" id="spX">✕ إغلاق</button></div></div>';
+  document.body.appendChild(m);
+  m.querySelector('#spX').onclick=()=>m.remove();
+  m.addEventListener('click',e=>{ if(e.target===m) m.remove(); });
+  m.querySelector('#spNow').onclick=()=>{ m.remove(); setState('busy'); window.__syncNow(); setTimeout(paint,1200); };
 }
 /* ---------- رفع ---------- */
 function pushStore(st){
@@ -42,12 +94,14 @@ function pushStore(st){
   ops.forEach(([id,,sig])=>{ known[id]=sig; });
   pushed[st.coll]=known;
   const run=async()=>{
+    setState('busy');
     for(let i=0;i<ops.length;i+=400){
       const b=FB.db.batch();
       ops.slice(i,i+400).forEach(([id,data])=>{ b.set(FB.db.collection(st.coll).doc(id),data,{merge:true}); });
       try{ await b.commit(); }
       catch(e){ delete pushed[st.coll]; kill(st.coll,e); return; }
     }
+    markOK();
   };
   return run();
 }
@@ -80,8 +134,9 @@ function pushRates(){
   if(!canWrite()||dead.settings) return Promise.resolve();
   const r=J('dress_rates',null); if(!r) return Promise.resolve();
   const sig=JSON.stringify(r); if(pushed.settings===sig) return Promise.resolve();
-  pushed.settings=sig;
+  pushed.settings=sig; setState('busy');
   return FB.db.collection('settings').doc('rates').set({rates:r,at:new Date().toISOString()},{merge:true})
+    .then(()=>markOK())
     .catch(e=>{ pushed.settings=null; kill('settings',e); });
 }
 function listenRates(){
@@ -107,7 +162,8 @@ function pushHist(){
   const b=FB.db.batch();
   jobs.forEach(([cid,data,sig])=>{ b.set(FB.db.collection('meas_history').doc(cid),data,{merge:true}); known[cid]=sig; });
   pushed.meas_history=known;
-  return b.commit().catch(e=>{ delete pushed.meas_history; kill('meas_history',e); });
+  setState('busy');
+  return b.commit().then(()=>markOK()).catch(e=>{ delete pushed.meas_history; kill('meas_history',e); });
 }
 function listenHist(){
   subs.push(FB.db.collection('meas_history').onSnapshot(snap=>{
@@ -124,7 +180,11 @@ function listenHist(){
 }
 /* ---------- تشغيل ---------- */
 function start(){
-  if(started||!ready()||!canRead()) return;
+  if(started) return;
+  const s0=sess();
+  if(!s0||!s0.cloud){ setState('local','مش داخل بحساب مربوط بالسيرفر'); return; }
+  if(!ready()){ setState('local','السيرفر لسه بيحمّل'); return; }
+  if(!canRead()){ setState('local','الدور ده مش بيزامن'); return; }
   started=true;
   try{
     ST.forEach(st=>{ listen(st); pushStore(st); });
@@ -138,6 +198,18 @@ function tick(){
   pushRates(); pushHist();
 }
 window.__syncNow=tick;
+function boot(){
+  try{ mountBadges(); }catch(e){}
+  try{
+    const cs=document.getElementById('cloudStatus');
+    if(cs&&window.MutationObserver){
+      new MutationObserver(()=>{ const t=cs.textContent||''; if(t.indexOf('⚠️')>=0) markFail(t.replace('⚠️','').trim()); else if(t.indexOf('☁️')>=0) markOK(); }).observe(cs,{childList:true,characterData:true,subtree:true});
+    }
+  }catch(e){}
+  tick();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+setTimeout(boot,1500); setTimeout(boot,4000);
 setInterval(tick,6000);
 window.addEventListener('online',()=>{ started=false; warned=false; tick(); });
 })();
