@@ -2,7 +2,7 @@
 (function(){
 const $=id=>document.getElementById(id);
 const norm=v=>{let d=String(v||'').replace(/\D/g,''); if(d.startsWith('00')) d=d.slice(2); else if(d.startsWith('0')) d='966'+d.slice(1); return d;};
-const DEF={dress_wa_designer:'966509384995', dress_wa_tech:'966598646606'};
+const DEF={dress_wa_designer:'966509384995', dress_wa_tech:'966509384995'};
 function bind(id,key){ const e=$(id); e.value=localStorage.getItem(key)||DEF[key]; e.onchange=()=>{ e.value=norm(e.value); localStorage.setItem(key,e.value); }; }
 bind('waDesigner','dress_wa_designer'); bind('waTech','dress_wa_tech');
 const waD=()=>norm(localStorage.getItem('dress_wa_designer')||DEF.dress_wa_designer), waT=()=>norm(localStorage.getItem('dress_wa_tech')||DEF.dress_wa_tech);
