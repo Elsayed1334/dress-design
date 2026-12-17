@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 /* ---- صورة الموديل المختار من المكتبة ---- */
 const card=$('previewCard');
 const rv=document.createElement('div'); rv.id='refView'; rv.innerHTML='<img alt="">'; card.insertBefore(rv,$('dressView').nextSibling);
-const rb=document.createElement('div'); rb.id='refBar'; rb.innerHTML='<button type="button" id="refSwap" class="hbtn">🔄 تبديل</button><span id="refLbl"></span>'; card.appendChild(rb);
+const rb=document.createElement('div'); rb.id='refBar'; rb.innerHTML='<button type="button" id="refSwap" class="hbtn"> تبديل</button><span id="refLbl"></span>'; card.appendChild(rb);
 function syncRef(){
   const on=!!(st&&st._ref&&st._refOn!==false), has=!!(st&&st._ref);
   card.classList.toggle('refon',on); rb.style.display=has?'flex':'none';
@@ -23,7 +23,7 @@ window.cmComposite=async function(){
   return oldComp.apply(this,arguments);
 };
 /* ---- تكبير الصورة ---- */
-const lb=document.createElement('div'); lb.id='lightbox'; lb.innerHTML='<div id="lbBox"><img id="lbImg" alt=""><div id="lbCap"></div><div id="lbBtns"><button type="button" id="lbPick" class="btn save">✅ اختيار الموديل</button><button type="button" id="lbX" class="hbtn">✕ إغلاق</button></div></div>';
+const lb=document.createElement('div'); lb.id='lightbox'; lb.innerHTML='<div id="lbBox"><img id="lbImg" alt=""><div id="lbCap"></div><div id="lbBtns"><button type="button" id="lbPick" class="btn save"> اختيار الموديل</button><button type="button" id="lbX" class="hbtn"> إغلاق</button></div></div>';
 document.body.appendChild(lb);
 let lbCard=null;
 function openLb(src,cap,cardEl){ lbCard=cardEl||null; $('lbImg').src=src; $('lbCap').textContent=cap||''; $('lbPick').style.display=cardEl?'':'none'; lb.classList.add('open'); }
@@ -46,14 +46,14 @@ $('ordersList').parentNode.insertBefore(fb,$('ordersList'));
 fb.onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; window.ordFilter=b.dataset.f; [...fb.children].forEach(x=>x.classList.toggle('on',x===b)); renderOrders(); };
 function waNum(p){ let d=String(p||'').replace(/[^\d+]/g,''); if(d.startsWith('+')) return d.slice(1); if(d.startsWith('00')) return d.slice(2); if(d.startsWith('0')) return '966'+d.slice(1); return d; }
 window.ordExtra=function(o,bs){
-  const b=document.createElement('button'); b.textContent='📲 جاهز'; b.title='رسالة واتساب جاهزة للزبونة';
+  const b=document.createElement('button'); b.textContent=' جاهز'; b.title='رسالة واتساب جاهزة للزبونة';
   b.onclick=()=>{ if(!o.phone){ toast('مفيش رقم جوال للطلب ده. اضغط تعديل وأضف الرقم'); return; }
     const rem=(o.total||0)-(o.paid||0); const sh=shopName();
-    const t='أهلاً '+(o.cust||'')+' 🌸\nفستانك'+(o.code?(' (كود '+o.code+')'):'')+' جاهز للاستلام ✅'+(rem>0?('\nالمتبقي: '+fmt(rem)+' ريال'):'')+'\nنسعد بزيارتك'+(sh?(' — '+sh):'');
+    const t='أهلاً '+(o.cust||'')+' \nفستانك'+(o.code?(' (كود '+o.code+')'):'')+' جاهز للاستلام '+(rem>0?('\nالمتبقي: '+fmt(rem)+' ريال'):'')+'\nنسعد بزيارتك'+(sh?(' — '+sh):'');
     window.open('https://wa.me/'+waNum(o.phone)+'?text='+encodeURIComponent(t),'_blank'); };
   bs.appendChild(b);
   const sv=o.code?getSaved().find(x=>x.code===o.code):null;
-  const ob=document.createElement('button'); ob.textContent='🧷 فتح التصميم'; ob.title='فتح التصميم بكود الموديل لإدخال المقاسات';
+  const ob=document.createElement('button'); ob.textContent=' فتح التصميم'; ob.title='فتح التصميم بكود الموديل لإدخال المقاسات';
   ob.onclick=()=>{ if(!sv){ toast('مفيش تصميم محفوظ بالكود ده على الجهاز ده. افتحي لينك التصميم'); return; } window.openSaved(sv); };
   bs.appendChild(ob);
 };
@@ -70,11 +70,11 @@ window.custExtra=function(cu,d,ds){
 /* ---- إرسال المقاسات للمحل ---- */
 (function(){
 const $=id=>document.getElementById(id);
-const b=document.createElement('button'); b.type='button'; b.className='abtn'; b.style.cssText='width:100%;margin-bottom:10px'; b.textContent='📲 ابعتي المقاسات للمحل (واتساب)';
+const b=document.createElement('button'); b.type='button'; b.className='abtn'; b.style.cssText='width:100%;margin-bottom:10px'; b.textContent=' ابعتي المقاسات للمحل (واتساب)';
 const lab=$('mTech').closest('label'); lab.parentNode.insertBefore(b,lab.nextSibling);
 b.onclick=()=>{ const c=custInfo(); const code=st._code||'';
   const L=MEAS_ALL.map(m=>[m[1],c[m[0]]]).filter(r=>r[1]).map(r=>r[0]+': '+r[1]+' سم');
   if(!L.length){ toast('اكتبي المقاسات الأول'); return; }
-  const t='📏 مقاسات'+(code?(' الموديل '+code):'')+(c.name?('\nالزبونة: '+c.name):'')+'\n'+L.join('\n')+(c.tech?('\nفنية القياس: '+c.tech):'');
+  const t=' مقاسات'+(code?(' الموديل '+code):'')+(c.name?('\nالزبونة: '+c.name):'')+'\n'+L.join('\n')+(c.tech?('\nفنية القياس: '+c.tech):'');
   const n=($('shopWa').value||'').replace(/\D/g,''); window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank'); };
 })();

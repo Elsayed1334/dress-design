@@ -2,7 +2,7 @@
 (function(){
 const $=id=>document.getElementById(id);
 const SITE='taj';
-window.ROLE_NAMES={manager:'👑 مدير',employee:'🧵 موظف',accountant:'🧮 محاسب',tech:'📏 فنية القياس',guest:'👀 ضيف'};
+window.ROLE_NAMES={manager:' مدير',employee:' موظف',accountant:' محاسب',tech:' فنية القياس',guest:' ضيف'};
 const PERM={
   manager:['design','orders','customers','saved','employees','stats','audit','fabrics','arrears','attendance','wages','backup','security','dashboard','print','settings'],
   accountant:['orders','customers','stats','arrears','wages','dashboard','print','backup'],
@@ -48,7 +48,7 @@ function setRole(r){
   document.querySelectorAll('#lgRoles .rb').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
   const c=$('lgCreds'); if(c) c.style.display = r==='guest' ? 'none' : '';
   const f=$('lgFirst'); if(f) f.style.display='none';
-  const b=$('liBtn'); if(b) b.textContent = r==='guest' ? '👀 دخول كضيف' : '🔑 دخول';
+  const b=$('liBtn'); if(b) b.textContent = r==='guest' ? ' دخول كضيف' : ' دخول';
 }
 window.setLgRole=setRole;
 /* ---------- الصلاحيات على الواجهة ---------- */
@@ -96,7 +96,7 @@ async function doLogin(){
       : e.message==='ROLE_MISMATCH' ? 'الدور اللي اخترته مش مطابق لدور الحساب'
       : fbErr(e);
     err(msg);
-  }finally{ if(btn){ btn.disabled=false; btn.textContent='🔑 دخول'; } }
+  }finally{ if(btn){ btn.disabled=false; btn.textContent=' دخول'; } }
 }
 window.__authLogin=doLogin;
 /* ---------- القفل بـ PIN / البصمة ---------- */
@@ -110,16 +110,16 @@ function lockEl(){
   let m=$('pinLock');
   if(m) return m;
   m=document.createElement('div'); m.id='pinLock';
-  m.innerHTML='<div class="plCard"><div class="plLogo">👑</div><h3>تاج الأناقة</h3><p id="plWho" class="plWho"></p>'+
+  m.innerHTML='<div class="plCard"><div class="plLogo"></div><h3>تاج الأناقة</h3><p id="plWho" class="plWho"></p>'+
     '<div id="plDots" class="plDots"></div><div id="plMsg" class="plMsg"></div>'+
     '<div id="plPad" class="plPad"></div>'+
-    '<div class="plBtns"><button type="button" id="plBio" class="abtn" style="display:none">🔏 بالبصمة</button>'+
-    '<button type="button" id="plPass" class="hbtn">🔑 دخول بكلمة السر</button></div></div>';
+    '<div class="plBtns"><button type="button" id="plBio" class="abtn" style="display:none"> بالبصمة</button>'+
+    '<button type="button" id="plPass" class="hbtn"> دخول بكلمة السر</button></div></div>';
   document.body.appendChild(m);
   const pad=m.querySelector('#plPad');
-  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k=>{
+  ['1','2','3','4','5','6','7','8','9','⌫','0',''].forEach(k=>{
     const b=document.createElement('button'); b.type='button'; b.textContent=k; b.dataset.k=k;
-    if(k==='✓') b.className='plOk';
+    if(k==='') b.className='plOk';
     b.onclick=()=>press(k);
     pad.appendChild(b);
   });
@@ -136,7 +136,7 @@ function dots(){ const e=$('plDots'); if(!e) return; const p=pinGet(); const n=(
 async function press(k){
   if(busy) return;
   if(k==='⌫'){ buf=buf.slice(0,-1); dots(); msg(''); return; }
-  if(k==='✓'){ return check(); }
+  if(k===''){ return check(); }
   const p=pinGet(); const n=(p&&p.len)||4;
   if(buf.length>=n) return;
   buf+=k; dots(); msg('');
@@ -179,9 +179,9 @@ window.__setPin=async function(pin,useBio){
     try{
       const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'تاج الأناقة',id:location.hostname},user:{id:new TextEncoder().encode(s.uid),name:s.u||'taj',displayName:s.u||'taj'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
       if(cred) localStorage.setItem('dress_bio',JSON.stringify({id:btoa(String.fromCharCode(...new Uint8Array(cred.rawId))),uid:s.uid}));
-    }catch(e){ return 'تم حفظ الـPIN ✅ — البصمة مش متاحة على الجهاز ده'; }
+    }catch(e){ return 'تم حفظ الـPIN  — البصمة مش متاحة على الجهاز ده'; }
   }
-  return 'تم ✅';
+  return 'تم ';
 };
 window.__clearPin=function(){ localStorage.removeItem('dress_pin'); localStorage.removeItem('dress_bio'); };
 window.__hasPin=()=>!!pinGet();
@@ -206,7 +206,7 @@ function boot(){
   const u=$('liUser'); if(u) u.addEventListener('keydown',e=>{ if(e.key==='Enter') $('liPass').focus(); });
   /* دور المحاسب في اختيارات إضافة الموظف */
   const er=$('eRole');
-  if(er&&![...er.options].some(o=>o.value==='accountant')){ const o=document.createElement('option'); o.value='accountant'; o.textContent='🧮 محاسب'; er.appendChild(o); }
+  if(er&&![...er.options].some(o=>o.value==='accountant')){ const o=document.createElement('option'); o.value='accountant'; o.textContent=' محاسب'; er.appendChild(o); }
   const s=AUTH.session();
   if(s){ window.applyRole(); if(pinGet()) window.__lockMaybe(); }
   else { AUTH.setSession({u:'ضيف',role:'guest',at:Date.now()}); window.applyRole(); }

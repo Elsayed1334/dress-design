@@ -60,7 +60,7 @@ function cloudGate(){
   window.setLgRole=function(r){
     oldSet(r);
     $('lgFirst').style.display='none';
-    if(lgRole!=='guest') $('liBtn').textContent='🔑 دخول';
+    if(lgRole!=='guest') $('liBtn').textContent=' دخول';
   };
   window.setLgRole(lgRole);
 }
@@ -80,7 +80,7 @@ function cloudEmps(){
     try{
       const j=await restSignUp(emailOf(u),p);
       await db.collection('users').doc(j.localId).set({u,role:r,createdAt:new Date().toISOString()});
-      $('eUser').value=''; $('ePass').value=''; toast('تم إضافة '+u+' ✅');
+      $('eUser').value=''; $('ePass').value=''; toast('تم إضافة '+u+' ');
       renderEmps();
     }catch(e){ toast(fbErr(e)); }
     b.disabled=false;
@@ -142,8 +142,8 @@ function pushAll(c){
     const b=db.batch();
     chunk.forEach(([op,id,it])=>{ const ref=db.collection(c).doc(id); if(op==='set') b.set(ref,docData(c,it)); else b.delete(ref); });
     return b.commit();
-  }),Promise.resolve()).then(()=>setCloudStatus('☁️ متصل بالسيرفر — آخر مزامنة '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),true))
-  .catch(e=>setCloudStatus('⚠️ تعذر الرفع للسيرفر: '+((e&&e.code)||''),false));
+  }),Promise.resolve()).then(()=>setCloudStatus(' متصل بالسيرفر — آخر مزامنة '+new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),true))
+  .catch(e=>setCloudStatus(' تعذر الرفع للسيرفر: '+((e&&e.code)||''),false));
 }
 function wrapSaves(){
   [['saveOrders','orders'],['setSaved','designs'],['saveCustomers','customers'],['setMyModels','models']].forEach(([fn,c])=>{
@@ -173,8 +173,8 @@ function listen(c){
     snap.forEach(d=>{ let v; try{ v=c==='orders'?d.data():JSON.parse(d.data().j); }catch(e){ return; } v.id=isNaN(+d.id)?v.id:+d.id; items.push(v); known[d.id]=serialize(c,v); });
     KNOWN[c]=known;
     applyRemote(c,items);
-    setCloudStatus('☁️ متصل بالسيرفر',true);
-  },err=>setCloudStatus('⚠️ السيرفر: '+((err&&err.code)||'خطأ'),false)));
+    setCloudStatus(' متصل بالسيرفر',true);
+  },err=>setCloudStatus(' السيرفر: '+((err&&err.code)||'خطأ'),false)));
 }
 function startSync(){
   if(!FB.ready) return;
@@ -189,7 +189,7 @@ function startSync(){
   subs.forEach(u=>u()); subs=[];
   ['orders','designs','customers','models'].forEach(listen);
   wrapSaves();
-  setCloudStatus('☁️ متصل بالسيرفر',true);
+  setCloudStatus(' متصل بالسيرفر',true);
 }
 window.FB.startSync=startSync;
 /* ---------- زر نقل بيانات الجهاز ---------- */
@@ -198,7 +198,7 @@ function bindMigrate(){
     if(!FB.cloud||FB.role!=='manager'){ toast('الميزة دي للمدير بعد تسجيل الدخول بالسيرفر'); return; }
     const data={at:new Date().toISOString(),device:(localStorage.getItem('dress_shop_name')||''),orders:readLocal('orders'),designs:readLocal('designs'),customers:readLocal('customers'),models:readLocal('models')};
     downloadBlob(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),'نسخة-احتياطية-'+new Date().toISOString().slice(0,10)+'.json');
-    if(!confirm('اتنزّلت النسخة الاحتياطية ✅\n\nنرفع دلوقتي '+data.orders.length+' طلب + '+data.designs.length+' تصميم + '+data.customers.length+' زبونة + '+data.models.length+' موديل للسيرفر؟')) return;
+    if(!confirm('اتنزّلت النسخة الاحتياطية \n\nنرفع دلوقتي '+data.orders.length+' طلب + '+data.designs.length+' تصميم + '+data.customers.length+' زبونة + '+data.models.length+' موديل للسيرفر؟')) return;
     const b=$('migrateBtn'); b.disabled=true; b.textContent='جاري النقل…';
     try{
       for(const c of ['orders','designs','customers','models']){
@@ -210,10 +210,10 @@ function bindMigrate(){
         }
         localStorage.setItem('dress_migrated_'+c,'1');
       }
-      toast('تم نقل بيانات الجهاز للسيرفر ✅');
-      setCloudStatus('☁️ متصل بالسيرفر — تم النقل',true);
+      toast('تم نقل بيانات الجهاز للسيرفر ');
+      setCloudStatus(' متصل بالسيرفر — تم النقل',true);
     }catch(e){ toast('تعذر النقل: '+fbErr(e)); }
-    b.disabled=false; b.textContent='⬆️ نقل بيانات الجهاز للسيرفر (بعد نسخة احتياطية)';
+    b.disabled=false; b.textContent=' نقل بيانات الجهاز للسيرفر (بعد نسخة احتياطية)';
   };
 }
 /* ---------- تشغيل ---------- */
@@ -244,7 +244,7 @@ function logoutWrap(){
       managerExists(true);
     }
   }catch(e){
-    setCloudStatus('⚠️ السيرفر مش متاح — الشغل محلي على الجهاز ده',false);
+    setCloudStatus(' السيرفر مش متاح — الشغل محلي على الجهاز ده',false);
   }
 })();
 })();

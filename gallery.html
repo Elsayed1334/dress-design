@@ -22,7 +22,7 @@ h1{font-size:22px;text-align:center;margin:8px 0 4px}
   <link rel="canonical" href="https://taj.itqan-ifrs.com/gallery.html">
 </head>
 <body>
-<h1 id="shopTitle">🖼️ معرض أعمال الفساتين</h1>
+<h1 id="shopTitle"> معرض أعمال الفساتين</h1>
 <p class="sub" id="countTxt"></p>
 <div class="grid" id="grid"></div>
 <p class="foot">صُنع بواسطة تاج الأناقة</p>
@@ -34,7 +34,7 @@ function decodeObj(s){ return JSON.parse(decodeURIComponent(escape(atob(s)))); }
   if(!location.hash.startsWith('#c=')){ grid.innerHTML='<p class="empty">لينك المعرض غير صحيح</p>'; return; }
   try{
     const data = decodeObj(location.hash.slice(3));
-    if(data.shop){ document.getElementById('shopTitle').textContent = '🖼️ '+data.shop; document.title = data.shop+' — معرض الأعمال'; }
+    if(data.shop){ document.getElementById('shopTitle').textContent = ' '+data.shop; document.title = data.shop+' — معرض الأعمال'; }
     document.getElementById('countTxt').textContent = data.items.length + (data.items.length>2?' تصاميم':' تصميم');
     data.items.forEach(it=>{
       const st = Object.assign({view:'front',mode:'evening',extras:{},strokes:[]}, it.st);

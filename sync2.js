@@ -24,7 +24,7 @@ function kill(coll,e){
   const c=(e&&(e.code||e.message))||'';
   markFail(/permission|insufficient|PERMISSION_DENIED/i.test(c)?'القواعد رفضت الكتابة ('+coll+')':'مشكلة اتصال ('+coll+')');
   if(/permission|insufficient|PERMISSION_DENIED/i.test(c)){
-    if(!warned){ warned=true; status('☁️ البيانات الجديدة محفوظة على الجهاز — المزامنة السحابية بانتظار القواعد',true); }
+    if(!warned){ warned=true; status(' البيانات الجديدة محفوظة على الجهاز — المزامنة السحابية بانتظار القواعد',true); }
   }
 }
 /* ---------- شارة حالة المزامنة ---------- */
@@ -36,7 +36,7 @@ function paint(){
   const b=document.getElementById('syncBadge'), g=document.getElementById('syncGateLine'), l=lastOK();
   if(b){
     b.dataset.s=badgeState;
-    b.textContent = badgeState==='ok' ? 'متزامن ✓' : badgeState==='busy' ? 'بيزامن…' : 'على الجهاز بس';
+    b.textContent = badgeState==='ok' ? 'متزامن ' : badgeState==='busy' ? 'بيزامن…' : 'على الجهاز بس';
     b.title = (badgeState==='local' ? (badgeNote||'المزامنة السحابية مش شغالة') + ' — ' : '') + (l?('آخر نجاح: '+fmtT(l.at)):'لسه ماحصلش رفع ناجح');
   }
   if(g) g.innerHTML = l ? ('<span class="dot ok"></span> آخر مزامنة على الجهاز ده: '+fmtT(l.at)) : ('<span class="dot"></span> لسه ماحصلتش مزامنة على الجهاز ده');
@@ -67,12 +67,12 @@ function panel(){
   if(m) m.remove();
   m=document.createElement('div'); m.id='syncPanel'; m.className='waMenu';
   const l=lastOK();
-  const st={ok:'متزامن ✓',busy:'بيزامن…',local:'على الجهاز بس'}[badgeState]||badgeState;
-  m.innerHTML='<div class="wmCard"><h4>☁️ حالة المزامنة</h4>'+
+  const st={ok:'متزامن ',busy:'بيزامن…',local:'على الجهاز بس'}[badgeState]||badgeState;
+  m.innerHTML='<div class="wmCard"><h4> حالة المزامنة</h4>'+
     '<div class="opsList"><div class="oi"><div>الحالة</div><b>'+st+'</b></div>'+
     '<div class="oi"><div>آخر مزامنة ناجحة</div><b>'+(l?fmtT(l.at):'لسه ماحصلتش')+'</b></div>'+
     (badgeNote?('<div class="oi"><div>السبب</div><b style="font-size:12px;max-width:60%;text-align:left">'+badgeNote.replace(/[<>]/g,'')+'</b></div>'):'')+
-    '</div><div class="wmList"><button type="button" id="spNow">🔄 جرّب المزامنة دلوقتي</button><button type="button" id="spX">✕ إغلاق</button></div></div>';
+    '</div><div class="wmList"><button type="button" id="spNow"> جرّب المزامنة دلوقتي</button><button type="button" id="spX"> إغلاق</button></div></div>';
   document.body.appendChild(m);
   m.querySelector('#spX').onclick=()=>m.remove();
   m.addEventListener('click',e=>{ if(e.target===m) m.remove(); });
@@ -203,7 +203,7 @@ function boot(){
   try{
     const cs=document.getElementById('cloudStatus');
     if(cs&&window.MutationObserver){
-      new MutationObserver(()=>{ const t=cs.textContent||''; if(t.indexOf('⚠️')>=0) markFail(t.replace('⚠️','').trim()); else if(t.indexOf('☁️')>=0) markOK(); }).observe(cs,{childList:true,characterData:true,subtree:true});
+      new MutationObserver(()=>{ const t=cs.textContent||''; if(t.indexOf('')>=0) markFail(t.replace('','').trim()); else if(t.indexOf('')>=0) markOK(); }).observe(cs,{childList:true,characterData:true,subtree:true});
     }
   }catch(e){}
   tick();

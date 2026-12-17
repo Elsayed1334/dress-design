@@ -1,32 +1,32 @@
 /* تاج الأناقة — منطق التطبيق */
 const SECTIONS = [
-  {id:'neck', title:'💎 الياقة (شكل الرقبة)', key:'neck', opts:[
+  {id:'neck', title:' الياقة (شكل الرقبة)', key:'neck', opts:[
     {v:'sweetheart', t:'قلب', d:'Sweetheart'},{v:'v', t:'حرف V', d:'عميقة أو معتدلة'},
     {v:'scoop', t:'دائرية', d:'Scoop'},{v:'square', t:'مربعة', d:'Square'},
     {v:'offshoulder', t:'أوف شولدر', d:'كتف مكشوف'},{v:'halter', t:'هالتر', d:'حول الرقبة'},
     {v:'oneshoulder', t:'كتف واحد', d:'One shoulder'},{v:'high', t:'عالية', d:'رقبة مغلقة'},
     {v:'boat', t:'قاربية واسعة', d:'Boat'},{v:'illusion', t:'شفافة تل', d:'Illusion'}]},
-  {id:'bodice', title:'👚 الصدر (الكورساج)', key:'bodice', opts:[
+  {id:'bodice', title:' الصدر (الكورساج)', key:'bodice', opts:[
     {v:'fitted', t:'ضيق مبطن', d:'كلاسيكي'},{v:'wrap', t:'ملفوف', d:'Wrap'},
     {v:'ruched', t:'مكشكش', d:'Ruched'},{v:'princess', t:'قصّة أميرة', d:'Princess seams'},
     {v:'corset', t:'كورسيه مربوط', d:'Corset'},{v:'draped', t:'درابيه', d:'Draped'},
     {v:'peplum', t:'بيبلم', d:'Peplum'},{v:'abayaClosed', t:'عباية مغلقة'},{v:'abayaOpen', t:'عباية مفتوحة'}]},
-  {id:'sleeves', title:'💪 الأكمام', key:'sleeves', opts:[
+  {id:'sleeves', title:' الأكمام', key:'sleeves', opts:[
     {v:'none', t:'بدون أكمام'},{v:'cap', t:'كم قصير', d:'Cap'},
     {v:'elbow', t:'نص كم', d:'للمرفق'},{v:'long', t:'طويل ضيق'},
     {v:'bell', t:'كم جرس', d:'Bell'},{v:'puff', t:'كم منفوخ', d:'Puff'},
     {v:'flutter', t:'رفرفة', d:'Flutter'},{v:'bishop', t:'واسع بكُمّة', d:'Bishop'},{v:'wide', t:'واسعة (عباية)'}]},
-  {id:'waist', title:'📏 قصّة الخصر', key:'waist', opts:[
+  {id:'waist', title:' قصّة الخصر', key:'waist', opts:[
     {v:'natural', t:'خصر طبيعي'},{v:'empire', t:'إمباير', d:'فصل تحت الصدر'}]},
-  {id:'skirt', title:'👗 التنورة', key:'skirt', opts:[
+  {id:'skirt', title:' التنورة', key:'skirt', opts:[
     {v:'aline', t:'A لاين', d:'كلوش هادي'},{v:'ballgown', t:'كلوش كبير', d:'Ball gown'},
     {v:'mermaid', t:'حورية البحر', d:'Mermaid'},{v:'sheath', t:'مستقيمة ضيقة', d:'Sheath'},
     {v:'short', t:'قصيرة', d:'سهرة/كوكتيل'}]},
-  {id:'back', title:'🔙 الظهر', key:'back', opts:[
+  {id:'back', title:' الظهر', key:'back', opts:[
     {v:'closed', t:'مغلق'},{v:'vback', t:'مفتوح V', d:'ظهر حرف V'},
     {v:'scoopback', t:'مفتوح دائري'},{v:'laceback', t:'شفاف دانتيل', d:'Lace back'},
     {v:'keyhole', t:'ثقب المفتاح', d:'Keyhole'},{v:'crisscross', t:'أربطة متقاطعة', d:'Criss-cross'}]},
-  {id:'train', title:'🌊 الذيل', key:'train', opts:[
+  {id:'train', title:' الذيل', key:'train', opts:[
     {v:'none', t:'بدون ذيل'},{v:'sweep', t:'قصير', d:'Sweep'},
     {v:'court', t:'بلاطي', d:'Court'},{v:'chapel', t:'متوسط', d:'Chapel'},{v:'cathedral', t:'طويل ملكي', d:'Cathedral'}]}
 ];
@@ -59,7 +59,7 @@ const MODE_OPTS = {
   }
 };
 const EXTRAS = [
-  {v:'belt', t:'حزام خصر'},{v:'bow', t:'فيونكة'},{v:'sparkle', t:'ترتر لامع ✨'},{v:'overlay', t:'طبقة تل علوية'}
+  {v:'belt', t:'حزام خصر'},{v:'bow', t:'فيونكة'},{v:'sparkle', t:'ترتر لامع '},{v:'overlay', t:'طبقة تل علوية'}
 ];
 const FABRICS = [
   {v:'satin', t:'ساتان'},{v:'velvet', t:'مخمل (قطيفة)'},{v:'lace', t:'دانتيل'},
@@ -103,7 +103,7 @@ function buildControls(){
   });
   const ex = document.createElement('div');
   ex.className = 'csec';
-  ex.innerHTML = '<h2>✨ إضافات</h2>';
+  ex.innerHTML = '<h2> إضافات</h2>';
   const er = document.createElement('div');
   er.className = 'opts';
   EXTRAS.forEach(o=>{
@@ -220,8 +220,8 @@ function renderPresets(){
   if(!list.length && !mine.length){ row.innerHTML = '<p style="color:#b9a8d8;padding:10px">لا توجد موديلات مطابقة للبحث</p>'; return; }
   for(const m of mine){
     const d = document.createElement('div'); d.className='preset pstyle';
-    d.innerHTML = '<div class="pthumb pphoto"><img alt="" loading="lazy"></div><div class="pt"></div><button type="button" class="mdel" title="حذف">✕</button>';
-    const im=d.querySelector('img'); im.src=m.img; im.alt=m.t; d.querySelector('.pt').textContent='⭐ '+m.t;
+    d.innerHTML = '<div class="pthumb pphoto"><img alt="" loading="lazy"></div><div class="pt"></div><button type="button" class="mdel" title="حذف"></button>';
+    const im=d.querySelector('img'); im.src=m.img; im.alt=m.t; d.querySelector('.pt').textContent=' '+m.t;
     d.querySelector('.mdel').onclick=e=>{ e.stopPropagation(); if(!confirm('حذف الموديل «'+m.t+'» من المعرض؟')) return; setMyModels(getMyModels().filter(x=>x.id!==m.id)); renderPresets(); };
     d.onclick=e=>{ if(e.target.closest('.mdel')) return; applyPreset({t:m.t, st:{mode:m.mode, waist:'natural', _ref:m.id, _refOn:true}}); };
     row.appendChild(d);
@@ -266,7 +266,7 @@ $('amFile').onchange = e=>{
     const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
     const l=getMyModels(); l.unshift({id:'u'+Date.now().toString(36), t:name, mode:$('amMode').value, img:c.toDataURL('image/jpeg',0.82)});
     if(!setMyModels(l)){ toast('الذاكرة امتلأت. احذف موديل قديم الأول'); return; }
-    $('amName').value=''; presetFilter='all'; presetQuery=''; $('presetSearch').value=''; renderPresets(); toast('تمت إضافة الموديل «'+name+'» للمعرض ✅');
+    $('amName').value=''; presetFilter='all'; presetQuery=''; $('presetSearch').value=''; renderPresets(); toast('تمت إضافة الموديل «'+name+'» للمعرض ');
   };
   img.onerror=()=>toast('الصورة دي مش مقروءة');
   img.src=url;
@@ -324,7 +324,7 @@ $('vPhoto').onclick = ()=>{
 function syncPhotoBtn(){
   const vp = $('vPhoto'); if(!vp) return;
   vp.classList.toggle('on', !!st.photo);
-  vp.textContent = st.photo ? '👑 على عارضة ✓' : '👑 اعرض على عارضة';
+  vp.textContent = st.photo ? ' على عارضة ' : ' اعرض على عارضة';
 }
 
 /* ---------- الرسم ---------- */
@@ -413,7 +413,7 @@ function loadFabricPhoto(file){
     st.fabricImg = cv.toDataURL('image/jpeg', .7);
     URL.revokeObjectURL(img.src);
     showFabThumb(); render();
-    toast('تم تطبيق صورة القماش على الفستان ✅');
+    toast('تم تطبيق صورة القماش على الفستان ');
   };
   img.onerror = ()=>toast('تعذرت قراءة الصورة');
   img.src = URL.createObjectURL(file);
@@ -524,7 +524,7 @@ async function exportDressPng(){
   const svg = st.view==='front' ? buildDress(st) : buildDressBack(st);
   const {blob} = await svgToPng(svg, 800, 1600);
   downloadBlob(blob, 'تصميم-الفستان.png');
-  toast('تم تصدير صورة الفستان ✅');
+  toast('تم تصدير صورة الفستان ');
 }
 
 async function exportCard(){
@@ -543,39 +543,39 @@ async function exportCard(){
   const shop = shopName();
   if(shop){
     ctx.fillStyle = '#f0abfc'; ctx.font = 'bold 58px Tahoma'; ctx.textAlign='center';
-    wrapText(ctx, '🏪 '+shop, 540, 100, 900, 66);
+    wrapText(ctx, ' '+shop, 540, 100, 900, 66);
     ctx.textAlign = 'right';
   } else {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 44px Tahoma';
-    ctx.fillText('👗 بطاقة تصميم فستان', 1020, 90);
+    ctx.fillText(' بطاقة تصميم فستان', 1020, 90);
   }
   const c = custInfo();
   const p = priceInfo();
   ctx.font = '30px Tahoma';
-  if(st._code){ ctx.fillStyle = '#f0abfc'; line(`🧷 كود الموديل: ${st._code}`); }
+  if(st._code){ ctx.fillStyle = '#f0abfc'; line(` كود الموديل: ${st._code}`); }
   const line = (t)=>{ if(!t) return; const before=y; wrapText(ctx, t, 1020, y, 470, 40); y = before + 48 + Math.max(0, Math.ceil(ctx.measureText(t).width/470)-1)*40; };
   ctx.fillStyle = '#e9d5ff';
-  line(c.name ? `👤 الزبونة: ${c.name}` : '');
-  line(c.occ ? `🎉 المناسبة: ${c.occ}` : '');
-  line(c.designer ? `✏️ المصمم: ${c.designer}` : ''); line(c.tailor ? `🧵 الخياط: ${c.tailor}` : ''); line(c.sender ? `📤 المرسل: ${c.sender}` : '');
-  line(c.date ? `📅 التسليم: ${c.date}` : '');
+  line(c.name ? ` الزبونة: ${c.name}` : '');
+  line(c.occ ? ` المناسبة: ${c.occ}` : '');
+  line(c.designer ? ` المصمم: ${c.designer}` : ''); line(c.tailor ? ` الخياط: ${c.tailor}` : ''); line(c.sender ? ` المرسل: ${c.sender}` : '');
+  line(c.date ? ` التسليم: ${c.date}` : '');
   const ms = [c.bust&&`صدر ${c.bust}`, c.waist&&`خصر ${c.waist}`, c.hips&&`أرداف ${c.hips}`, c.len&&`طول ${c.len}`].filter(Boolean).join(' | ');
-  line(ms ? `📏 المقاسات: ${ms} سم` : '');
+  line(ms ? ` المقاسات: ${ms} سم` : '');
   ctx.fillStyle = '#fff';
-  line(`🧵 القماش: ${FABRIC_NAMES[st.fabric]}`);
+  line(` القماش: ${FABRIC_NAMES[st.fabric]}`);
   ctx.fillStyle = st.color; ctx.fillRect(970, y-8, 50, 50); ctx.strokeStyle='#fff'; ctx.strokeRect(970,y-8,50,50);
   ctx.fillStyle = '#cbb8ee'; ctx.font='24px Tahoma'; ctx.fillText('لون القماش', 950, y+26);
   ctx.font = '30px Tahoma'; y += 80;
   ctx.fillStyle = '#e9d5ff';
-  line(`✂️ التصميم: ${summaryText()}`);
+  line(` التصميم: ${summaryText()}`);
   if(p.entered){
     ctx.fillStyle = '#fde68a';
-    line(`💰 الشغل + الإضافات: ${fmt(p.cost)} ${p.cur} — السعر المقترح: ${fmt(p.suggested)} ${p.cur}`);
+    line(` الشغل + الإضافات: ${fmt(p.cost)} ${p.cur} — السعر المقترح: ${fmt(p.suggested)} ${p.cur}`);
   }
-  if(c.notes){ ctx.fillStyle = '#cbb8ee'; line(`📝 ملاحظات: ${c.notes}`); }
+  if(c.notes){ ctx.fillStyle = '#cbb8ee'; line(` ملاحظات: ${c.notes}`); }
   ctx.fillStyle = '#b9a8d8'; ctx.font = '22px Tahoma'; ctx.textAlign='center';
   ctx.fillText('صُنع بواسطة تاج الأناقة', 540, 1310);
-  cv.toBlob(b=>{ downloadBlob(b, 'بطاقة-التصميم.png'); toast('تم تصدير بطاقة التصميم ✅'); }, 'image/png');
+  cv.toBlob(b=>{ downloadBlob(b, 'بطاقة-التصميم.png'); toast('تم تصدير بطاقة التصميم '); }, 'image/png');
 }
 function wrapText(ctx, text, x, y, maxW, lh){
   const words = text.split(' ');
@@ -594,7 +594,7 @@ async function shareDesign(){
   const {blob} = await svgToPng(svg, 800, 1600);
   const c = custInfo();
   const p = priceInfo();
-  const text = `👗 تصميم فستان${shopName()?(' — '+shopName()):''}${c.name?(' | '+c.name):''}${st._code?(' | كود: '+st._code):''}\n${summaryText()}\nالقماش: ${FABRIC_NAMES[st.fabric]}${p.entered?(`\nالسعر المقترح: ${fmt(p.suggested)} ${p.cur}`):''}${c.notes?('\nملاحظات: '+c.notes):''}`;
+  const text = ` تصميم فستان${shopName()?(' — '+shopName()):''}${c.name?(' | '+c.name):''}${st._code?(' | كود: '+st._code):''}\n${summaryText()}\nالقماش: ${FABRIC_NAMES[st.fabric]}${p.entered?(`\nالسعر المقترح: ${fmt(p.suggested)} ${p.cur}`):''}${c.notes?('\nملاحظات: '+c.notes):''}`;
   const file = new File([blob], 'تصميم-الفستان.png', {type:'image/png'});
   if(navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file], text}); return; }catch(e){ if(e.name==='AbortError') return; }
@@ -616,9 +616,9 @@ function encodeObj(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)
 function decodeObj(s){ return JSON.parse(decodeURIComponent(escape(atob(s)))); }
 $('linkBtn').onclick = async ()=>{
   const url = location.origin + location.pathname + '#d=' + encodeObj(designPayload());
-  const text = `👗 فتح التصميم مباشرة${shopName()?(' — '+shopName()):''}`;
+  const text = ` فتح التصميم مباشرة${shopName()?(' — '+shopName()):''}`;
   if(navigator.share){ try{ await navigator.share({title:document.title, text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك التصميم ✅ ابعته للزبونة'); }
+  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك التصميم  ابعته للزبونة'); }
   catch(e){ prompt('انسخ اللينك:', url); }
 };
 function applyPayload(o){
@@ -682,7 +682,7 @@ function getSaved(){ try{ return JSON.parse(localStorage.getItem(LS_KEY))||[]; }
 function setSaved(l){ localStorage.setItem(LS_KEY, JSON.stringify(l)); }
 let editId=null;
 function syncEditBar(){ let b=$('editBar'); if(!b){ b=document.createElement('div'); b.id='editBar'; b.style.cssText='display:none;margin:0 0 10px;padding:9px 12px;background:#3b2a08;border:1px solid #e0aa3e;border-radius:12px;color:#fde68a;font-size:14px;justify-content:space-between;align-items:center;gap:8px'; b.innerHTML='<span id="editTxt"></span><button class="hbtn" id="editNew" type="button">＋ تصميم جديد</button>'; const pc=$('previewCard'); pc.parentNode.insertBefore(b,pc); b.querySelector('#editNew').onclick=()=>{ editId=null; st._code=null; syncEditBar(); toast('بدأت تصميم جديد، التعديلات القادمة بتتحفظ كتصميم جديد'); }; }
-  b.style.display=editId?'flex':'none'; if(editId) b.querySelector('#editTxt').textContent='✏️ بتعدّلي التصميم '+(st._code||'')+': اضغطي «حفظ التعديلات» لتحديثه'; const sb=$('saveBtn'); if(sb) sb.textContent = editId?'💾 حفظ التعديلات':'💾 حفظ التصميم'; }
+  b.style.display=editId?'flex':'none'; if(editId) b.querySelector('#editTxt').textContent=' بتعدّلي التصميم '+(st._code||'')+': اضغطي «حفظ التعديلات» لتحديثه'; const sb=$('saveBtn'); if(sb) sb.textContent = editId?' حفظ التعديلات':' حفظ التصميم'; }
 async function saveDesign(){
   const list = getSaved();
   const c = custInfo();
@@ -696,12 +696,12 @@ async function saveDesign(){
     custId, price: priceInfo().entered ? {cost:priceInfo().cost, suggested:priceInfo().suggested, cur:priceInfo().cur} : null,
     gallery:false,
     thumb: canvas.toDataURL('image/png')};
-  if(ex){ item.id=ex.id; item.at=ex.at; item.updatedAt=new Date().toISOString(); item.gallery=ex.gallery; const ix=list.indexOf(ex); list[ix]=item; setSaved(list); st._code=code; syncEditBar(); toast(`تم تحديث التصميم ${code} ✅ (اللينك والورقة بقوا بالتعديل)`); return; }
+  if(ex){ item.id=ex.id; item.at=ex.at; item.updatedAt=new Date().toISOString(); item.gallery=ex.gallery; const ix=list.indexOf(ex); list[ix]=item; setSaved(list); st._code=code; syncEditBar(); toast(`تم تحديث التصميم ${code}  (اللينك والورقة بقوا بالتعديل)`); return; }
   list.unshift(item);
   setSaved(list.slice(0,40));
   st._code = code;
   editId = item.id; syncEditBar();
-  toast(`تم حفظ التصميم — كود الموديل ${code} ✅`);
+  toast(`تم حفظ التصميم — كود الموديل ${code} `);
 }
 function renderSaved(){
   const list = getSaved();
@@ -711,12 +711,12 @@ function renderSaved(){
     const d = document.createElement('div');
     d.className = 'sitem';
     const dt = new Date(it.at);
-    d.innerHTML = `<img src="${it.thumb}"><div class="si"><div class="sn">${it.code?('🧷 '+it.code+' — '):''}${it.cust&&it.cust.name?it.cust.name:'تصميم بدون اسم'}</div>
+    d.innerHTML = `<img src="${it.thumb}"><div class="si"><div class="sn">${it.code?(' '+it.code+' — '):''}${it.cust&&it.cust.name?it.cust.name:'تصميم بدون اسم'}</div>
       <div class="sd">${dt.toLocaleDateString((window.I18N&&I18N.lang==='en'?'en-US':'ar-EG'))} ${dt.toLocaleTimeString((window.I18N&&I18N.lang==='en'?'en-US':'ar-EG'),{hour:'2-digit',minute:'2-digit'})}${it.price?(' — '+fmt(it.price.suggested)+' '+it.price.cur):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
-    const sb2 = document.createElement('button'); sb2.textContent = '⭐'; sb2.className = 'star'+(it.gallery?' on':''); sb2.title='أضف للمعرض';
+    const sb2 = document.createElement('button'); sb2.textContent = ''; sb2.className = 'star'+(it.gallery?' on':''); sb2.title='أضف للمعرض';
     sb2.onclick = ()=>{ const l=getSaved(); const x=l.find(y=>y.id===it.id); x.gallery=!x.gallery; setSaved(l); sb2.classList.toggle('on', x.gallery); };
-    const lb = document.createElement('button'); lb.textContent='✏️ فتح وتعديل'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; editId=it.id; syncEditBar(); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم للتعديل. غيّري أي جزء ثم احفظي التعديلات'); };
+    const lb = document.createElement('button'); lb.textContent=' فتح وتعديل'; lb.onclick=()=>{ st=Object.assign(loadDefault(),it.st); st._code=it.code||null; editId=it.id; syncEditBar(); setCust(it.cust||{}); setPrice(it.price); showFabThumb(); [...document.querySelectorAll('#modeOpts .opt')].forEach(x=>x.classList.toggle('on', x.dataset.mode===st.mode)); buildControls(); render(); $('drawer').classList.remove('open'); toast('تم فتح التصميم للتعديل. غيّري أي جزء ثم احفظي التعديلات'); };
     const db = document.createElement('button'); db.textContent='حذف'; db.onclick=()=>{ setSaved(getSaved().filter(x=>x.id!==it.id)); renderSaved(); };
     bs.appendChild(sb2); bs.appendChild(lb); bs.appendChild(db); d.appendChild(bs);
     el.appendChild(d);
@@ -726,7 +726,7 @@ function renderSaved(){
 /* ---------- معرض الأعمال ---------- */
 $('galleryShare').onclick = async ()=>{
   const items = getSaved().filter(x=>x.gallery);
-  if(!items.length){ toast('علّم تصميم واحد على الأقل بـ ⭐ أولًا'); return; }
+  if(!items.length){ toast('علّم تصميم واحد على الأقل بـ  أولًا'); return; }
   const payload = {shop:shopName(), items: items.slice(0,10).map(i=>({st:i.st, occ:(i.cust&&i.cust.occ)||'', code:i.code||''}))};
   let url = location.origin + location.pathname.replace(/[^/]*$/,'') + 'gallery.html#c=' + encodeObj(payload);
   if(url.length > 180000){
@@ -736,9 +736,9 @@ $('galleryShare').onclick = async ()=>{
   } else if(url.length > 7000){
     toast('المعرض كبير — اللينك طويل وقد لا يفتح في بعض التطبيقات');
   }
-  const text = `🖼️ معرض أعمال ${shopName()||'تصاميم الفساتين'} — ${items.length} تصميم`;
+  const text = ` معرض أعمال ${shopName()||'تصاميم الفساتين'} — ${items.length} تصميم`;
   if(navigator.share){ try{ await navigator.share({title:'معرض الأعمال', text, url}); return; }catch(e){ if(e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك المعرض ✅'); }
+  try{ await navigator.clipboard.writeText(url); toast('تم نسخ لينك المعرض '); }
   catch(e){ prompt('انسخ لينك المعرض:', url); }
 };
 
@@ -754,7 +754,7 @@ function renderCustomers(){
     const ms = [cu.bust&&`صدر ${cu.bust}`, cu.waist&&`خصر ${cu.waist}`, cu.hips&&`أرداف ${cu.hips}`, cu.len&&`طول ${cu.len}`, cu.shoulder&&`كتف ${cu.shoulder}`, cu.arm&&`ذراع ${cu.arm}`, cu.neck&&`رقبة ${cu.neck}`].filter(Boolean).join(' | ');
     const d = document.createElement('div');
     d.className = 'sitem';
-    d.innerHTML = `<div class="si"><div class="sn">👤 ${cu.name}</div>
+    d.innerHTML = `<div class="si"><div class="sn"> ${cu.name}</div>
       <div class="sd">${ms||'بدون مقاسات'} — ${ds.length?ds.length+' تصميم':'لا تصاميم بعد'}${codes?(' — أكواد: '+codes):''}</div></div>`;
     const bs = document.createElement('div'); bs.className='sb';
     const lb = document.createElement('button'); lb.textContent='فتح';
@@ -838,7 +838,7 @@ $('oPullMeas').onclick = ()=>{
   if(!cu){ toast('الزبونة دي مش متسجلة في سجل الزبائن — احفظ مقاساتها الأول من شاشة التصميم'); return; }
   $('osBust').value=cu.bust||''; $('osWaist').value=cu.waist||''; $('osHips').value=cu.hips||'';
   $('osLen').value=cu.len||''; $('osShoulder').value=cu.shoulder||''; $('osArm').value=cu.arm||''; $('osNeck').value=cu.neck||'';
-  toast('سحبنا مقاسات '+name+' ✅');
+  toast('سحبنا مقاسات '+name+' ');
 };
 function collectSize(){
   const t = $('oSizeType').value;
@@ -857,10 +857,10 @@ function fillSize(sz){
 }
 function sizeLine(sz){
   if(!sz) return '';
-  if(sz.type==='ready'){ const c=SIZE_CHART[sz.ready]; return `📏 مقاس جاهز ${sz.ready}${c?(' ('+c.n+'): صدر '+c.bust+'/خصر '+c.waist+'/أرداف '+c.hips):''}`; }
+  if(sz.type==='ready'){ const c=SIZE_CHART[sz.ready]; return ` مقاس جاهز ${sz.ready}${c?(' ('+c.n+'): صدر '+c.bust+'/خصر '+c.waist+'/أرداف '+c.hips):''}`; }
   if(sz.type==='custom' && sz.meas){
     const m=sz.meas;
-    return '📏 مقاس مخصص: '+[m.bust&&('صدر '+m.bust), m.waist&&('خصر '+m.waist), m.hips&&('أرداف '+m.hips), m.len&&('طول '+m.len), m.shoulder&&('كتف '+m.shoulder), m.arm&&('ذراع '+m.arm), m.neck&&('رقبة '+m.neck)].filter(Boolean).join(' | ');
+    return ' مقاس مخصص: '+[m.bust&&('صدر '+m.bust), m.waist&&('خصر '+m.waist), m.hips&&('أرداف '+m.hips), m.len&&('طول '+m.len), m.shoulder&&('كتف '+m.shoulder), m.arm&&('ذراع '+m.arm), m.neck&&('رقبة '+m.neck)].filter(Boolean).join(' | ');
   }
   return '';
 }
@@ -885,7 +885,7 @@ $('saveOrderBtn').onclick = ()=>{
   saveOrders(list);
   $('orderForm').style.display = 'none';
   renderOrders();
-  toast('تم حفظ الطلب ✅');
+  toast('تم حفظ الطلب ');
 };
 function renderOrders(){
   const list = getOrders().filter(o=>!window.ordMatch||window.ordMatch(o));
@@ -896,13 +896,13 @@ function renderOrders(){
     const d = document.createElement('div');
     d.className = 'sitem';
     const chips = [`<span class="badge" style="background:${STAGE_COLORS[o.stage]||'#475569'}">${o.stage}</span>`];
-    if(o.checked && o.checked.done) chips.push(`<span class="badge ok">✅ فُحص ${o.checked.date||''}</span>`);
-    if(o.fitting && o.fitting.done) chips.push(`<span class="badge ok">👗 بروفة ${o.fitting.date||''}</span>`);
-    if(o.alter && o.alter.done) chips.push(`<span class="badge warn">✂️ تعديل بعد البروفة — ${o.alter.fault==='shop'?'غلطة المحل':'غلطة الزبونة'}${o.alter.inv?(' — فاتورة '+o.alter.inv):''}</span>`);
-    d.innerHTML = `<div class="si"><div class="sn">📋 ${o.cust||'بدون اسم'} ${o.code?('— 🧷 '+o.code):''}</div>
+    if(o.checked && o.checked.done) chips.push(`<span class="badge ok"> فُحص ${o.checked.date||''}</span>`);
+    if(o.fitting && o.fitting.done) chips.push(`<span class="badge ok"> بروفة ${o.fitting.date||''}</span>`);
+    if(o.alter && o.alter.done) chips.push(`<span class="badge warn"> تعديل بعد البروفة — ${o.alter.fault==='shop'?'غلطة المحل':'غلطة الزبونة'}${o.alter.inv?(' — فاتورة '+o.alter.inv):''}</span>`);
+    d.innerHTML = `<div class="si"><div class="sn"> ${o.cust||'بدون اسم'} ${o.code?('—  '+o.code):''}</div>
       <div class="sd">الإجمالي ${fmt(o.total)} — المدفوع ${fmt(o.paid)} — <b>المتبقي ${fmt(rem)}</b>${o.due?(' — الاستلام: '+o.due):''}</div>
-      ${(o.phone||o.fabric)?('<div class="sd">'+[o.phone&&('📱 '+o.phone), o.fabric&&('🧵 '+o.fabric)].filter(Boolean).join(' — ')+'</div>'):''}
-      ${o.notes?('<div class="sd">📝 '+o.notes+'</div>'):''}
+      ${(o.phone||o.fabric)?('<div class="sd">'+[o.phone&&(' '+o.phone), o.fabric&&(' '+o.fabric)].filter(Boolean).join(' — ')+'</div>'):''}
+      ${o.notes?('<div class="sd"> '+o.notes+'</div>'):''}
       ${o.size?('<div class="sd">'+sizeLine(o.size)+'</div>'):''}
       <div class="obadges">${chips.join(' ')}</div></div>`;
     const bs = document.createElement('div');
@@ -943,7 +943,7 @@ $('custBtn').onclick = ()=>{ renderCustomers(); $('custDrawer').classList.add('o
 $('custDrawerClose').onclick = ()=>$('custDrawer').classList.remove('open');
 $('saveCustBtn').onclick = ()=>{
   const id = upsertCustomer(custInfo());
-  toast(id ? 'تم حفظ بيانات الزبونة في السجل ✅' : 'اكتب اسم الزبونة أولًا');
+  toast(id ? 'تم حفظ بيانات الزبونة في السجل ' : 'اكتب اسم الزبونة أولًا');
 };
 $('saveBtn').onclick = saveDesign;
 $('pngBtn').onclick = ()=>exportDressPng().catch(()=>toast('تعذر التصدير'));
@@ -964,13 +964,13 @@ const AUTH = {
 };
 function lgError(m){ $('lgErr').textContent = m||''; }
 let lgRole='manager';
-function roleName(r){ return r==='manager'?'👑 مدير':r==='employee'?'🧵 موظف':r==='tech'?'📏 فنية القياس':'👀 ضيف'; }
+function roleName(r){ return r==='manager'?' مدير':r==='employee'?' موظف':r==='tech'?' فنية القياس':' ضيف'; }
 function setLgRole(r){
   lgRole=r; lgError('');
   document.querySelectorAll('#lgRoles .rb').forEach(b=>b.classList.toggle('on', b.dataset.r===r));
   $('lgCreds').style.display = r==='guest' ? 'none' : '';
   $('lgFirst').style.display = 'none';
-  $('liBtn').textContent = r==='guest' ? '👀 دخول كضيف' : '🔑 دخول';
+  $('liBtn').textContent = r==='guest' ? ' دخول كضيف' : ' دخول';
 }
 function showGate(){ setLgRole(lgRole); $('lgSub').textContent='سجّل دخولك للمتابعة'; $('loginGate').classList.add('open'); }
 function applyRole(){
@@ -1106,7 +1106,7 @@ initAuth();
     const {canvas}=await svgToPng(svgStr,800,1600); const b=box(); const sc=canvas.width/b.w;
     const w=b.w*S.w*sc, ih=img.naturalHeight/img.naturalWidth*w; const ctx=canvas.getContext('2d');
     ctx.save(); ctx.globalAlpha=S.op; ctx.translate(b.w*S.x*sc,b.h*S.y*sc); ctx.rotate(S.rot*Math.PI/180); ctx.drawImage(img,-w/2,-ih/2,w,ih); ctx.restore();
-    canvas.toBlob(bl=>{ downloadBlob(bl,'موديل-الزبونة-على-المنيكان.png'); toast('تم الحفظ ✅'); },'image/png');
+    canvas.toBlob(bl=>{ downloadBlob(bl,'موديل-الزبونة-على-المنيكان.png'); toast('تم الحفظ '); },'image/png');
   };
   window.addEventListener('resize',place);
   new MutationObserver(()=>setTimeout(place,0)).observe($('dressView'),{childList:true});
@@ -1121,7 +1121,7 @@ initAuth();
   function orderText(){
     const c=custInfo(), p=priceInfo(); const m=measLines(c).map(x=>x[0]+': '+x[1]+' سم').join(' | ');
     const url=location.origin+location.pathname+'#d='+encodeObj(designPayload());
-    return `👗 طلب فستان${shopName()?(' - '+shopName()):''}\n${c.name?('الاسم: '+c.name+'\n'):''}${c.designer?('المصمم: '+c.designer+'\n'):''}${c.tailor?('الخياط: '+c.tailor+'\n'):''}${c.sender?('المرسل: '+c.sender+'\n'):''}${c.occ?('المناسبة: '+c.occ+'\n'):''}${c.date?('التسليم: '+c.date+'\n'):''}${summaryText()}\n${m?('المقاسات: '+m+'\n'):''}${p.entered?('السعر المقترح: '+fmt(p.suggested)+' '+p.cur+'\n'):''}${c.notes?('ملاحظات: '+c.notes+'\n'):''}افتح التصميم: ${url}`;
+    return ` طلب فستان${shopName()?(' - '+shopName()):''}\n${c.name?('الاسم: '+c.name+'\n'):''}${c.designer?('المصمم: '+c.designer+'\n'):''}${c.tailor?('الخياط: '+c.tailor+'\n'):''}${c.sender?('المرسل: '+c.sender+'\n'):''}${c.occ?('المناسبة: '+c.occ+'\n'):''}${c.date?('التسليم: '+c.date+'\n'):''}${summaryText()}\n${m?('المقاسات: '+m+'\n'):''}${p.entered?('السعر المقترح: '+fmt(p.suggested)+' '+p.cur+'\n'):''}${c.notes?('ملاحظات: '+c.notes+'\n'):''}افتح التصميم: ${url}`;
   }
   window.__waOrder=()=>{
     const n=($('shopWa').value||'').replace(/\D/g,'');
@@ -1214,7 +1214,7 @@ initAuth();
   function sheetModal(){
     let m=$('sheetModal'); if(m) return m;
     m=document.createElement('div'); m.id='sheetModal'; m.style.cssText='position:fixed;inset:0;background:#000000cc;z-index:300;display:none;flex-direction:column;align-items:center;padding:10px;overflow:auto';
-    m.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;position:sticky;top:0"><button class="abtn" id="shPdf">⬇️ تحميل PDF</button><button class="abtn" id="shImg">🖼️ تحميل صورة</button><button class="abtn" id="shPrint">🖨️ طباعة</button><button class="abtn" id="shWa" style="background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0">📲 مشاركة واتساب</button><button class="abtn" id="shX">✕ إغلاق</button></div><img id="shPrev" style="max-width:min(100%,640px);background:#fff;border-radius:8px">';
+    m.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px;position:sticky;top:0"><button class="abtn" id="shPdf"> تحميل PDF</button><button class="abtn" id="shImg"> تحميل صورة</button><button class="abtn" id="shPrint"> طباعة</button><button class="abtn" id="shWa" style="background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0"> مشاركة واتساب</button><button class="abtn" id="shX"> إغلاق</button></div><img id="shPrev" style="max-width:min(100%,640px);background:#fff;border-radius:8px">';
     document.body.appendChild(m); m.querySelector('#shX').onclick=()=>m.style.display='none';
     const nm=()=>'ورقة-تصميم'+(custInfo().name?('-'+custInfo().name):'');
     m.querySelector('#shPdf').onclick=()=>downloadBlob(jpegToPdf(shCv),nm()+'.pdf');
@@ -1223,7 +1223,7 @@ initAuth();
       fr.onload=()=>setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){} setTimeout(()=>fr.remove(),60000);},400);
       fr.srcdoc='<!doctype html><meta charset="utf-8"><style>@page{margin:0}body{margin:0}img{width:100%;display:block}</style><img src="'+shCv.toDataURL('image/jpeg',.92)+'">'; };
     m.querySelector('#shWa').onclick=async()=>{
-      const file=new File([jpegToPdf(shCv)],nm()+'.pdf',{type:'application/pdf'}); const text='👗 ورقة تصميم'+(shopName()?(' - '+shopName()):'')+(custInfo().name?(' - '+custInfo().name):'');
+      const file=new File([jpegToPdf(shCv)],nm()+'.pdf',{type:'application/pdf'}); const text=' ورقة تصميم'+(shopName()?(' - '+shopName()):'')+(custInfo().name?(' - '+custInfo().name):'');
       if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text}); return; }catch(e){ if(e.name==='AbortError') return; } }
       downloadBlob(file,file.name); const n=($('shopWa').value||'').replace(/\D/g,''); toast('اتحمّل الملف. ابعتيه في واتساب كمرفق'); setTimeout(()=>window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank'),600); };
     return m;

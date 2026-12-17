@@ -62,12 +62,12 @@ wrap('saveCustomers','dress-customers','الزبائن',c=>c.name,(prev,next)=>{
 function waNum(p){ let d=String(p||'').replace(/[^\d+]/g,''); if(d.startsWith('+')) return d.slice(1); if(d.startsWith('00')) return d.slice(2); if(d.startsWith('0')) return '966'+d.slice(1); return d; }
 const shop=()=>{ const e=$('shopName'); return (e&&e.value.trim())||localStorage.getItem('dress-shop-name')||''; };
 const WA={
-  meas:o=>'أهلاً '+(o.cust||'')+' 🌸\nتم أخذ مقاسات فستانك'+(o.code?' (كود '+o.code+')':'')+' وبدأنا الشغل ✅'+(o.due?'\nموعد الاستلام: '+dstr(o.due):'')+(shop()?'\n— '+shop():''),
-  wip:o=>'أهلاً '+(o.cust||'')+' 🌸\nفستانك'+(o.code?' (كود '+o.code+')':'')+' في مرحلة: '+(o.stage||'الشغل')+' 🧵'+(o.due?'\nالاستلام المتوقع: '+dstr(o.due):'')+(shop()?'\n— '+shop():''),
-  ready:o=>'أهلاً '+(o.cust||'')+' 🌸\nفستانك'+(o.code?' (كود '+o.code+')':'')+' جاهز للاستلام ✅'+(rem(o)>0?'\nالمتبقي: '+fmt(rem(o))+' ريال':'')+(shop()?'\nنسعد بزيارتك — '+shop():''),
-  pay:o=>'أهلاً '+(o.cust||'')+' 🌸\nتذكير ودّي: المتبقي على طلبك'+(o.code?' (كود '+o.code+')':'')+' '+(rem(o)>0?fmt(rem(o))+' ريال':'صفر')+(o.due?'\nموعد الاستلام: '+dstr(o.due):'')+(shop()?'\n— '+shop():''),
-  late:o=>'أهلاً '+(o.cust||'')+' 🌸\nنعتذر عن التأخير في طلبك'+(o.code?' (كود '+o.code+')':'')+' — بنشتغل عليه وبنبلغك أول ما يخلص 🙏'+(shop()?'\n— '+shop():''),
-  done:o=>'شكرًا '+(o.cust||'')+' 🌸\nتم تسليم طلبك'+(o.code?' (كود '+o.code+')':'')+' — يسعدنا رأيك في التصميم 💜'+(shop()?'\n— '+shop():'')
+  meas:o=>'أهلاً '+(o.cust||'')+' \nتم أخذ مقاسات فستانك'+(o.code?' (كود '+o.code+')':'')+' وبدأنا الشغل '+(o.due?'\nموعد الاستلام: '+dstr(o.due):'')+(shop()?'\n— '+shop():''),
+  wip:o=>'أهلاً '+(o.cust||'')+' \nفستانك'+(o.code?' (كود '+o.code+')':'')+' في مرحلة: '+(o.stage||'الشغل')+' '+(o.due?'\nالاستلام المتوقع: '+dstr(o.due):'')+(shop()?'\n— '+shop():''),
+  ready:o=>'أهلاً '+(o.cust||'')+' \nفستانك'+(o.code?' (كود '+o.code+')':'')+' جاهز للاستلام '+(rem(o)>0?'\nالمتبقي: '+fmt(rem(o))+' ريال':'')+(shop()?'\nنسعد بزيارتك — '+shop():''),
+  pay:o=>'أهلاً '+(o.cust||'')+' \nتذكير ودّي: المتبقي على طلبك'+(o.code?' (كود '+o.code+')':'')+' '+(rem(o)>0?fmt(rem(o))+' ريال':'صفر')+(o.due?'\nموعد الاستلام: '+dstr(o.due):'')+(shop()?'\n— '+shop():''),
+  late:o=>'أهلاً '+(o.cust||'')+' \nنعتذر عن التأخير في طلبك'+(o.code?' (كود '+o.code+')':'')+' — بنشتغل عليه وبنبلغك أول ما يخلص '+(shop()?'\n— '+shop():''),
+  done:o=>'شكرًا '+(o.cust||'')+' \nتم تسليم طلبك'+(o.code?' (كود '+o.code+')':'')+' — يسعدنا رأيك في التصميم '+(shop()?'\n— '+shop():'')
 };
 function waSend(o,kind){
   if(!o.phone){ tst('مفيش رقم جوال للطلب ده'); return; }
@@ -78,7 +78,7 @@ function waSend(o,kind){
 window.__waSend=waSend;
 function waMenu(o){
   const box=document.createElement('div'); box.className='waMenu';
-  box.innerHTML='<div class="wmCard"><h4>📲 تنبيه واتساب — '+esc(o.cust||'')+'</h4><div class="wmList"></div><button class="hbtn" type="button">✕</button></div>';
+  box.innerHTML='<div class="wmCard"><h4> تنبيه واتساب — '+esc(o.cust||'')+'</h4><div class="wmList"></div><button class="hbtn" type="button"></button></div>';
   const list=box.querySelector('.wmList');
   [['meas','تم أخذ المقاسات'],['wip','تحديث المرحلة'],['ready','جاهز للاستلام'],['pay','تذكير بالمتبقي'],['late','اعتذار عن تأخير'],['done','شكر بعد التسليم']].forEach(([k,t])=>{
     const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ waSend(o,k); box.remove(); }; list.appendChild(b);
@@ -89,22 +89,22 @@ function waMenu(o){
 }
 /* ---------- الدروار الرئيسي ---------- */
 const TABS=[
-  {id:'today',t:'☀️ النهارده',perm:'dashboard'},
-  {id:'stats',t:'📊 إحصائيات',perm:'stats'},
-  {id:'arrears',t:'💰 متأخرات',perm:'arrears'},
-  {id:'fab',t:'🧵 الخام',perm:'fabrics'},
-  {id:'att',t:'🕒 الحضور',perm:'attendance'},
-  {id:'wages',t:'💵 الأجور',perm:'wages'},
-  {id:'audit',t:'🗂️ السجل',perm:'audit'},
-  {id:'backup',t:'💾 نسخة احتياطية',perm:'backup'},
-  {id:'sec',t:'🔐 الأمان',perm:'security'}
+  {id:'today',t:' النهارده',perm:'dashboard'},
+  {id:'stats',t:' إحصائيات',perm:'stats'},
+  {id:'arrears',t:' متأخرات',perm:'arrears'},
+  {id:'fab',t:' الخام',perm:'fabrics'},
+  {id:'att',t:' الحضور',perm:'attendance'},
+  {id:'wages',t:' الأجور',perm:'wages'},
+  {id:'audit',t:' السجل',perm:'audit'},
+  {id:'backup',t:' نسخة احتياطية',perm:'backup'},
+  {id:'sec',t:' الأمان',perm:'security'}
 ];
 let curTab='today';
 function drawer(){
   let d=$('opsDrawer');
   if(d) return d;
   d=document.createElement('div'); d.id='opsDrawer';
-  d.innerHTML='<div id="drawerHead"><h2 id="opsTitle">☀️ النهارده</h2><button id="opsX" class="hbtn">✕</button></div><div class="opsTabs" id="opsTabs"></div><div id="opsBody"></div>';
+  d.innerHTML='<div id="drawerHead"><h2 id="opsTitle"> النهارده</h2><button id="opsX" class="hbtn"></button></div><div class="opsTabs" id="opsTabs"></div><div id="opsBody"></div>';
   document.body.appendChild(d);
   d.querySelector('#opsX').onclick=()=>d.classList.remove('open');
   return d;
@@ -130,7 +130,7 @@ function openOps(tab){
 }
 window.__openOps=openOps;
 function kpi(v,l,c){ return '<div class="kpi '+(c||'')+'"><div class="kv">'+v+'</div><div class="kl">'+l+'</div></div>'; }
-/* ---------- ☀️ النهارده ---------- */
+/* ----------  النهارده ---------- */
 function viewToday(b){
   const os=ORD(), t=today();
   const dueToday=os.filter(o=>o.due===t&&o.stage!=='تم التسليم');
@@ -145,19 +145,19 @@ function viewToday(b){
     kpi(dueToday.length,'تسليم النهارده')+kpi(late.length,'متأخر تسليم',late.length?'warn':'ok')+
     kpi(meas.length,'بانتظار المقاسات')+kpi(ready.length,'جاهز للتسليم',ready.length?'ok':'')+
     kpi(fmt(arrSum)+' ر.س','إجمالي المتبقي',arrSum?'warn':'ok')+kpi(lowFab.length,'خام تحت الحد',lowFab.length?'warn':'ok')+
-  '</div></div><div class="opsCard"><h3>🗓️ شغل النهارده</h3><div class="opsList" id="tdList"></div></div>'+
-  '<div class="opsCard"><h3>🕒 حضور النهارده</h3><div class="opsList" id="tdAtt"></div></div>'+
-  '<div class="opsCard"><h3>⚠️ تنبيهات</h3><div class="opsList" id="tdAlert"></div></div>';
+  '</div></div><div class="opsCard"><h3> شغل النهارده</h3><div class="opsList" id="tdList"></div></div>'+
+  '<div class="opsCard"><h3> حضور النهارده</h3><div class="opsList" id="tdAtt"></div></div>'+
+  '<div class="opsCard"><h3> تنبيهات</h3><div class="opsList" id="tdAlert"></div></div>';
   const L=$('tdList');
   const seen={}, work=[...late,...dueToday,...ready,...meas].filter(o=>{ if(seen[o.id]) return false; seen[o.id]=1; return true; }).slice(0,14);
-  if(!work.length) L.innerHTML='<div class="oi">مفيش شغل مستحق النهارده 👌</div>';
+  if(!work.length) L.innerHTML='<div class="oi">مفيش شغل مستحق النهارده </div>';
   work.forEach(o=>{
     const dl=daysLate(o);
     const row=document.createElement('div'); row.className='oi';
     row.innerHTML='<div><b>'+esc(o.cust||'بدون اسم')+'</b>'+(o.code?' <span style="color:#b9a8d8">'+esc(o.code)+'</span>':'')+
       '<small>'+esc(o.stage||'')+(o.due?(' — استلام '+dstr(o.due)):'')+(dl>0?(' — متأخر '+dl+' يوم'):'')+(rem(o)>0?(' — متبقي '+fmt(rem(o))):'')+'</small></div>';
     const bs=document.createElement('div'); bs.style.display='flex'; bs.style.gap='6px';
-    const b1=document.createElement('button'); b1.className='miniBtn'; b1.textContent='📲'; b1.onclick=()=>waMenu(o);
+    const b1=document.createElement('button'); b1.className='miniBtn'; b1.textContent=''; b1.onclick=()=>waMenu(o);
     const b2=document.createElement('button'); b2.className='miniBtn pri'; b2.textContent='الطلبات'; b2.onclick=()=>{ const d=$('opsDrawer'); if(d) d.classList.remove('open'); $('ordersBtn').click(); };
     bs.appendChild(b1); bs.appendChild(b2); row.appendChild(bs); L.appendChild(row);
   });
@@ -172,13 +172,13 @@ function viewToday(b){
     row.appendChild(b1); A.appendChild(row);
   });
   const al=[];
-  if(!J(K.backup,0)||(Date.now()-J(K.backup,0))>7*864e5) al.push('💾 آخر نسخة احتياطية من زمان — خد نسخة من تبويب «نسخة احتياطية»');
-  lowFab.forEach(f=>al.push('🧵 الخام «'+f.name+'» قرب يخلص ('+f.meters+' متر)'));
+  if(!J(K.backup,0)||(Date.now()-J(K.backup,0))>7*864e5) al.push(' آخر نسخة احتياطية من زمان — خد نسخة من تبويب «نسخة احتياطية»');
+  lowFab.forEach(f=>al.push(' الخام «'+f.name+'» قرب يخلص ('+f.meters+' متر)'));
   late.slice(0,5).forEach(o=>al.push('⏰ طلب '+(o.cust||'')+' متأخر '+daysLate(o)+' يوم'));
-  if(!al.length) al.push('✅ كل حاجة تمام');
+  if(!al.length) al.push(' كل حاجة تمام');
   $('tdAlert').innerHTML=al.map(t=>'<div class="oi"><div>'+esc(t)+'</div></div>').join('');
 }
-/* ---------- 📊 إحصائيات ---------- */
+/* ----------  إحصائيات ---------- */
 function viewStats(b){
   const os=ORD(), cs=CUS();
   const total=os.reduce((s,o)=>s+(o.total||0),0), paid=os.reduce((s,o)=>s+(o.paid||0),0);
@@ -201,28 +201,28 @@ function viewStats(b){
   '<div class="opsCard"><h3>أكثر الأقمشة</h3><div class="opsList">'+(topF.length?topF.map(([k,v])=>'<div class="oi"><div>'+esc(k)+'</div><b>'+v+'</b></div>').join(''):'<div class="oi">مفيش</div>')+'</div></div>'+
   '<div class="opsCard"><h3>أفضل الزبائن</h3><div class="opsList">'+(topC.length?topC.map(x=>'<div class="oi"><div>'+esc(x.n)+'</div><b>'+fmt(x.v)+'</b></div>').join(''):'<div class="oi">مفيش</div>')+'</div></div>';
 }
-/* ---------- 💰 متأخرات ---------- */
+/* ----------  متأخرات ---------- */
 function viewArrears(b){
   const os=ORD().filter(o=>rem(o)>0).sort((a,b)=>daysLate(b)-daysLate(a));
   const sum=os.reduce((s,o)=>s+rem(o),0);
   b.innerHTML='<div class="opsCard"><h3>إجمالي المتأخرات: '+fmt(sum)+' ر.س — '+os.length+' طلب</h3><div class="opsList" id="arrList"></div></div>';
   const L=$('arrList');
-  if(!os.length){ L.innerHTML='<div class="oi">مفيش متأخرات 🎉</div>'; return; }
+  if(!os.length){ L.innerHTML='<div class="oi">مفيش متأخرات </div>'; return; }
   os.forEach(o=>{
     const dl=daysLate(o);
     const row=document.createElement('div'); row.className='oi';
     row.innerHTML='<div><b>'+esc(o.cust||'')+'</b>'+(o.code?' <span style="color:#b9a8d8">'+esc(o.code)+'</span>':'')+
       '<small>متبقي '+fmt(rem(o))+' من '+fmt(o.total)+(o.due?(' — استلام '+dstr(o.due)):'')+(dl>0?(' — متأخر '+dl+' يوم'):' — لسه في الميعاد')+'</small></div>';
     const bs=document.createElement('div'); bs.style.display='flex'; bs.style.gap='6px';
-    const b1=document.createElement('button'); b1.className='miniBtn'; b1.textContent='📲 تذكير'; b1.onclick=()=>waSend(o,'pay');
-    const b2=document.createElement('button'); b2.className='miniBtn pri'; b2.textContent='✓ سدّد';
-    b2.onclick=()=>{ if(!confirm('تسجيل سداد كامل المتبقي ('+fmt(rem(o))+')؟')) return; const l=ORD(); const i=l.findIndex(x=>x.id===o.id); if(i<0) return; l[i]=Object.assign({},l[i],{paid:l[i].total||0,updatedAt:new Date().toISOString()}); saveOrders(l); openOps('arrears'); tst('تم تسجيل السداد ✅'); };
+    const b1=document.createElement('button'); b1.className='miniBtn'; b1.textContent=' تذكير'; b1.onclick=()=>waSend(o,'pay');
+    const b2=document.createElement('button'); b2.className='miniBtn pri'; b2.textContent=' سدّد';
+    b2.onclick=()=>{ if(!confirm('تسجيل سداد كامل المتبقي ('+fmt(rem(o))+')؟')) return; const l=ORD(); const i=l.findIndex(x=>x.id===o.id); if(i<0) return; l[i]=Object.assign({},l[i],{paid:l[i].total||0,updatedAt:new Date().toISOString()}); saveOrders(l); openOps('arrears'); tst('تم تسجيل السداد '); };
     bs.appendChild(b1);
     const s0=sess(); if(s0.role==='manager'||s0.role==='employee') bs.appendChild(b2);
     row.appendChild(bs); L.appendChild(row);
   });
 }
-/* ---------- 🗂️ السجل ---------- */
+/* ----------  السجل ---------- */
 function viewAudit(b){
   const all=J(K.audit,[]);
   b.innerHTML='<div class="opsCard"><h3>سجل التعديلات ('+all.length+')</h3>'+
@@ -238,13 +238,13 @@ function viewAudit(b){
   };
   $('auQ').oninput=paint; $('auC').onchange=paint; paint();
 }
-/* ---------- 💾 نسخة احتياطية ---------- */
+/* ----------  نسخة احتياطية ---------- */
 const BKEYS=['dress-orders','dress-customers','dress-designs','dress-models','dress_audit','dress_fabrics','dress_attendance','dress_rates','dress_staff','dress_meas_hist','dress-code-seq','dress-shop-name','dress_shop_name','dress_shop_wa'];
 function viewBackup(b){
   const last=J(K.backup,0);
   b.innerHTML='<div class="opsCard"><h3>نسخة احتياطية من كل البيانات</h3>'+
     '<p style="font-size:13px;color:#b9a8d8;line-height:1.7">آخر نسخة: '+(last?new Date(last).toLocaleString('ar-EG'):'مفيش')+'<br>النسخة بتشمل الطلبات والزبائن والتصاميم والخام والحضور والأجور وسجل التعديلات.</p>'+
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="abtn" id="bkOut" style="flex:1">⬇️ تنزيل نسخة</button><button class="abtn" id="bkIn" style="flex:1">⬆️ استرجاع من ملف</button></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="abtn" id="bkOut" style="flex:1"> تنزيل نسخة</button><button class="abtn" id="bkIn" style="flex:1"> استرجاع من ملف</button></div>'+
     '<input type="file" id="bkFile" accept="application/json,.json" style="display:none">'+
     '<p id="bkMsg" style="font-size:12.5px;color:#6ee7b7;margin-top:8px"></p></div>';
   $('bkOut').onclick=()=>{
@@ -253,7 +253,7 @@ function viewBackup(b){
     const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='taj-backup-'+today()+'.json'; a.click();
     S(K.backup,Date.now()); audit('نسخة احتياطية','تنزيل',today(),'');
-    $('bkMsg').textContent='اتنزلت النسخة ✅';
+    $('bkMsg').textContent='اتنزلت النسخة ';
   };
   $('bkIn').onclick=()=>$('bkFile').click();
   $('bkFile').onchange=e=>{
@@ -265,20 +265,20 @@ function viewBackup(b){
       if(!confirm('استرجاع نسخة بتاريخ '+(j.at||'')+'؟\nهيستبدل البيانات الحالية على الجهاز.')) return;
       Object.keys(j.data).forEach(k=>{ if(BKEYS.indexOf(k)>=0) localStorage.setItem(k,j.data[k]); });
       audit('نسخة احتياطية','استرجاع',j.at||'', '');
-      $('bkMsg').textContent='تم الاسترجاع ✅ — الصفحة هتعيد التحميل';
+      $('bkMsg').textContent='تم الاسترجاع  — الصفحة هتعيد التحميل';
       setTimeout(()=>location.reload(),900);
     };
     fr.readAsText(f);
   };
 }
-/* ---------- 🔐 الأمان ---------- */
+/* ----------  الأمان ---------- */
 function viewSec(b){
   const s=sess();
   b.innerHTML='<div class="opsCard"><h3>الدخول الحالي</h3><div class="opsList">'+
     '<div class="oi"><div>المستخدم</div><b>'+esc(s.u||'—')+'</b></div>'+
     '<div class="oi"><div>الدور</div><b>'+esc((window.ROLE_NAMES&&ROLE_NAMES[s.role])||s.role||'—')+'</b></div>'+
-    '<div class="oi"><div>الحساب على السيرفر</div><b>'+(s.cloud?'✅ مربوط':'⚠️ محلي')+'</b></div>'+
-    '<div class="oi"><div>قفل PIN</div><b>'+((window.__hasPin&&window.__hasPin())?'✅ مفعّل':'❌ مقفول')+'</b></div></div></div>'+
+    '<div class="oi"><div>الحساب على السيرفر</div><b>'+(s.cloud?' مربوط':' محلي')+'</b></div>'+
+    '<div class="oi"><div>قفل PIN</div><b>'+((window.__hasPin&&window.__hasPin())?' مفعّل':' مقفول')+'</b></div></div></div>'+
     '<div class="opsCard"><h3>قفل سريع بـ PIN + بصمة</h3>'+
     '<p style="font-size:12.5px;color:#b9a8d8;line-height:1.7">الـPIN بيقفل الشاشة على الجهاز ده بس. الدخول الحقيقي للسيرفر بيفضل بكلمة السر، والـPIN مش بديل عنها لو الجلسة انتهت.</p>'+
     '<div class="form"><label>PIN جديد (٤ لـ٦ أرقام)<input id="pinNew" type="tel" inputmode="numeric" maxlength="6" placeholder="••••"></label>'+
@@ -289,14 +289,14 @@ function viewSec(b){
     const p=($('pinNew').value||'').trim();
     const r=await window.__setPin(p,$('pinBio').checked);
     $('pinMsg').textContent=r;
-    if(r==='تم ✅') audit('الأمان','تفعيل PIN',s.u||'','');
+    if(r==='تم ') audit('الأمان','تفعيل PIN',s.u||'','');
   };
   $('pinDel').onclick=()=>{ window.__clearPin(); $('pinMsg').textContent='اتلغى القفل'; audit('الأمان','إلغاء PIN',s.u||'',''); };
 }
-/* ---------- 🧵 إدارة الخام ---------- */
+/* ----------  إدارة الخام ---------- */
 function viewFab(b){
   const list=J(K.fab,[]);
-  b.innerHTML='<div class="opsCard"><h3>➕ إضافة خام</h3><div class="form"><div class="grid2">'+
+  b.innerHTML='<div class="opsCard"><h3> إضافة خام</h3><div class="form"><div class="grid2">'+
     '<label>الاسم<input id="fbName" placeholder="مثال: تل أبيض"></label>'+
     '<label>النوع<input id="fbType" placeholder="تل / دانتيل / بطانة"></label>'+
     '<label>المتر المتاح<input id="fbMeters" type="number" inputmode="decimal" placeholder="20"></label>'+
@@ -331,11 +331,11 @@ function addMeters(id,d){
   S(K.fab,l); audit('الخام',d>0?'إضافة متر':'صرف متر',l[i].name,String(d));
   openOps('fab');
 }
-/* ---------- 🕒 الحضور ---------- */
+/* ----------  الحضور ---------- */
 function viewAtt(b){
   const staff=J(K.staff,[]), all=J(K.att,[]);
   const m=new Date().toISOString().slice(0,7);
-  b.innerHTML='<div class="opsCard"><h3>➕ إضافة موظف</h3><div class="form"><div class="grid2">'+
+  b.innerHTML='<div class="opsCard"><h3> إضافة موظف</h3><div class="form"><div class="grid2">'+
     '<label>الاسم<input id="stName" placeholder="اسم الموظف"></label>'+
     '<label>الدور<input id="stRole" placeholder="خياط / فنية قياس"></label></div>'+
     '<button class="btn save" id="stAdd" type="button">＋ إضافة</button></div></div>'+
@@ -376,13 +376,13 @@ function markAtt(sid){
   S(K.att,l); const st=J(K.staff,[]).find(x=>x.id===sid);
   audit('الحضور',rec.out?'انصراف':'حضور',(st&&st.name)||'',nowT);
 }
-/* ---------- 💵 أجر بالقطعة ---------- */
+/* ----------  أجر بالقطعة ---------- */
 const DEFAULT_OPS=[['قص',15],['خياطة',40],['تطريز / شك',25],['تجهيز نهائي',10],['كي',8]];
 function rates(){ const r=J(K.rates,null); if(r) return r; const o={}; DEFAULT_OPS.forEach(([k,v])=>o[k]=v); return o; }
 function viewWages(b){
   const R=rates(), staff=J(K.staff,[]), os=ORD();
   const m=new Date().toISOString().slice(0,7);
-  b.innerHTML='<div class="opsCard"><h3>أسعار العمليات (لكل قطعة)</h3><div class="form" id="rateBox"></div><button class="btn save" id="rateSave" type="button">💾 حفظ الأسعار</button></div>'+
+  b.innerHTML='<div class="opsCard"><h3>أسعار العمليات (لكل قطعة)</h3><div class="form" id="rateBox"></div><button class="btn save" id="rateSave" type="button"> حفظ الأسعار</button></div>'+
     '<div class="opsCard"><h3>أجور الشهر ('+m+')</h3><div class="opsList" id="wgList"></div></div>'+
     '<div class="opsCard"><h3>تفاصيل العمليات المسجلة</h3><div class="opsList" id="wgDetail"></div></div>';
   const rb=$('rateBox');
@@ -393,7 +393,7 @@ function viewWages(b){
   });
   $('rateSave').onclick=()=>{
     const o={}; rb.querySelectorAll('input').forEach(i=>o[i.dataset.k]=+i.value||0);
-    S(K.rates,o); audit('الأجور','تعديل الأسعار','',Object.keys(o).join('، ')); openOps('wages'); tst('تم الحفظ ✅');
+    S(K.rates,o); audit('الأجور','تعديل الأسعار','',Object.keys(o).join('، ')); openOps('wages'); tst('تم الحفظ ');
   };
   const totals={};
   os.forEach(o=>(o.piece||[]).forEach(p=>{
@@ -404,13 +404,13 @@ function viewWages(b){
   }));
   const L=$('wgList');
   const names=Object.keys(totals);
-  L.innerHTML=names.length?names.map(n=>'<div class="oi"><div><b>'+esc(n)+'</b><small>'+totals[n].n+' عملية</small></div><b>'+fmt(totals[n].sum)+' ر.س</b></div>').join(''):'<div class="oi">مفيش عمليات مسجلة — سجّلها من فورم الطلب (👷 أجر بالقطعة)</div>';
+  L.innerHTML=names.length?names.map(n=>'<div class="oi"><div><b>'+esc(n)+'</b><small>'+totals[n].n+' عملية</small></div><b>'+fmt(totals[n].sum)+' ر.س</b></div>').join(''):'<div class="oi">مفيش عمليات مسجلة — سجّلها من فورم الطلب ( أجر بالقطعة)</div>';
   const D=$('wgDetail');
   const rows=[];
   os.forEach(o=>(o.piece||[]).forEach(p=>{ if(p&&p.staff) rows.push([o.cust||'',o.code||'',p]); }));
   D.innerHTML=rows.length?rows.slice(0,40).map(([c,code,p])=>'<div class="oi"><div><b>'+esc(p.op)+'</b><small>'+esc(c)+(code?(' — '+esc(code)):'')+' — '+esc(p.staff)+' — عدد '+p.qty+'</small></div><b>'+fmt((R[p.op]||0)*p.qty)+'</b></div>').join(''):'<div class="oi">—</div>';
 }
-/* ---------- 📐 دليل المقاسات بالصور ---------- */
+/* ----------  دليل المقاسات بالصور ---------- */
 const MG=[
  ['bust','الصدر','حول أوسع نقطة في الصدر، الشريط أفقي ومستوي على الظهر.'],
  ['waist','الخصر','حول أضيق نقطة في الوسط، من غير ما تشد الشريط.'],
@@ -438,7 +438,7 @@ function openGuide(active){
   let g=$('measGuide');
   if(!g){
     g=document.createElement('div'); g.id='measGuide';
-    g.innerHTML='<div class="mgWrap"><h3>📐 دليل أخذ المقاسات</h3><div class="mgFig" id="mgFig"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" id="mgChips"></div><button class="abtn" id="mgX" style="width:100%;margin-top:10px">✕ إغلاق</button></div>';
+    g.innerHTML='<div class="mgWrap"><h3> دليل أخذ المقاسات</h3><div class="mgFig" id="mgFig"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px" id="mgChips"></div><button class="abtn" id="mgX" style="width:100%;margin-top:10px"> إغلاق</button></div>';
     document.body.appendChild(g);
     g.querySelector('#mgX').onclick=()=>g.classList.remove('open');
     g.addEventListener('click',e=>{ if(e.target===g) g.classList.remove('open'); });
@@ -495,7 +495,7 @@ function cardModal(o){
   if(!m){
     m=document.createElement('div'); m.id='cardModal';
     m.style.cssText='position:fixed;inset:0;background:#000000dd;z-index:430;display:none;flex-direction:column;align-items:center;padding:10px;overflow:auto';
-    m.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px"><button class="abtn" id="cdPdf">⬇️ PDF</button><button class="abtn" id="cdImg">🖼️ صورة</button><button class="abtn" id="cdPrint">🖨️ طباعة</button><button class="abtn" id="cdWa" style="background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0">📲 واتساب</button><button class="abtn" id="cdX">✕</button></div><img id="cdPrev" style="max-width:min(100%,520px);background:#fff;border-radius:8px">';
+    m.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px"><button class="abtn" id="cdPdf"> PDF</button><button class="abtn" id="cdImg"> صورة</button><button class="abtn" id="cdPrint"> طباعة</button><button class="abtn" id="cdWa" style="background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0"> واتساب</button><button class="abtn" id="cdX"></button></div><img id="cdPrev" style="max-width:min(100%,520px);background:#fff;border-radius:8px">';
     document.body.appendChild(m);
   }
   m.querySelector('#cdPrev').src=cv.toDataURL('image/jpeg',.85);
@@ -511,8 +511,8 @@ window.__cardModal=cardModal;
 const oldExtra=window.ordExtra;
 window.ordExtra=function(o,bs){
   if(oldExtra) { try{ oldExtra(o,bs); }catch(e){} }
-  const a=document.createElement('button'); a.textContent='📲 تنبيه'; a.onclick=()=>waMenu(o);
-  const b=document.createElement('button'); b.textContent='🧾 كارت'; b.onclick=()=>cardModal(o);
+  const a=document.createElement('button'); a.textContent=' تنبيه'; a.onclick=()=>waMenu(o);
+  const b=document.createElement('button'); b.textContent=' كارت'; b.onclick=()=>cardModal(o);
   bs.appendChild(a); bs.appendChild(b);
 };
 /* أجر بالقطعة + استهلاك الخام داخل فورم الطلب */
@@ -520,7 +520,7 @@ let pieceDraft=[], metersDraft='';
 function pieceHtml(){
   const R=rates(), staff=J(K.staff,[]);
   return '<div id="pieceBox" style="margin-top:10px;border:1px dashed #7c5cff;border-radius:12px;padding:10px">'+
-    '<b style="font-size:13.5px">👷 أجر بالقطعة</b>'+
+    '<b style="font-size:13.5px"> أجر بالقطعة</b>'+
     '<div class="grid2" style="margin-top:6px"><label>العملية<select id="pcOp">'+Object.keys(R).map(k=>'<option>'+k+'</option>').join('')+'</select></label>'+
     '<label>الموظف<select id="pcStaff">'+(staff.length?staff.map(s=>'<option value="'+esc(s.name)+'">'+esc(s.name)+'</option>').join(''):'<option value="">— ضيف موظفين من تبويب الحضور —</option>')+'</select></label>'+
     '<label>العدد<input id="pcQty" type="number" inputmode="numeric" value="1"></label>'+
@@ -579,7 +579,7 @@ function hookForm(){
 const oldCust=window.custExtra;
 window.custExtra=function(cu,d,ds){
   if(oldCust){ try{ oldCust(cu,d,ds); }catch(e){} }
-  const b=document.createElement('button'); b.type='button'; b.className='cdBtn'; b.textContent='📄 الملف';
+  const b=document.createElement('button'); b.type='button'; b.className='cdBtn'; b.textContent=' الملف';
   b.onclick=()=>custProfile(cu);
   d.querySelector('.si').appendChild(b);
 };
@@ -589,7 +589,7 @@ function custProfile(cu){
   let m=$('custProfile');
   if(!m){ m=document.createElement('div'); m.id='custProfile'; m.style.cssText='position:fixed;inset:0;background:#160d26f7;z-index:140;display:none;overflow-y:auto;padding:16px'; document.body.appendChild(m); }
   const mk=(k,v)=>v?('<div class="oi"><div>'+k+'</div><b>'+esc(v)+'</b></div>'):'';
-  m.innerHTML='<div id="drawerHead"><h2>👤 '+esc(cu.name)+'</h2><button class="hbtn" id="cpX">✕</button></div>'+
+  m.innerHTML='<div id="drawerHead"><h2> '+esc(cu.name)+'</h2><button class="hbtn" id="cpX"></button></div>'+
     '<div class="opsCard"><h3>المقاسات الحالية</h3><div class="opsList">'+
       mk('الصدر',cu.bust)+mk('الخصر',cu.waist)+mk('الأرداف',cu.hips)+mk('الطول',cu.len)+mk('الكتف',cu.shoulder)+mk('الذراع',cu.arm)+mk('الرقبة',cu.neck)+
     '</div></div>'+
@@ -602,14 +602,14 @@ function custProfile(cu){
 /* ---------- أوفلاين ---------- */
 function offlineBar(){
   let e=$('onlineBar');
-  if(!e){ e=document.createElement('div'); e.id='onlineBar'; e.className='onlineBar'; e.textContent='📴 مفيش نت — كل الشغل بيتحفظ على الجهاز وهيتزامن أول ما النت يرجع'; document.body.insertBefore(e,document.body.firstChild); }
+  if(!e){ e=document.createElement('div'); e.id='onlineBar'; e.className='onlineBar'; e.textContent=' مفيش نت — كل الشغل بيتحفظ على الجهاز وهيتزامن أول ما النت يرجع'; document.body.insertBefore(e,document.body.firstChild); }
   const paint=()=>{ e.classList.toggle('on',!navigator.onLine); };
   window.addEventListener('online',paint); window.addEventListener('offline',paint); paint();
 }
 /* ---------- أزرار الشريط ---------- */
 function nav(){
   const hb=document.querySelector('.hbtns'); if(!hb||$('opsBtn')) return;
-  const b=document.createElement('button'); b.id='opsBtn'; b.className='hbtn'; b.textContent='☀️ النهارده';
+  const b=document.createElement('button'); b.id='opsBtn'; b.className='hbtn'; b.textContent=' النهارده';
   b.onclick=()=>openOps('today');
   const first=hb.querySelector('#ordersBtn');
   if(first) hb.insertBefore(b,first); else hb.appendChild(b);
@@ -622,7 +622,7 @@ window.__opsApply=function(){
 /* زر دليل المقاسات */
 function guideBtn(){
   const sec=$('custSec'); if(!sec||$('mgBtn')) return;
-  const b=document.createElement('button'); b.id='mgBtn'; b.type='button'; b.className='btn fabimg'; b.textContent='📐 دليل أخذ المقاسات بالصور';
+  const b=document.createElement('button'); b.id='mgBtn'; b.type='button'; b.className='btn fabimg'; b.textContent=' دليل أخذ المقاسات بالصور';
   b.onclick=()=>openGuide('bust');
   const anchor=$('cmBtn');
   if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(b,anchor.nextSibling);

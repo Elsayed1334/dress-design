@@ -35,8 +35,8 @@ async function startOrder(kind,btn){
     else { list.unshift(Object.assign({id:Date.now(), fabric:'', paid:0, size:null, checked:{done:false,date:''}, fitting:{done:false,date:''}, alter:{done:false,fault:'shop',inv:''}}, base)); }
     saveOrders(list);
     if(kind==='int'){
-      toast('تم إرسال الموديل '+code+' لفنية القياس ✅');
-      showNote('اتبعت الموديل '+code+' لفنية القياس ('+c.name+'). تحب تبلغها على واتساب؟',[['📲 واتساب فنية القياس',()=>window.open('https://wa.me/'+waT()+'?text='+encodeURIComponent('📏 في موديل جديد للقياس\nالزبونة: '+c.name+'\nكود الموديل: '+code+'\nافتحي التطبيق > القياس وأدخلي المقاسات'),'_blank')]]);
+      toast('تم إرسال الموديل '+code+' لفنية القياس ');
+      showNote('اتبعت الموديل '+code+' لفنية القياس ('+c.name+'). تحب تبلغها على واتساب؟',[[' واتساب فنية القياس',()=>window.open('https://wa.me/'+waT()+'?text='+encodeURIComponent(' في موديل جديد للقياس\nالزبونة: '+c.name+'\nكود الموديل: '+code+'\nافتحي التطبيق > القياس وأدخلي المقاسات'),'_blank')]]);
       sig=''; refresh(true);
     }else{
       toast('الموديل '+code+' جاهز — أدخل المقاسات بنفسك');
@@ -50,7 +50,7 @@ $('sendMeasBtn').onclick=()=>startOrder('int',$('sendMeasBtn'));
 $('sendExtBtn').onclick=()=>startOrder('ext',$('sendExtBtn'));
 /* ---- 2) شاشة القياس (فنية القياس + المصمم للخارجية) ---- */
 const dr=document.createElement('div'); dr.id='measDrawer';
-dr.innerHTML='<div id="drawerHead"><h2>📏 طلبات القياس</h2><span><button id="measLogout" class="hbtn">🚪 خروج</button> <button id="measClose" class="hbtn">✕</button></span></div><div id="measList"></div>';
+dr.innerHTML='<div id="drawerHead"><h2> طلبات القياس</h2><span><button id="measLogout" class="hbtn"> خروج</button> <button id="measClose" class="hbtn"></button></span></div><div id="measList"></div>';
 document.body.appendChild(dr);
 $('measClose').onclick=()=>dr.classList.remove('open');
 $('measLogout').onclick=()=>$('logoutBtn').click();
@@ -64,7 +64,7 @@ function mkForm(o,card){
   MEAS_GROUPS.forEach(g=>{ const h=document.createElement('h4'); h.textContent=g[0]; f.appendChild(h); const gr=document.createElement('div'); gr.className='grid2';
     g[1].forEach(k=>{ const l=document.createElement('label'); l.innerHTML='<span></span><small></small><input type="number" inputmode="decimal" step="any">'; l.children[0].textContent=k[1]+' (سم)'; l.children[1].textContent=k[2]; const i=l.querySelector('input'); i.dataset.k=k[0]; i.value=m[k[0]]||''; gr.appendChild(l); });
     f.appendChild(gr); });
-  const sv=document.createElement('button'); sv.type='button'; sv.className='btn save'; sv.style.cssText='width:100%;margin-top:12px'; sv.textContent=o.ms==='done'?'💾 تحديث المقاسات':'✅ تم أخذ المقاسات';
+  const sv=document.createElement('button'); sv.type='button'; sv.className='btn save'; sv.style.cssText='width:100%;margin-top:12px'; sv.textContent=o.ms==='done'?' تحديث المقاسات':' تم أخذ المقاسات';
   sv.onclick=()=>{
     const meas={}; let n=0; f.querySelectorAll('input[data-k]').forEach(i=>{ if(i.value!==''){ meas[i.dataset.k]=i.value; n++; } });
     if(!n){ toast('اكتبي مقاس واحد على الأقل'); return; }
@@ -74,10 +74,10 @@ function mkForm(o,card){
     const sd=getSaved(); const it=sd.find(y=>y.code===x.code);
     if(it){ it.cust=Object.assign({},it.cust,meas,{tech:who}); setSaved(sd); }
     try{ upsertCustomer(Object.assign({name:x.cust},meas)); }catch(e){}
-    toast('تم حفظ المقاسات ✅');
+    toast('تم حفظ المقاسات ');
     openId=null; sig=''; refresh(true);
-    if(x.mtype!=='ext') showNote('اتحفظت مقاسات '+x.cust+' ('+x.code+'). تبلغي المصمم على واتساب؟',[['📲 واتساب المصمم',()=>window.open('https://wa.me/'+waD()+'?text='+encodeURIComponent('✅ تم أخذ المقاسات\nالزبونة: '+x.cust+'\nكود الموديل: '+x.code+(who?('\nفنية القياس: '+who):'')+'\nتقدر تطبع ورقة الموديل'),'_blank')]]);
-    else showNote('اتحفظت المقاسات. اطبع ورقة الموديل وادها للزبونة لقص الفاتورة.',[['🧷 فتح التصميم للطباعة',()=>openForPrint(x)]]);
+    if(x.mtype!=='ext') showNote('اتحفظت مقاسات '+x.cust+' ('+x.code+'). تبلغي المصمم على واتساب؟',[[' واتساب المصمم',()=>window.open('https://wa.me/'+waD()+'?text='+encodeURIComponent(' تم أخذ المقاسات\nالزبونة: '+x.cust+'\nكود الموديل: '+x.code+(who?('\nفنية القياس: '+who):'')+'\nتقدر تطبع ورقة الموديل'),'_blank')]]);
+    else showNote('اتحفظت المقاسات. اطبع ورقة الموديل وادها للزبونة لقص الفاتورة.',[[' فتح التصميم للطباعة',()=>openForPrint(x)]]);
   };
   f.appendChild(sv); return f;
 }
@@ -86,7 +86,7 @@ function openForPrint(o){
   if(!sv){ toast('التصميم مش محفوظ على الجهاز ده. افتح لينكه'); return; }
   if(o.meas){ sv.cust=Object.assign({},sv.cust,o.meas,{tech:o.msBy||sv.cust.tech}); setSaved(sd); try{ upsertCustomer(Object.assign({name:o.cust},o.meas)); }catch(e){} }
   window.openSaved(sv); window.scrollTo({top:0,behavior:'smooth'});
-  showNote('التصميم اتفتح. اطبع ورقة الموديل من زر «ورقة التصميم الكاملة» وادها للزبونة لقص الفاتورة 🧾',[['🖨️ ورقة التصميم',()=>{ $('sheetBtn').click(); }]]);
+  showNote('التصميم اتفتح. اطبع ورقة الموديل من زر «ورقة التصميم الكاملة» وادها للزبونة لقص الفاتورة ',[[' ورقة التصميم',()=>{ $('sheetBtn').click(); }]]);
 }
 function renderMeas(){
   const el=$('measList'); const techView=role()==='tech';
@@ -99,14 +99,14 @@ function renderMeas(){
       const top=document.createElement('div'); top.className='msTop';
       if(o.photo){ const im=document.createElement('img'); im.src=o.photo; im.alt='الموديل'; im.onclick=()=>window.openLb(o.photo,(o.cust||'')+' '+(o.code||''),null); top.appendChild(im); }
       const inf=document.createElement('div'); inf.className='msInf'; inf.innerHTML='<div class="sn"></div><div class="sd"></div>';
-      inf.children[0].textContent=(o.ms==='waiting'&&!o.seen?'🆕 ':'')+(o.mtype==='ext'?'📏 خارجية — ':'📨 ')+'📋 '+(o.cust||'')+' — 🧷 '+(o.code||'');
-      inf.children[1].textContent=[o.occ&&('المناسبة: '+o.occ), o.due&&('التسليم: '+o.due), (o.total?('السعر: '+fmt(o.total)+' ريال'):''), o.summary].filter(Boolean).join(' — ')+(o.notes?(' — 📝 '+o.notes):'');
+      inf.children[0].textContent=(o.ms==='waiting'&&!o.seen?' ':'')+(o.mtype==='ext'?' خارجية — ':' ')+' '+(o.cust||'')+' —  '+(o.code||'');
+      inf.children[1].textContent=[o.occ&&('المناسبة: '+o.occ), o.due&&('التسليم: '+o.due), (o.total?('السعر: '+fmt(o.total)+' ريال'):''), o.summary].filter(Boolean).join(' — ')+(o.notes?(' —  '+o.notes):'');
       top.appendChild(inf); d.appendChild(top);
-      const tb=document.createElement('button'); tb.type='button'; tb.className='abtn'; tb.style.width='100%'; tb.textContent=openId===o.id?'إخفاء المقاسات':(o.ms==='done'?'✏️ تعديل المقاسات':'📏 إدخال المقاسات');
+      const tb=document.createElement('button'); tb.type='button'; tb.className='abtn'; tb.style.width='100%'; tb.textContent=openId===o.id?'إخفاء المقاسات':(o.ms==='done'?' تعديل المقاسات':' إدخال المقاسات');
       tb.onclick=()=>{ openId=openId===o.id?null:o.id; sig=''; renderMeas(); };
       d.appendChild(tb); if(openId===o.id) d.appendChild(mkForm(o,d));
       el.appendChild(d); }); };
-  if(w.some(o=>!o.seen)){ const nb=document.createElement('div'); nb.className='msNew'; nb.textContent='🔔 عندك '+w.filter(o=>!o.seen).length+' طلب قياس جديد'; el.insertBefore(nb,el.firstChild); }
+  if(w.some(o=>!o.seen)){ const nb=document.createElement('div'); nb.className='msNew'; nb.textContent=' عندك '+w.filter(o=>!o.seen).length+' طلب قياس جديد'; el.insertBefore(nb,el.firstChild); }
   sec('بانتظار القياس',w); sec('تم أخذ المقاسات',dn);
   if(w.some(o=>!o.seen)){ setTimeout(()=>{ const ls=getOrders(); ls.forEach(o=>{ if(o.ms==='waiting') o.seen=true; }); saveOrders(ls); },3000); }
 }
@@ -115,11 +115,11 @@ const bn=document.createElement('div'); bn.id='msBanner'; $('previewCard').paren
 function renderBanner(){
   bn.innerHTML=''; if(role()!=='manager'&&role()!=='employee'){ bn.style.display='none'; return; }
   const l=getOrders().filter(o=>o.ms==='done'&&!o.ack); bn.style.display=l.length?'block':'none';
-  l.forEach(o=>{ const d=document.createElement('div'); d.className='msItem'; const t=document.createElement('div'); t.textContent='📏 تم أخذ مقاسات «'+(o.cust||'')+'» (موديل '+(o.code||'')+')'+(o.msBy?(' بواسطة '+o.msBy):'')+'. اطبع ورقة الموديل وادها للزبونة لقص الفاتورة.';
+  l.forEach(o=>{ const d=document.createElement('div'); d.className='msItem'; const t=document.createElement('div'); t.textContent=' تم أخذ مقاسات «'+(o.cust||'')+'» (موديل '+(o.code||'')+')'+(o.msBy?(' بواسطة '+o.msBy):'')+'. اطبع ورقة الموديل وادها للزبونة لقص الفاتورة.';
     const bs=document.createElement('div'); bs.className='pb';
-    const op=document.createElement('button'); op.type='button'; op.className='hbtn'; op.textContent='🧷 فتح التصميم للطباعة';
+    const op=document.createElement('button'); op.type='button'; op.className='hbtn'; op.textContent=' فتح التصميم للطباعة';
     op.onclick=()=>openForPrint(o);
-    const ok=document.createElement('button'); ok.type='button'; ok.className='hbtn'; ok.textContent='تمام ✓';
+    const ok=document.createElement('button'); ok.type='button'; ok.className='hbtn'; ok.textContent='تمام ';
     ok.onclick=()=>{ const ls=getOrders(); const x=ls.find(y=>y.id===o.id); if(x){ x.ack=true; saveOrders(ls); } renderBanner(); };
     bs.appendChild(op); bs.appendChild(ok); d.appendChild(t); d.appendChild(bs); bn.appendChild(d); });
 }
