@@ -60,7 +60,7 @@ window.applyRole=function(){
   show('empBtn',m);
   const rb=$('roleBadge'); if(rb) rb.textContent=window.ROLE_NAMES[r]||r;
   show('logoutBtn',true);
-  const g=$('loginGate'); if(g) g.classList.remove('open');
+  const g=$('loginGate'); if(g) g.classList.remove('open'); document.body.classList.remove('gate-open');
   document.body.setAttribute('data-role',r);
   if(window.__opsApply) window.__opsApply();
   if(window.__lockMaybe) window.__lockMaybe();
@@ -191,7 +191,7 @@ function showGate(clear){
   paintRoles(curRole); setRole(curRole);
   const sub=$('lgSub'); if(sub) sub.textContent='سجّل دخولك للمتابعة';
   if(clear){ const u=$('liUser'); if(u) u.value=''; const p=$('liPass'); if(p) p.value=''; err(''); }
-  g.classList.add('open');
+  g.classList.add('open'); document.body.classList.add('gate-open');
 }
 window.showGate=showGate;
 function boot(){
@@ -209,7 +209,8 @@ function boot(){
   if(er&&![...er.options].some(o=>o.value==='accountant')){ const o=document.createElement('option'); o.value='accountant'; o.textContent='🧮 محاسب'; er.appendChild(o); }
   const s=AUTH.session();
   if(s){ window.applyRole(); if(pinGet()) window.__lockMaybe(); }
-  else showGate();
+  else { AUTH.setSession({u:'ضيف',role:'guest',at:Date.now()}); window.applyRole(); }
+  const sl=$('staffLink'); if(sl) sl.onclick=function(){ showGate(true); };
   window.addEventListener('online',()=>{ const t=$('toast'); if(t&&window.FB&&FB.ready&&AUTH.session()){ try{ FB.startSync(); }catch(e){} } });
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();

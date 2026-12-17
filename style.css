@@ -235,3 +235,11 @@ main{max-width:560px;margin:0 auto;padding:12px}
 .syncGateLine{margin-top:14px;padding-top:10px;border-top:1px solid #ffffff1a;font-size:11.5px;color:#b9a8d8;display:flex;align-items:center;justify-content:center;gap:6px}
 .syncGateLine .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block}
 .syncGateLine .dot.ok{background:#22c55e}
+
+/* footer + staff entry */
+#siteFooter{padding:26px 16px calc(90px + env(safe-area-inset-bottom));text-align:center;border-top:1px solid rgba(255,255,255,.09);margin-top:22px}
+#siteFooter .ftBrand{font-size:17px;font-weight:800;color:#f3d58a;margin:0 0 6px}
+#siteFooter .ftLine{font-size:13px;color:#b9a8d8;margin:0 0 14px;line-height:1.7}
+#siteFooter .ftStaff{background:transparent;border:1px solid rgba(255,255,255,.22);color:#cbb8ee;font:600 13px/1 Tahoma,Arial,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
+#siteFooter .ftStaff:hover{border-color:#f3d58a;color:#f3d58a}
+body.gate-open #waFab,body.gate-open #waSheet{display:none!important}
