@@ -245,3 +245,12 @@ main{max-width:560px;margin:0 auto;padding:12px}
 #siteFooter .ftStaff{background:transparent;border:1px solid rgba(255,255,255,.22);color:#cbb8ee;font:600 13px/1 Tahoma,Arial,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
 #siteFooter .ftStaff:hover{border-color:#f3d58a;color:#f3d58a}
 body.gate-open #waFab,body.gate-open #waSheet{display:none!important}
+
+/* ================= THEME v2 — سلامة العرض واللمس (طبقة آمنة) ================= */
+html{overflow-x:clip}
+body{overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:640px){
+  button,[role="button"],.btn,.chip,.tab,.more{min-height:44px}
+}
